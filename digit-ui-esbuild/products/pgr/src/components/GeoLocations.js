@@ -190,6 +190,9 @@ const GeoLocations = ({ t, config, onSelect, formData }) => {
   // arrive; `partial` while more are still loading.
   const tenantBoundaries = useTenantBoundaries();
   const boundariesDone = tenantBoundaries !== null && !tenantBoundaries.partial;
+  // The wards loaded so far, for a reverse geocode that started before more came in.
+  const boundariesRef = useRef(tenantBoundaries);
+  boundariesRef.current = tenantBoundaries;
 
   // Where the map opens before a pin exists, and after Clear (#2804): the
   // MapConfig centre, else the tenant's boundary outline, else the deployment
@@ -345,11 +348,27 @@ const GeoLocations = ({ t, config, onSelect, formData }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedLat, savedLng, savedAddress]);
 
+  // The map opens on the wards loaded so far, so a pin can land in a ward that
+  // hasn't arrived yet. Look again each time more wards come in, until the pin
+  // has one; a ward the pin already has is never replaced.
+  const savedWardCode = savedPoint?.ward?.code;
+  useEffect(() => {
+    if (savedWardCode || !hasUsableGeoLocation(savedPoint)) return;
+    const ward = resolveWard(savedLat, savedLng, tenantBoundaries);
+    if (!ward) return;
+    setSelectedWard(ward.code);
+    onSelect(config.key, { ...savedPoint, ward });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenantBoundaries, savedLat, savedLng, savedWardCode]);
+
   const fetchAddress = async (lat, lng, requestId = ++locationRequestId.current) => {
     // Record the attempt BEFORE the request so even a throwing fetch marks
     // these coords as tried — the sync effect keys off this to avoid looping.
     lastReverseAttempt.current = `${lat},${lng}`;
     const ward = resolveWard(lat, lng, tenantBoundaries);
+    // More wards can arrive while the address loads: write the pin's ward as
+    // it stands then, so a ward found in the meantime isn't written over.
+    const wardOnWrite = () => ward || resolveWard(lat, lng, boundariesRef.current);
     setSelectedWard(ward?.code || null);
     reverseGeocodeController.current?.abort();
     const controller = new AbortController();
@@ -378,10 +397,10 @@ const GeoLocations = ({ t, config, onSelect, formData }) => {
             pincode = pincodeMatch[0];
           }
         }
-        const locationData = { lat, lng, pincode, address: data.display_name, ward };
+        const locationData = { lat, lng, pincode, address: data.display_name, ward: wardOnWrite() };
         onSelect(config.key, locationData);
       } else {
-        const locationData = { lat, lng, ward };
+        const locationData = { lat, lng, ward: wardOnWrite() };
         onSelect(config.key, locationData);
       }
     } catch (error) {
@@ -391,7 +410,7 @@ const GeoLocations = ({ t, config, onSelect, formData }) => {
       // enrichment request, so an abort must not write it back a second time.
       if (error?.name === "AbortError") return;
       console.error("Error fetching address:", error);
-      onSelect(config.key, { lat, lng, ward });
+      onSelect(config.key, { lat, lng, ward: wardOnWrite() });
     } finally {
       clearTimeout(timeoutId);
       if (reverseGeocodeController.current === controller) {

@@ -20,7 +20,7 @@ const DOUBLES = {
     const MapContext = createContext(null);
     export const MapContainer = ({ children }) => React.createElement(MapContext.Provider, { value: globalThis.__map }, children);
     export const useMap = () => useContext(MapContext);
-    export const useMapEvents = () => null;
+    export const useMapEvents = (handlers) => { globalThis.__mapEvents = handlers; return null; };
     export const TileLayer = (props) => { globalThis.__tileLayer = props; return null; };
     export const Marker = ({ children }) => React.createElement("marker", null, children);
     export const Tooltip = ({ children }) => React.createElement("tooltip", null, children);
@@ -339,4 +339,74 @@ test("the tile notice: not for one failed tile, yes when tiles keep failing, gon
   assert.equal(notice(view), false, "two failures since the last load");
   await step(() => tiles().tileerror());
   assert.equal(notice(view), true, "the connection dropped after tiles had loaded");
+});
+
+// --- a pin dropped while the wards are still loading (review of #2819) -----
+// A wizard that keeps formData, as the complaint form does, so the pin's ward
+// can be read back after each step.
+async function renderWizard(initial = {}) {
+  const { React, GeoLocations, create, act } = ui;
+  const writes = [];
+  let current = initial;
+  const Wizard = () => {
+    const [formData, setFormData] = React.useState(initial);
+    current = formData;
+    const onSelect = (key, value) => {
+      writes.push(value);
+      setFormData((data) => ({ ...data, [key]: value }));
+    };
+    return React.createElement(GeoLocations, { t: (key) => key, config: { key: "geoLocation" }, onSelect, formData });
+  };
+  let view;
+  await act(async () => {
+    view = create(React.createElement(Wizard));
+    await settle();
+  });
+  mounted.push(view);
+  return { view, writes, pin: () => current.geoLocation };
+}
+// The ward the map draws as selected.
+const highlighted = (view) => {
+  const wards = view.root.findAll((node) => typeof node.props?.onEachFeature === "function")[0];
+  const hit = wards?.props.data.features.find((f) => wards.props.style(f).fillOpacity === 0.55);
+  return hit ? hit.properties.code : null;
+};
+const clickMap = (lat, lng) => step(() => globalThis.__mapEvents.click({ latlng: { lat, lng } }));
+// Inside ward 42, which comes in the second chunk.
+const IN_W42 = { lat: -1.295, lng: 36.425 };
+
+test("a pin dropped before its ward has loaded gets that ward when it arrives", async () => {
+  relationships = Promise.resolve(tree(45)); // two chunks: 40 + 5
+  const second = deferred();
+  chunks = [geometryFor, second.promise];
+  const reverse = deferred();
+  global.fetch = async () => reverse.promise; // the address comes back last
+  const { view, writes, pin } = await renderWizard();
+  await waitOut(); // the map opens on wards 0-39
+  await clickMap(IN_W42.lat, IN_W42.lng);
+  assert.equal(pin().ward, null, "ward 42 hasn't arrived yet");
+  assert.equal(highlighted(view), null);
+
+  await step(() => second.resolve(geometryFor({ codes: "W40,W41,W42,W43,W44" })));
+  assert.equal(pin().ward?.code, "W42");
+  assert.equal(highlighted(view), "W42");
+  const found = writes.length;
+
+  // The address lookup started before the ward came; it keeps the ward.
+  await step(() => reverse.resolve({ json: async () => ({ display_name: "Kenyatta Avenue", address: { postcode: "00100" } }) }));
+  assert.deepEqual({ ...pin(), ward: pin().ward?.code }, { ...IN_W42, pincode: "00100", address: "Kenyatta Avenue", ward: "W42" });
+  assert.ok(writes.slice(found - 1).every((value) => value?.ward?.code === "W42"), "no later write drops the ward");
+  assert.equal(highlighted(view), "W42");
+});
+
+test("a ward the pin already has is kept when more wards arrive", async () => {
+  relationships = Promise.resolve(tree(45));
+  const second = deferred();
+  chunks = [geometryFor, second.promise];
+  const saved = { ...IN_W42, address: "Restored", ward: { code: "W7", name: "Seven" } };
+  const { writes, pin } = await renderWizard({ geoLocation: saved });
+  await waitOut();
+  await step(() => second.resolve(geometryFor({ codes: "W40,W41,W42,W43,W44" })));
+  assert.deepEqual(pin(), saved);
+  assert.deepEqual(writes, []);
 });
