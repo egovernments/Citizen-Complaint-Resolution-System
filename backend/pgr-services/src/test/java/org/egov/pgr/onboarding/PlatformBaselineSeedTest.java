@@ -35,7 +35,8 @@ public class PlatformBaselineSeedTest {
      * its public dashboard on serves its own curated public pack;
      * v17 the employee working-context action for every employee role, which the Spring gateway needs (Kong exempts it);
      * v18 the signup country's postal-code rule (countryPostalRules, written as the common-masters.FormValidations
-     * postalCode row) and the grants to change it, as Mobile Number Validation's are granted (#2787).
+     * postalCode row), the grants to change it, as Mobile Number Validation's are granted, and the regex field's
+     * reasons (app.regex.*) in the en_IN, hi_IN, fr_FR and pt_BR configurator-ui packs (#2787).
      */
     private static final String VERSION = "18";
     private static final String SHA256 = "64f92091e9616fbe277f896f6e481c7bb47b515cde8361270a26bce09b74f316";

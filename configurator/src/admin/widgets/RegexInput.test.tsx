@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { CoreAdminContext, Form, TestMemoryRouter, type DataProvider } from 'ra-core';
@@ -12,11 +14,16 @@ import type { FieldSpec } from '../schemaDescriptors/types';
 
 const i18nProvider = polyglotI18nProvider(() => englishMessages, 'en', [], { allowMissing: true });
 
-function renderRule(record: Record<string, unknown>, onSubmit: (values: unknown) => void, spec?: FieldSpec) {
+function renderRule(
+  record: Record<string, unknown>,
+  onSubmit: (values: unknown) => void,
+  spec?: FieldSpec,
+  i18n: typeof i18nProvider = i18nProvider,
+) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <TestMemoryRouter>
-      <CoreAdminContext dataProvider={{} as DataProvider} queryClient={queryClient} i18nProvider={i18nProvider}>
+      <CoreAdminContext dataProvider={{} as DataProvider} queryClient={queryClient} i18nProvider={i18n}>
         <Form record={record} onSubmit={onSubmit}>
           {spec ? <WidgetForFieldSpec spec={spec} source={spec.path} /> : <RegexInput source="regex" label="Regex pattern" />}
           <button type="submit">Save</button>
@@ -60,6 +67,24 @@ describe('RegexInput', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  // #2787 review: the reason was English whatever the admin's language.
+  it('shows the reason in the admin\'s language', () => {
+    const fr = readFileSync(
+      path.resolve(__dirname, '../../../../backend/pgr-services/src/main/resources/onboarding/l10n/fr_FR/configurator-ui.json'),
+      'utf8',
+    );
+    const app: Record<string, Record<string, string>> = { regex: {} };
+    for (const m of JSON.parse(fr) as { code: string; message: string }[]) {
+      if (m.code.startsWith('app.regex.')) app.regex[m.code.slice('app.regex.'.length)] = m.message;
+    }
+    const french = polyglotI18nProvider(() => ({ ...englishMessages, app }), 'fr', [], { allowMissing: true });
+    renderRule({ fieldType: 'postalCode', regex: '^[0-9]{5}$' }, vi.fn(), undefined, french);
+    fireEvent.change(screen.getByLabelText('Regex pattern'), { target: { value: '^[0-9]{5' } });
+    expect(
+      screen.getByText('Erreur d\'expression régulière : "{" à la position 7 ne commence pas une répétition comme {5} ou {2,4} (écrivez \\{ pour une accolade littérale)'),
+    ).toHaveAttribute('data-i18n-key', 'app.regex.repetition');
   });
 
   it('saves a pattern that compiles', async () => {

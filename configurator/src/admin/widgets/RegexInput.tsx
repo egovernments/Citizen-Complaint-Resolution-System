@@ -3,7 +3,7 @@ import { useInput, useTranslate, type InputProps } from 'ra-core';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Check, X } from 'lucide-react';
-import { regexCompiles, regexProblem } from './regexCompiles';
+import { REGEX_MESSAGES, regexCompiles, regexIssue } from './regexCompiles';
 
 interface RegexInputProps extends InputProps {
   label?: string;
@@ -19,8 +19,13 @@ export function RegexInput({ label, help, validate, ...inputProps }: RegexInputP
   const [sample, setSample] = useState('');
   const pattern = typeof field.value === 'string' ? field.value : '';
 
-  // The same check Save applies, so a pattern Save refuses always shows why.
-  const compileError = pattern ? regexProblem(pattern) : null;
+  // The same check Save applies, so a pattern Save refuses always shows why, in the admin's language.
+  const compileError = pattern ? regexIssue(pattern) : null;
+  const reason = compileError
+    ? compileError.key === 'browser'
+      ? compileError.text // the browser's own message
+      : translate(`app.regex.${compileError.key}`, { ...compileError.args, _: REGEX_MESSAGES[compileError.key] })
+    : null;
   const regex = pattern && !compileError ? new RegExp(pattern) : null;
   const matches = regex && sample ? regex.test(sample) : null;
   const hasError = fieldState.invalid && (fieldState.isTouched || formState.isSubmitted);
@@ -46,7 +51,11 @@ export function RegexInput({ label, help, validate, ...inputProps }: RegexInputP
       />
       {help && <p className="mt-1 text-xs text-muted-foreground">{help}</p>}
       {missing && <p className="mt-1 text-xs text-destructive">{translate('ra.validation.required')}</p>}
-      {compileError && <p className="mt-1 text-xs text-destructive">Regex error: {compileError}</p>}
+      {reason && (
+        <p className="mt-1 text-xs text-destructive" data-i18n-key={compileError?.key === 'browser' ? undefined : `app.regex.${compileError?.key}`}>
+          {translate('app.regex.error', { problem: reason, _: REGEX_MESSAGES.error })}
+        </p>
+      )}
       <div className="mt-2 flex items-center gap-2">
         <Input
           type="text"

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { regexCompiles, regexProblem } from './regexCompiles';
+import { REGEX_MESSAGES, regexCompiles, regexIssue, regexProblem } from './regexCompiles';
 // [pattern, whether java.util.regex.Pattern.compile accepts it], recorded with Java 17 (Temurin) by
 // configurator/scripts/regex-java/Cases.java. It holds the patterns the browser reads leniently and Java refuses,
 // plus valid ones that look close to them.
@@ -118,5 +118,42 @@ describe('regexProblem', () => {
     );
     expect(regexCompiles('\\q', {}, {} as never)).toBe('Regex error: \\q at position 1 isn\'t a valid escape');
     expect(regexCompiles('^([0-9]{5}$', {}, {} as never)).toMatch(/^Regex error: Invalid regular expression: .*Unterminated group/);
+  });
+});
+
+// #2787 review: the reasons were English only. RegexInput shows each as app.regex.<key>, so every locale the
+// console offers carries each key, with the English placeholders, in both configurator-ui copies.
+describe('regex messages', () => {
+  type Message = { code: string; message: string; locale: string };
+  const tokens = (text: string) => [...text.matchAll(/%\{[^}]*\}/g)].map(([token]) => token).sort();
+  const pack = (locale: string) =>
+    JSON.parse(readFileSync(path.join(REPO, `backend/pgr-services/src/main/resources/onboarding/l10n/${locale}/configurator-ui.json`), 'utf8')) as Message[];
+  const bundle = JSON.parse(
+    readFileSync(path.join(REPO, 'local-setup/ansible/files/configurator-localization/configurator-ui.json'), 'utf8'),
+  ) as Message[];
+
+  it.each(['en_IN', 'fr_FR', 'hi_IN', 'pt_BR'])('%s carries every reason, with its placeholders', (locale) => {
+    const problems: string[] = [];
+    for (const [name, list] of [['pack', pack(locale)], ['bundle', bundle]] as const) {
+      const messages = new Map(list.filter((m) => m.locale === locale).map((m) => [m.code, m.message]));
+      for (const [key, english] of Object.entries(REGEX_MESSAGES)) {
+        const message = messages.get(`app.regex.${key}`);
+        if (!message) problems.push(`${name} app.regex.${key}: missing`);
+        else if (locale === 'en_IN' && message !== english) problems.push(`${name} app.regex.${key}: not the code's English`);
+        else if (tokens(message).join() !== tokens(english).join()) problems.push(`${name} app.regex.${key}: placeholders differ`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('gives each reason a key and the values its message needs', () => {
+    expect(regexIssue('^[0-9]{5')).toEqual({
+      key: 'repetition',
+      args: { position: '7' },
+      text: '"{" at position 7 doesn\'t start a repetition like {5} or {2,4} (write \\{ for a literal brace)',
+    });
+    expect(regexIssue('\\p{Ndd}')).toMatchObject({ key: 'property_unknown', args: { letter: 'p', name: '{Ndd}', position: '1' } });
+    expect(regexIssue('(')).toMatchObject({ key: 'browser' });
+    expect(regexIssue('^[0-9]{5}$')).toBeNull();
   });
 });

@@ -756,6 +756,114 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.regex.error",
+    "message": "Regex error: %{problem}",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.no_q",
+    "message": "\\E at position %{position} has no \\Q before it",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.octal",
+    "message": "\\0 at position %{position} needs an octal digit after it, as in \\012",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.group_ref_in_class",
+    "message": "\\%{digit} at position %{position} can't refer to a group inside [ ]",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.bad_escape",
+    "message": "\\%{letter} at position %{position} isn't a valid escape",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.hex_code_point",
+    "message": "\\x{…} at position %{position} needs a hex code point, as in \\x{41}",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.hex2",
+    "message": "\\x at position %{position} needs two hex digits, as in \\x41",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.hex4",
+    "message": "\\u at position %{position} needs four hex digits, as in \\u0041",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.control",
+    "message": "\\c at position %{position} needs a letter after it",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.backref_name",
+    "message": "\\k at position %{position} must name a group defined before it, as in (?<code>…)\\k<code>",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.named_char",
+    "message": "\\N at position %{position} is read as the letter N by the browsers; write the character, or \\u and its code",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.property_missing",
+    "message": "\\%{letter} at position %{position} needs a property, as in \\%{letter}{L}",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.property_unknown",
+    "message": "\\%{letter}%{name} at position %{position} isn't a property Java knows, such as L, Nd, Alpha, IsLatin or InGreek",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.range_end",
+    "message": "the range at position %{position} can't end in %{token}",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.class_open",
+    "message": "\"[\" at position %{position} is never closed",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.repetition",
+    "message": "\"{\" at position %{position} doesn't start a repetition like {5} or {2,4} (write \\{ for a literal brace)",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.group_name",
+    "message": "the group name at position %{position} must be letters and digits, starting with a letter",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.regex.group_name_used",
+    "message": "the group name %{name} at position %{position} is already used; each group needs its own name",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.resources.tenant_boundary",
     "message": "Tenant Boundary (HRMS)",
     "module": "configurator-ui",
@@ -1958,6 +2066,114 @@
   {
     "code": "app.resources.form_validations",
     "message": "फ़ॉर्म सत्यापन",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.error",
+    "message": "रेगेक्स त्रुटि: %{problem}",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.no_q",
+    "message": "स्थान %{position} पर \\E से पहले कोई \\Q नहीं है",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.octal",
+    "message": "स्थान %{position} पर \\0 के बाद एक ऑक्टल अंक होना चाहिए, जैसे \\012",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.group_ref_in_class",
+    "message": "स्थान %{position} पर \\%{digit} [ ] के अंदर किसी समूह का संदर्भ नहीं दे सकता",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.bad_escape",
+    "message": "स्थान %{position} पर \\%{letter} मान्य एस्केप नहीं है",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.hex_code_point",
+    "message": "स्थान %{position} पर \\x{…} में हेक्स कोड पॉइंट होना चाहिए, जैसे \\x{41}",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.hex2",
+    "message": "स्थान %{position} पर \\x के बाद दो हेक्स अंक होने चाहिए, जैसे \\x41",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.hex4",
+    "message": "स्थान %{position} पर \\u के बाद चार हेक्स अंक होने चाहिए, जैसे \\u0041",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.control",
+    "message": "स्थान %{position} पर \\c के बाद एक अक्षर होना चाहिए",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.backref_name",
+    "message": "स्थान %{position} पर \\k को पहले परिभाषित किसी समूह का नाम देना चाहिए, जैसे (?<code>…)\\k<code>",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.named_char",
+    "message": "स्थान %{position} पर \\N को ब्राउज़र अक्षर N के रूप में पढ़ते हैं; अक्षर स्वयं लिखें, या \\u और उसका कोड",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.property_missing",
+    "message": "स्थान %{position} पर \\%{letter} के बाद एक प्रॉपर्टी होनी चाहिए, जैसे \\%{letter}{L}",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.property_unknown",
+    "message": "स्थान %{position} पर \\%{letter}%{name} ऐसी प्रॉपर्टी नहीं है जिसे Java जानता हो, जैसे L, Nd, Alpha, IsLatin या InGreek",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.range_end",
+    "message": "स्थान %{position} पर की रेंज %{token} पर समाप्त नहीं हो सकती",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.class_open",
+    "message": "स्थान %{position} पर \"[\" कभी बंद नहीं होता",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.repetition",
+    "message": "स्थान %{position} पर \"{\" {5} या {2,4} जैसी पुनरावृत्ति शुरू नहीं करता (शाब्दिक कोष्ठक के लिए \\{ लिखें)",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.group_name",
+    "message": "स्थान %{position} पर समूह का नाम अक्षरों और अंकों से बना होना चाहिए, और अक्षर से शुरू होना चाहिए",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.regex.group_name_used",
+    "message": "स्थान %{position} पर समूह का नाम %{name} पहले से उपयोग में है; हर समूह का अपना नाम होना चाहिए",
     "module": "configurator-ui",
     "locale": "hi_IN"
   },
@@ -3168,6 +3384,114 @@
     "locale": "fr_FR"
   },
   {
+    "code": "app.regex.error",
+    "message": "Erreur d'expression régulière : %{problem}",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.no_q",
+    "message": "\\E à la position %{position} n'est précédé d'aucun \\Q",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.octal",
+    "message": "\\0 à la position %{position} doit être suivi d'un chiffre octal, comme dans \\012",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.group_ref_in_class",
+    "message": "\\%{digit} à la position %{position} ne peut pas désigner un groupe à l'intérieur de [ ]",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.bad_escape",
+    "message": "\\%{letter} à la position %{position} n'est pas un échappement valide",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.hex_code_point",
+    "message": "\\x{…} à la position %{position} doit contenir un point de code hexadécimal, comme dans \\x{41}",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.hex2",
+    "message": "\\x à la position %{position} doit être suivi de deux chiffres hexadécimaux, comme dans \\x41",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.hex4",
+    "message": "\\u à la position %{position} doit être suivi de quatre chiffres hexadécimaux, comme dans \\u0041",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.control",
+    "message": "\\c à la position %{position} doit être suivi d'une lettre",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.backref_name",
+    "message": "\\k à la position %{position} doit nommer un groupe défini avant lui, comme dans (?<code>…)\\k<code>",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.named_char",
+    "message": "\\N à la position %{position} est lu comme la lettre N par les navigateurs ; écrivez le caractère, ou \\u suivi de son code",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.property_missing",
+    "message": "\\%{letter} à la position %{position} doit être suivi d'une propriété, comme dans \\%{letter}{L}",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.property_unknown",
+    "message": "\\%{letter}%{name} à la position %{position} n'est pas une propriété connue de Java, comme L, Nd, Alpha, IsLatin ou InGreek",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.range_end",
+    "message": "la plage à la position %{position} ne peut pas se terminer par %{token}",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.class_open",
+    "message": "\"[\" à la position %{position} n'est jamais fermé",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.repetition",
+    "message": "\"{\" à la position %{position} ne commence pas une répétition comme {5} ou {2,4} (écrivez \\{ pour une accolade littérale)",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.group_name",
+    "message": "le nom de groupe à la position %{position} doit contenir des lettres et des chiffres, et commencer par une lettre",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.regex.group_name_used",
+    "message": "le nom de groupe %{name} à la position %{position} est déjà utilisé ; chaque groupe doit avoir son propre nom",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
     "code": "app.resources.tenant_boundary",
     "message": "Limite d'entité (HRMS)",
     "module": "configurator-ui",
@@ -4370,6 +4694,114 @@
   {
     "code": "app.resources.form_validations",
     "message": "Validações de formulário",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.error",
+    "message": "Erro na expressão regular: %{problem}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.no_q",
+    "message": "\\E na posição %{position} não tem \\Q antes",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.octal",
+    "message": "\\0 na posição %{position} precisa de um dígito octal depois, como em \\012",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.group_ref_in_class",
+    "message": "\\%{digit} na posição %{position} não pode se referir a um grupo dentro de [ ]",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.bad_escape",
+    "message": "\\%{letter} na posição %{position} não é um escape válido",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.hex_code_point",
+    "message": "\\x{…} na posição %{position} precisa de um ponto de código hexadecimal, como em \\x{41}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.hex2",
+    "message": "\\x na posição %{position} precisa de dois dígitos hexadecimais, como em \\x41",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.hex4",
+    "message": "\\u na posição %{position} precisa de quatro dígitos hexadecimais, como em \\u0041",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.control",
+    "message": "\\c na posição %{position} precisa de uma letra depois",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.backref_name",
+    "message": "\\k na posição %{position} precisa nomear um grupo definido antes dele, como em (?<code>…)\\k<code>",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.named_char",
+    "message": "\\N na posição %{position} é lido como a letra N pelos navegadores; escreva o caractere, ou \\u e o código dele",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.property_missing",
+    "message": "\\%{letter} na posição %{position} precisa de uma propriedade, como em \\%{letter}{L}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.property_unknown",
+    "message": "\\%{letter}%{name} na posição %{position} não é uma propriedade que o Java conhece, como L, Nd, Alpha, IsLatin ou InGreek",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.range_end",
+    "message": "o intervalo na posição %{position} não pode terminar em %{token}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.class_open",
+    "message": "\"[\" na posição %{position} nunca é fechado",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.repetition",
+    "message": "\"{\" na posição %{position} não inicia uma repetição como {5} ou {2,4} (escreva \\{ para uma chave literal)",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.group_name",
+    "message": "o nome do grupo na posição %{position} deve ter letras e dígitos, começando por uma letra",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.regex.group_name_used",
+    "message": "o nome do grupo %{name} na posição %{position} já está em uso; cada grupo precisa de um nome próprio",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
