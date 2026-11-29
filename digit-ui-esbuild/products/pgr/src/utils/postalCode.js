@@ -53,11 +53,12 @@ export function getPostalCodePattern() {
  * Digit count for a whole `^[0-9]{N}$`-shaped pattern, or null for anything
  * else (e.g. alnum shapes like the UK example, which must fall back to the
  * generic message rather than misreporting an unrelated `{N}` quantifier
- * found elsewhere in the pattern).
+ * found elsewhere in the pattern). A leading single-digit class counts as one
+ * more digit, so India's `^[1-9][0-9]{5}$` (no leading 0) reads as 6 (#2787).
  */
 function getPostalCodeDigitLength() {
-  const m = String(getPostalCodePattern()).match(/^\^?\[0-9\]\{\s*(\d+)\s*\}\$?$/);
-  return m ? m[1] : null;
+  const m = String(getPostalCodePattern()).match(/^\^?(\[(?:\d(?:-\d)?)+\])?\[0-9\]\{\s*(\d+)\s*\}\$?$/);
+  return m ? String(Number(m[2]) + (m[1] ? 1 : 0)) : null;
 }
 
 /**

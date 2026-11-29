@@ -8,9 +8,9 @@ import { postalCode, postalCodeKE } from './validation';
  * Unit coverage for the postal-code rule resolution (PR #1315 / CCRS#722).
  *
  * The same resolution order is implemented twice — here (validation.ts,
- * exercised directly) and in digit-ui's utils/postalCode.js (no unit-test
- * infra in that package; covered end-to-end by
- * tests/integration-tests/tests/citizen/postal-code-alnum-input.spec.ts).
+ * exercised directly) and in digit-ui's utils/postalCode.js (its shape
+ * reading is pinned by digit-ui-esbuild/tests/postalCode.test.js and covered
+ * end-to-end by tests/integration-tests/tests/citizen/postal-code-alnum-input.spec.ts).
  * These tests pin the semantics both implementations promise:
  *
  *   1. window.__DIGIT_FORM_VALIDATIONS.postalCode — the MDMS channel,
@@ -92,6 +92,16 @@ describe('v.postalCode — message derivation', () => {
     });
     expect(postalCode('SW1A 1AA')).toBeUndefined();
     expect(postalCode('nope')).toBe('Enter a valid postal code');
+  });
+
+  // #2787: sign-up gives an India workspace ^[1-9][0-9]{5}$ (no leading 0), which must still read as 6 digits.
+  it('counts a leading single-digit class as one more digit', () => {
+    win.__DIGIT_FORM_VALIDATIONS = { postalCode: { pattern: '^[1-9][0-9]{5}$' } };
+    expect(postalCode('110001')).toBeUndefined();
+    expect(postalCode('012345')).toBe('Enter a valid 6-digit postal code');
+    expect(postalCode('11000')).toBe('Enter a valid 6-digit postal code');
+    win.__DIGIT_FORM_VALIDATIONS = { postalCode: { pattern: '^[A-Z][0-9]{5}$' } };
+    expect(postalCode('123456')).toBe('Enter a valid postal code');
   });
 
   it('accepts dash-suffixed shapes and keeps the generic message for them', () => {
