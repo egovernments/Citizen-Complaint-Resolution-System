@@ -13,15 +13,22 @@ import type { FieldSpec } from '../schemaDescriptors/types';
 interface WidgetDispatchProps {
   spec: FieldSpec;
   source: string;
+  /** Shown but not editable: the record's key on an edit screen, which mdms-v2 won't change. */
+  readOnly?: boolean;
 }
 
 /** Pick a widget based on spec.widget. Falls back to a plain text input for
  *  anything unrecognized — the user asked for this explicitly: "drop any to
  *  simpler versions (only text edit maybe) that aren't working out."
  *  The source path is used as-is; react-hook-form natively traverses "a.b.c". */
-export function WidgetForFieldSpec({ spec, source }: WidgetDispatchProps) {
+export function WidgetForFieldSpec({ spec, source, readOnly = false }: WidgetDispatchProps) {
   const label = spec.label ?? source;
   const shared = { source, label };
+
+  if (readOnly) {
+    const numeric = spec.widget === 'integer' || spec.widget === 'number';
+    return <DigitFormInput {...shared} type={numeric ? 'number' : 'text'} disabled help={spec.help} />;
+  }
 
   switch (spec.widget) {
     case 'reference-select':
