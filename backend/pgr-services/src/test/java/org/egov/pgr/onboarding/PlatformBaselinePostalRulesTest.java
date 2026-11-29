@@ -58,4 +58,70 @@ public class PlatformBaselinePostalRulesTest {
         PlatformBaseline.validatePostalRules(mapper.readTree("{\"countryMobileRules\": {\"KE\": {}}}"));
         PlatformBaseline.validatePostalRules(mapper.readTree("{\"countryMobileRules\": {\"KE\": {}}, \"countryPostalRules\": {\"KE\": {\"regex\": \"^[0-9]{5}$\"}}}"));
     }
+
+    private void refused(String why, String regex) throws Exception {
+        var seed = mapper.createObjectNode();
+        seed.putObject("countryMobileRules").putObject("KE");
+        seed.putObject("countryPostalRules").putObject("KE").put("regex", regex);
+        assertThrows(why + ": " + regex, IOException.class, () -> PlatformBaseline.validatePostalRules(seed));
+    }
+    private void accepted(String regex) throws Exception {
+        var seed = mapper.createObjectNode();
+        seed.putObject("countryMobileRules").putObject("KE");
+        seed.putObject("countryPostalRules").putObject("KE").put("regex", regex);
+        PlatformBaseline.validatePostalRules(seed);
+    }
+
+    /**
+     * #2787 review: ^ and $ were checked as text. In ^123|456$ each anchors one branch, so in ^[0-9]{4}|[0-9]{4}-[0-9]{2}$
+     * the browser's RegExp.test accepts "1234xyz" (first branch) and "abc1234-56" (second).
+     */
+    @Test public void anchorsMustCoverTheWholeRule() throws Exception {
+        for (String junk : List.of("1234xyz", "abc1234-56"))
+            assertTrue(junk, Pattern.compile("^[0-9]{4}|[0-9]{4}-[0-9]{2}$").matcher(junk).find());
+        refused("top-level alternation", "^123|456$");
+        refused("top-level alternation", "^[0-9]{4}|[0-9]{4}-[0-9]{2}$");
+        refused("top-level alternation after a group", "^(?:[0-9]{4})|([0-9]{5})$");
+        refused("escaped end anchor", "^[0-9]{5}\\$");
+        accepted("^(?:[1-9][0-9]{3}|[0-9]{4}-[0-9]{2}|[1-3][0-9]{4}-[0-9]{3})$");
+        accepted("^[0-9]{5}(?:-[0-9]{4}|-[0-9]{2})?$");
+        accepted("^[|0-9]{5}$"); // a | inside a class is a character
+        accepted("^[0-9]{4}\\|$"); // an escaped | is a character
+        accepted("^[0-9]{5}\\\\$"); // an escaped backslash, then the anchor
+    }
+
+    /**
+     * #2787 review: a rule Java compiles but the browsers' RegExp refuses is skipped by the forms (any value passes), and
+     * one the browsers read differently checks something else. Startup refuses both.
+     */
+    @Test public void aRuleTheBrowsersReadDifferentlyIsRefused() throws Exception {
+        refused("inline flag", "^(?i)[a-z0-9 ]{5,8}$");
+        refused("scoped inline flag", "^(?i:[a-z]{2})[0-9]{3}$");
+        refused("atomic group", "^(?>[0-9]{5})$");
+        refused("possessive", "^[0-9]++$");
+        refused("possessive", "^[0-9]{5}+$");
+        refused("possessive", "^[0-9]*+$");
+        refused("possessive", "^[0-9]?+[0-9]{4}$");
+        refused("quotation", "^\\Q12345\\E$");
+        refused("Java property", "^\\p{IsDigit}{5}$");
+        refused("Java block", "^\\p{InBasicLatin}{5}$");
+        refused("property without the u flag", "^\\p{N}{5}$");
+        refused("property in a class", "^[\\p{L}0-9]{5}$");
+        refused("Java-only anchor", "^\\A[0-9]{5}\\z$");
+        refused("Java-only class", "^\\h?[0-9]{5}$");
+        refused("vertical whitespace", "^[0-9]{5}\\v?$");
+        refused("Java-only hex", "^\\x{31}[0-9]{4}$");
+        refused("nested class", "^[0-9[a-z]]{5}$");
+        refused("class intersection", "^[0-9&&[^0]]{5}$");
+        refused("nested class at the start", "^[[0-9]]{5}$");
+        refused("] first in a class", "^[]0-9]{5}$");
+        refused("repeated lookbehind", "^(?<=x)?[0-9]{5}$");
+        for (String fine : List.of("^[0-9]{5}$", "^\\d{5}$", "^[0-9]{3} ?[0-9]{2}$", "^[0-9]+?$", "^[0-9]{3,5}?$",
+                "^(?:[0-9]{5})$", "^(?=[1-9])[0-9]{6}$", "^(?![0]{5})[0-9]{5}$", "^[0-9]{5}(?<![0]{5})$", "^[0-9]{5}(?<=[1-9])$", "^(?<code>[0-9]{5})\\k<code>?$",
+                "^[A-Z]{1,2}[0-9R][0-9A-Z]? ?[0-9][A-Z]{2}$", "^\\+?[0-9]{5}$", "^[\\-0-9]{5}$", "^\\x31[0-9]{4}$", "^\\u0031[0-9]{4}$",
+                "^[+*]+[0-9]{5}$", "^[^0][0-9]{4}$", "^[0-9\\]]{5}$")) {
+            Pattern.compile(fine);
+            accepted(fine);
+        }
+    }
 }
