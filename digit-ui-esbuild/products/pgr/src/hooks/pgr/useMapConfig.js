@@ -93,7 +93,8 @@ const asViewbox = (v) => {
 //                       so they fall back to "osm" (see utils/mapView).
 //   tileUrl             raw Leaflet tile-URL template. Overrides baseMapTheme.
 //                       A CARTO URL without a key falls back to "osm" too.
-//   tileAttribution     HTML attribution paired with a raw tileUrl.
+//   tileAttribution     credit line paired with a raw tileUrl: text, entities
+//                       and http(s) links; other markup shows as text.
 //   wardHighlightColor  hex colour for the ward overlay.
 //   center              { lat, lng } the map opens at.
 //   defaultZoom         zoom the map opens at (with center) and once a

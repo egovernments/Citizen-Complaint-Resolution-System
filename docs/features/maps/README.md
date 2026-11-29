@@ -60,6 +60,10 @@ A `tileUrl` without a `tileAttribution` is credited to its own host
 never borrows the `baseMapTheme` preset's credit. The Map Configuration preview
 shows the same credit line as the citizen map.
 
+A `tileAttribution` may hold text, entities such as `&copy;`, and links to an
+http(s) address (`<a href="https://…">name</a>`). Any other markup, and a link
+to anything else, is shown as text, because Leaflet writes the credit as HTML.
+
 ## Where the citizen map opens
 
 Before a location is picked (and after Clear), the complaint map opens at:

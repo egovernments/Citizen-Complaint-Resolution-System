@@ -28,8 +28,36 @@ const CARTO_TILE_HOST = /^(?:https?:)?\/\/(?:[^/?#]*\.)?basemaps\.cartocdn\.com\
 const OSM_TILE_HOST = /^(?:https?:)?\/\/(?:[^/?#]*\.)?tile\.openstreetmap\.org\//i;
 const KEY_PARAM = /[?&](?:api_?key|key)=[^&#]+/i;
 
-const escapeHtml = (text: string) =>
-  text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] as string);
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
+
+// Credit text: escaped, except entities such as &copy; (they only ever decode
+// to text).
+const escapeCreditText = (text: string) =>
+  text.replace(/&(?![a-zA-Z][a-zA-Z0-9]{1,31};|#\d{1,7};|#[xX][0-9a-fA-F]{1,6};)|[<>"']/g, (ch) => HTML_ESCAPES[ch]);
+const CREDIT_LINK = /<a\b([^<>]*)>([^<]*)<\/a\s*>/gi;
+const CREDIT_LINK_HREF = /(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+const SAFE_CREDIT_HREF = /^https?:\/\/[^\s"'<>`]+$/i;
+
+/**
+ * A custom tile attribution, made safe for Leaflet's attribution control,
+ * which writes the credit with innerHTML. Text and entities stay, and so do
+ * links to an http(s) address (`<a href="https://…">name</a>`, rebuilt with
+ * only the href). Any other markup is shown as text, so an admin-entered
+ * credit can't run script in the preview or on the citizen map.
+ */
+export function safeTileCredit(credit: string): string {
+  let out = '';
+  let last = 0;
+  for (const match of credit.matchAll(CREDIT_LINK)) {
+    const hrefMatch = CREDIT_LINK_HREF.exec(match[1]);
+    const href = hrefMatch ? hrefMatch[1] ?? hrefMatch[2] : '';
+    out += escapeCreditText(credit.slice(last, match.index));
+    out += SAFE_CREDIT_HREF.test(href) ? `<a href="${href}">${escapeCreditText(match[2])}</a>` : escapeCreditText(match[0]);
+    last = (match.index ?? 0) + match[0].length;
+  }
+  return out + escapeCreditText(credit.slice(last));
+}
 
 /** Credit for a custom tile URL that came without one: its host, never a preset's. */
 export function genericTileCredit(url: string): string {
@@ -66,7 +94,7 @@ export function resolveTileAttribution(theme: unknown, tileUrl: unknown, tileAtt
   const custom = typeof tileUrl === 'string' ? tileUrl.trim() : '';
   const credit = typeof tileAttribution === 'string' ? tileAttribution.trim() : '';
   if (custom && !keylessCarto) {
-    if (credit) return credit;
+    if (credit) return safeTileCredit(credit);
     if (CARTO_TILE_HOST.test(url)) return CARTO_ATTRIBUTION;
     if (OSM_TILE_HOST.test(url)) return OSM_ATTRIBUTION;
     return genericTileCredit(url);

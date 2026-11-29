@@ -43,6 +43,21 @@ describe('resolveTileAttribution (#2804)', () => {
     expect(resolveTileAttribution('osm', 'https://u:p@{s}.maps.example.org:8443/{z}/{x}/{y}.png', '')).toBe('&copy; maps.example.org');
     expect(resolveTileAttribution('osm', '/tiles/{z}/{x}/{y}.png', '')).toBe('');
   });
+
+  // Leaflet writes the credit with innerHTML, and the custom credit line is
+  // admin-entered (review of #2819).
+  it('shows markup in a custom credit line as text', () => {
+    const url = 'https://tiles.example.org/{z}/{x}/{y}.png';
+    expect(resolveTileAttribution('osm', url, '<img src=x onerror=alert(document.cookie)>')).toBe('&lt;img src=x onerror=alert(document.cookie)&gt;');
+    expect(resolveTileAttribution('osm', url, '<a href="javascript:alert(1)">x</a>')).toBe('&lt;a href=&quot;javascript:alert(1)&quot;&gt;x&lt;/a&gt;');
+  });
+
+  it('keeps the text, entities and http(s) links of a custom credit line, and only their href', () => {
+    const url = 'https://tiles.example.org/{z}/{x}/{y}.png';
+    expect(resolveTileAttribution('osm', url, 'Tiles & data')).toBe('Tiles &amp; data');
+    expect(resolveTileAttribution('osm', url, '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" onclick="steal()">MapTiler</a>'))
+      .toBe('&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a>');
+  });
 });
 
 describe('mapConfigProblem (#2804)', () => {

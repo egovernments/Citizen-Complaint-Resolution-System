@@ -53,8 +53,36 @@ const CARTO_TILE_HOST = /^(?:https?:)?\/\/(?:[^/?#]*\.)?basemaps\.cartocdn\.com\
 const OSM_TILE_HOST = /^(?:https?:)?\/\/(?:[^/?#]*\.)?tile\.openstreetmap\.org\//i;
 const KEY_PARAM = /[?&](?:api_?key|key)=[^&#]+/i;
 
-const escapeHtml = (text) =>
-  text.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escapeHtml = (text) => text.replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
+
+// Credit text: escaped, except entities such as &copy; (they only ever decode
+// to text).
+const escapeCreditText = (text) =>
+  text.replace(/&(?![a-zA-Z][a-zA-Z0-9]{1,31};|#\d{1,7};|#[xX][0-9a-fA-F]{1,6};)|[<>"']/g, (ch) => HTML_ESCAPES[ch]);
+const CREDIT_LINK = /<a\b([^<>]*)>([^<]*)<\/a\s*>/gi;
+const CREDIT_LINK_HREF = /(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+const SAFE_CREDIT_HREF = /^https?:\/\/[^\s"'<>`]+$/i;
+
+/**
+ * A MapConfig `tileAttribution`, made safe for Leaflet's attribution control,
+ * which writes the credit with innerHTML. Text and entities stay, and so do
+ * links to an http(s) address (`<a href="https://…">name</a>`, rebuilt with
+ * only the href). Any other markup is shown as text, so an admin-entered
+ * credit can't run script on the citizen map.
+ */
+export const safeTileCredit = (credit) => {
+  let out = "";
+  let last = 0;
+  for (const match of credit.matchAll(CREDIT_LINK)) {
+    const hrefMatch = CREDIT_LINK_HREF.exec(match[1]);
+    const href = hrefMatch ? hrefMatch[1] ?? hrefMatch[2] : "";
+    out += escapeCreditText(credit.slice(last, match.index));
+    out += SAFE_CREDIT_HREF.test(href) ? `<a href="${href}">${escapeCreditText(match[2])}</a>` : escapeCreditText(match[0]);
+    last = match.index + match[0].length;
+  }
+  return out + escapeCreditText(credit.slice(last));
+};
 
 /**
  * Credit line for a custom tile URL that came without one: the tile server's
@@ -108,7 +136,7 @@ export const resolveBaseTiles = (cfg) => {
     let fallbackAttr = genericTileCredit(rawUrl);
     if (CARTO_TILE_HOST.test(rawUrl)) fallbackAttr = CARTO_ATTRIBUTION;
     else if (OSM_TILE_HOST.test(rawUrl)) fallbackAttr = OSM_ATTRIBUTION;
-    return { tileUrl: rawUrl, tileAttribution: rawAttr || fallbackAttr, keylessCartoFallback: false };
+    return { tileUrl: rawUrl, tileAttribution: rawAttr ? safeTileCredit(rawAttr) : fallbackAttr, keylessCartoFallback: false };
   }
 
   const preset = BASE_MAP_THEMES[themeKey];

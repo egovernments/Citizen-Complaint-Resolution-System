@@ -82,6 +82,37 @@ test("a custom tile URL without a credit line gets its own host's, not the theme
   assert.equal(resolveBaseTiles({ tileUrl: "/tiles/{z}/{x}/{y}.png" }).tileAttribution, "");
 });
 
+// Leaflet writes the credit with innerHTML, and the custom credit line is
+// admin-entered (review of #2819).
+test("a custom credit line can't carry markup: it shows as text", () => {
+  const credit = (tileAttribution) =>
+    resolveBaseTiles({ tileUrl: "https://tiles.example.org/{z}/{x}/{y}.png", tileAttribution }).tileAttribution;
+  assert.equal(credit("<img src=x onerror=alert(document.cookie)>"), "&lt;img src=x onerror=alert(document.cookie)&gt;");
+  assert.equal(credit("<script>alert(1)</script> Tiles"), "&lt;script&gt;alert(1)&lt;/script&gt; Tiles");
+  // A link inside a link, or a link to anything but http(s), is text too.
+  assert.equal(
+    credit('<a href="https://x.org"><img src=x onerror=alert(1)></a>'),
+    "&lt;a href=&quot;https://x.org&quot;&gt;&lt;img src=x onerror=alert(1)&gt;&lt;/a&gt;"
+  );
+  for (const href of ["javascript:alert(1)", " javascript:alert(1)", "data:text/html,<b>x</b>", "//x.org", "https://x .org"]) {
+    assert.doesNotMatch(credit(`<a href="${href}">x</a>`), /<a /, href);
+  }
+  // A link keeps only its href: no event handler survives.
+  assert.equal(credit('<a href="https://x.org" onmouseover="alert(1)">x</a>'), '<a href="https://x.org">x</a>');
+});
+
+test("a custom credit line keeps its text, entities and http(s) links", () => {
+  const credit = (tileAttribution) =>
+    resolveBaseTiles({ tileUrl: "https://tiles.example.org/{z}/{x}/{y}.png", tileAttribution }).tileAttribution;
+  assert.equal(credit("Tiles & data © Example"), "Tiles &amp; data © Example");
+  assert.equal(
+    credit('&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" onclick="steal()">MapTiler</a> &copy; <A HREF=\'http://osm.org/copyright\'>OSM</A>'),
+    '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> &copy; <a href="http://osm.org/copyright">OSM</a>'
+  );
+  // The built-in credits are trusted and keep their links as they are.
+  assert.equal(resolveBaseTiles({}).tileAttribution, '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+});
+
 test("a custom OpenStreetMap tile URL without a credit line still credits OpenStreetMap", () => {
   const tiles = resolveBaseTiles({ baseMapTheme: "dark", tileUrl: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" });
   assert.match(tiles.tileAttribution, /OpenStreetMap<\/a> contributors/);

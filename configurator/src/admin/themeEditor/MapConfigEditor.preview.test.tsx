@@ -23,4 +23,30 @@ describe('Map Configuration preview credit (#2804)', () => {
     expect(credit(container)).toMatch(/Example tiles/);
     expect(credit(container)).not.toMatch(/tiles\.example\.org/);
   });
+
+  // Review of #2819: Leaflet writes the credit with innerHTML.
+  it('shows markup in a custom credit line as text, and creates no element from it', () => {
+    const attack = '<img src=x onerror=alert(document.cookie)>';
+    const { container } = render(
+      <MapPreview data={{ tileUrl: 'https://tiles.example.org/{z}/{x}/{y}.png', tileAttribution: attack }} setField={() => {}} />,
+    );
+    const control = container.querySelector('.leaflet-control-attribution')!;
+    expect(control.querySelector('img')).toBeNull();
+    expect(control.textContent).toContain(attack);
+  });
+
+  it('keeps the links in the built-in credit and in a custom one', () => {
+    const { container, rerender } = render(<MapPreview data={{ code: 'DEFAULT' }} setField={() => {}} />);
+    const links = () => [...container.querySelectorAll('.leaflet-control-attribution a')].map((a) => a.getAttribute('href'));
+    expect(links()).toContain('https://www.openstreetmap.org/copyright');
+
+    rerender(
+      <MapPreview
+        data={{ tileUrl: 'https://tiles.example.org/{z}/{x}/{y}.png', tileAttribution: '&copy; <a href="https://example.org/copyright" onclick="steal()">Example</a>' }}
+        setField={() => {}}
+      />,
+    );
+    expect(links()).toContain('https://example.org/copyright');
+    expect(container.querySelector('.leaflet-control-attribution a[onclick]')).toBeNull();
+  });
 });
