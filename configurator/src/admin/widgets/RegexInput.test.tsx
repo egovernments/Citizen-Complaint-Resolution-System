@@ -2,16 +2,23 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { CoreAdminContext, Form, TestMemoryRouter, type DataProvider } from 'ra-core';
 import { QueryClient } from '@tanstack/react-query';
+import polyglotI18nProvider from 'ra-i18n-polyglot';
+import englishMessages from 'ra-language-english';
 import { RegexInput } from './RegexInput';
 import { regexCompiles } from './regexCompiles';
+import { WidgetForFieldSpec } from './index';
+import { formValidationsDescriptor } from '../schemaDescriptors/form-validations';
+import type { FieldSpec } from '../schemaDescriptors/types';
 
-function renderRule(record: Record<string, unknown>, onSubmit: (values: unknown) => void) {
+const i18nProvider = polyglotI18nProvider(() => englishMessages, 'en', [], { allowMissing: true });
+
+function renderRule(record: Record<string, unknown>, onSubmit: (values: unknown) => void, spec?: FieldSpec) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <TestMemoryRouter>
-      <CoreAdminContext dataProvider={{} as DataProvider} queryClient={queryClient}>
+      <CoreAdminContext dataProvider={{} as DataProvider} queryClient={queryClient} i18nProvider={i18nProvider}>
         <Form record={record} onSubmit={onSubmit}>
-          <RegexInput source="regex" label="Regex pattern" />
+          {spec ? <WidgetForFieldSpec spec={spec} source={spec.path} /> : <RegexInput source="regex" label="Regex pattern" />}
           <button type="submit">Save</button>
         </Form>
       </CoreAdminContext>
@@ -64,6 +71,35 @@ describe('RegexInput', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(submitted(onSubmit, 0).regex).toBe('^(?:[1-9][0-9]{3}|[0-9]{4}-[0-9]{2}|[1-3][0-9]{4}-[0-9]{3})$');
+  });
+
+  // #2787 review: an empty postal regex was saved, and the forms read it as no rule, back on the deployment's pattern.
+  it('refuses to save a required pattern left empty, and says so', async () => {
+    const onSubmit = vi.fn();
+    const spec = formValidationsDescriptor.fields.find((f) => f.path === 'regex')!;
+    expect(spec.required).toBe(true);
+    renderRule({ fieldType: 'postalCode', regex: '^[0-9]{5}$' }, onSubmit, spec);
+    const input = screen.getByLabelText(/^Regex pattern/);
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.blur(input);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText('Required')).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: '^[0-9]{6}$' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(submitted(onSubmit, 0).regex).toBe('^[0-9]{6}$');
+  });
+
+  it('still saves an empty pattern on a field that is not required', async () => {
+    const onSubmit = vi.fn();
+    renderRule({ countryCode: '+254', mobileNumberRegex: '^[17][0-9]{8}$' }, onSubmit,
+      { path: 'mobileNumberRegex', widget: 'regex', label: 'Regex pattern' });
+    fireEvent.change(screen.getByLabelText(/^Regex pattern/), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
   });
 
   it('leaves an empty value to the field\'s own required rule', () => {

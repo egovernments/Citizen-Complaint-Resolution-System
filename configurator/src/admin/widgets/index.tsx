@@ -9,6 +9,7 @@ import { JsonInput } from './JsonInput';
 import { ReferenceSelectInput } from './ReferenceSelectInput';
 import { ChannelGatewayInput } from './ChannelGatewayInput';
 import type { FieldSpec } from '../schemaDescriptors/types';
+import { required } from '../validation';
 
 interface WidgetDispatchProps {
   spec: FieldSpec;
@@ -48,7 +49,9 @@ export function WidgetForFieldSpec({ spec, source, readOnly = false }: WidgetDis
     case 'color':
       return <ColorInput {...shared} help={spec.help} />;
     case 'regex':
-      return <RegexInput {...shared} help={spec.help} />;
+      // An empty pattern compiles, so a required rule must be refused here: the forms read an empty one as no
+      // rule at all and fall back to the deployment's pattern.
+      return <RegexInput {...shared} help={spec.help} validate={spec.required ? required : undefined} />;
     case 'chip-array':
       return <ChipArrayInput {...shared} help={spec.help} />;
     case 'duration-ms':
