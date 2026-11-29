@@ -276,12 +276,59 @@ public class BaselineUpgraderTest {
 
     @Test public void lostLeaseStopsBeforeTheNextWrite() {
         when(workspaces.claimUpgrade(anyLong(), any(), anyLong(), anyLong())).thenReturn(Optional.of(new LinkedHashMap<>(Map.of(
-                "tenantId", "walkone", "seedVersion", "1", "progress", new LinkedHashMap<>(Map.of("records", "DONE", "localization-packs", "DONE"))))));
+                "tenantId", "walkone", "seedVersion", "1", "progress", new LinkedHashMap<>(Map.of(BaselineUpgrader.TARGET, seed.version(),
+                        "records", "DONE", "localization-packs", "DONE"))))));
         when(workspaces.upgradeCheckpoint(anyString(), any(), anyMap(), anyLong(), anyLong())).thenReturn(false);
         assertTrue(upgrader.upgradeNext());
         assertEquals("only the StateInfo write before the failed checkpoint", List.of("update:common-masters.StateInfo:walkone"), writes);
         verify(workspaces, never()).retryUpgrade(anyString(), any(), anyString(), anyBoolean(), anyString(), anyInt(), anyLong());
         verify(workspaces, never()).finishUpgrade(anyString(), any(), anyString(), any(), anyLong());
+    }
+
+    private void claimWithProgress(Map<String, Object> progress) {
+        when(workspaces.claimUpgrade(anyLong(), any(), anyLong(), anyLong())).thenReturn(Optional.of(new LinkedHashMap<>(Map.of(
+                "tenantId", "walkone", "seedVersion", "16", "progress", new LinkedHashMap<>(progress)))));
+    }
+
+    /**
+     * #2787 review: an upgrade that finished "records" and then failed resumed on newer code with records=DONE, so a
+     * workspace could be stamped v18 without the postal rule. Progress saved for another seed is dropped.
+     */
+    @Test public void progressSavedForAnOlderSeedIsDroppedSoTheNewRecordsAreWritten() {
+        claimWithProgress(Map.of(BaselineUpgrader.TARGET, "17", "records", "DONE"));
+        assertTrue(upgrader.upgradeNext());
+        assertTrue(writes.toString(), writes.contains(POSTAL_CREATE));
+        verify(workspaces).finishUpgrade(eq("walkone"), any(), eq(seed.version()), any(), anyLong());
+        // The checkpoints record the seed they are for, so a resume on this seed keeps them.
+        verify(workspaces, atLeastOnce()).upgradeCheckpoint(eq("walkone"), any(),
+                argThat(saved -> seed.version().equals(saved.get(BaselineUpgrader.TARGET))), anyLong(), anyLong());
+
+        // Progress from before the seed version was kept counts as another seed.
+        rows.remove(POSTAL); writes.clear(); reset(workspaces);
+        when(workspaces.upgradeCheckpoint(anyString(), any(), anyMap(), anyLong(), anyLong())).thenReturn(true);
+        when(workspaces.holdsUpgrade(anyString(), any(), anyLong())).thenReturn(true);
+        when(workspaces.finishUpgrade(anyString(), any(), anyString(), any(), anyLong())).thenReturn(true);
+        claimWithProgress(Map.of("records", "DONE", "localization-packs", "DONE"));
+        assertTrue(upgrader.upgradeNext());
+        assertTrue(writes.toString(), writes.contains(POSTAL_CREATE));
+    }
+
+    @Test public void progressSavedForThisSeedResumesWhereItStopped() {
+        rows.remove(POSTAL);
+        claimWithProgress(Map.of(BaselineUpgrader.TARGET, seed.version(), "records", "DONE"));
+        assertTrue(upgrader.upgradeNext());
+        assertFalse("records is not run again", writes.stream().anyMatch(w -> w.startsWith("create:") || w.startsWith("schema:")));
+        verify(workspaces).finishUpgrade(eq("walkone"), any(), eq(seed.version()), any(), anyLong());
+    }
+
+    /** Messages written before the progress was dropped still get their cache bust, though nothing is left to write. */
+    @Test public void aCacheBustOwedFromDroppedProgressStillRuns() {
+        // The earlier run already wrote the en_IN name key, so the packs step has nothing left to write.
+        message("walkone", "en_IN", "rainmaker-common", "TENANT_TENANTS_WALKONE", "Walk One");
+        claimWithProgress(Map.of(BaselineUpgrader.TARGET, "17", "records", "DONE", "localization-packs", "DONE", "localizationChanged", true));
+        assertTrue(upgrader.upgradeNext());
+        assertFalse(writes.toString(), writes.stream().anyMatch(w -> w.startsWith("upsert:") || w.startsWith("delete:")));
+        assertTrue(writes.toString(), writes.contains("localization:/localization/messages/cache-bust"));
     }
 
     @Test public void failuresBackOffAndDisabledUpgraderClaimsNothing() {
