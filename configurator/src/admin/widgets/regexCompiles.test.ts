@@ -2,9 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { regexCompiles, regexProblem } from './regexCompiles';
-// [pattern, whether java.util.regex.Pattern.compile accepts it], recorded with Java 17 (Temurin). It holds
-// the patterns the browser reads leniently and Java refuses, plus valid ones that look close to them.
+// [pattern, whether java.util.regex.Pattern.compile accepts it], recorded with Java 17 (Temurin) by
+// configurator/scripts/regex-java/Cases.java. It holds the patterns the browser reads leniently and Java refuses,
+// plus valid ones that look close to them.
 import javaCases from './regexCompiles.java-cases.json';
+
+// Java accepts these, but the browsers read \N{…} as the letter N, so a rule using one would mean two things.
+const READ_DIFFERENTLY = new Set(['\\N{LATIN SMALL LETTER A}', '^\\N{DIGIT ONE}[0-9]{4}$']);
 
 const REPO = path.resolve(__dirname, '..', '..', '..', '..');
 
@@ -67,9 +71,36 @@ describe('regexProblem', () => {
     expect(cases.filter(([p, ok]) => ok && browserCompiles(p)).length).toBeGreaterThan(40);
     expect(cases.filter(([p, ok]) => !ok && browserCompiles(p)).length).toBeGreaterThan(30);
     const disagreements = cases
+      .filter(([pattern]) => !READ_DIFFERENTLY.has(pattern))
       .filter(([pattern, javaOk]) => (regexProblem(pattern) === null) !== (javaOk && browserCompiles(pattern)))
       .map(([pattern, javaOk]) => `${pattern} (Java ${javaOk ? 'accepts' : 'refuses'}): ${regexProblem(pattern)}`);
     expect(disagreements).toEqual([]);
+  });
+
+  // #2787 review: any \p{…} name and a reused group name passed, but egov-user's Pattern.compile refuses both.
+  it('refuses a property Java does not know, and a group name used twice', () => {
+    for (const typo of ['^\\p{Ndd}{10}$', '\\p{IsLatinx}', '\\p{InBasicLatn}', '\\p{gc=lu}', '\\p{sc=Latinx}', '\\pX', '\\p{lower}']) {
+      expect(browserCompiles(typo)).toBe(true);
+      expect(regexProblem(typo), typo).toMatch(/isn't a property Java knows/);
+    }
+    for (const known of ['\\p{Nd}', '\\p{IsLatin}', '\\p{sc=Latn}', '\\p{InBasic_Latin}', '\\p{block=Basic Latin}', '\\p{Lower}', '\\pL', '\\p{IsWhite_Space}']) {
+      expect(regexProblem(known), known).toBeNull();
+    }
+    // Browsers now allow a name again in another alternative; Java never does.
+    expect(browserCompiles('(?<a>x)|(?<a>y)')).toBe(true);
+    expect(regexProblem('(?<a>x)|(?<a>y)')).toBe('the group name a at position 9 is already used; each group needs its own name');
+    expect(regexProblem('(?<a>x)(?<a>y)')).not.toBeNull();
+    expect(regexProblem('(?<a>x)(?<ab>y)\\k<ab>')).toBeNull();
+  });
+
+  it('refuses \\N{…}, which Java and the browsers read differently', () => {
+    const cases = javaCases as [string, boolean][];
+    for (const pattern of READ_DIFFERENTLY) {
+      expect(cases).toContainEqual([pattern, true]);
+      expect(browserCompiles(pattern)).toBe(true);
+      expect(new RegExp(pattern).test('a')).toBe(false); // the browser looks for "N{…}"
+      expect(regexProblem(pattern)).toMatch(/is read as the letter N by the browsers/);
+    }
   });
 
   it('accepts every pattern the repo seeds', () => {

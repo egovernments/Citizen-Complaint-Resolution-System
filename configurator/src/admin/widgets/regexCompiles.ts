@@ -1,4 +1,5 @@
 import type { Validator } from 'ra-core';
+import javaProperties from './regexCompiles.java-properties.json';
 
 // Letters Java's java.util.regex accepts after a backslash, outside and inside [ ]. Any other letter is an
 // "Illegal/unsupported escape sequence" there, while the browser reads it as the plain letter.
@@ -12,6 +13,31 @@ const HEX4 = /^[0-9A-Fa-f]{4}/;
 
 type Step = { next: number; set: boolean } | { problem: string };
 
+// The \p{…} names Java 17 accepts, recorded from Java itself by configurator/scripts/regex-java/PropGen.java.
+const CATEGORIES = new Set(javaProperties.categories); // matched as written: Lu, Alpha, javaLowerCase…
+const BINARY = new Set(javaProperties.binary); // upper case, after Is: IsAlphabetic, IsWhite_Space…
+const SCRIPTS = new Set(javaProperties.scripts); // upper case, names and 4-letter aliases: IsLatin, sc=Latn…
+const BLOCKS = new Set(javaProperties.blocks); // upper case: InBasicLatin, InBasic_Latin, blk=Greek…
+
+/** Whether java.util.regex knows \p{name}, resolved the way its Pattern.family() does. */
+function javaKnowsProperty(name: string): boolean {
+  const eq = name.indexOf('=');
+  if (eq >= 0) {
+    const key = name.slice(0, eq).toLowerCase();
+    const value = name.slice(eq + 1);
+    if (key === 'sc' || key === 'script') return SCRIPTS.has(value.toUpperCase());
+    if (key === 'blk' || key === 'block') return BLOCKS.has(value.toUpperCase());
+    if (key === 'gc' || key === 'general_category') return CATEGORIES.has(value);
+    return false;
+  }
+  if (name.startsWith('In')) return BLOCKS.has(name.slice(2).toUpperCase());
+  if (name.startsWith('Is')) {
+    const rest = name.slice(2);
+    return BINARY.has(rest.toUpperCase()) || CATEGORIES.has(rest) || SCRIPTS.has(rest.toUpperCase());
+  }
+  return CATEGORIES.has(name);
+}
+
 /**
  * Why `pattern` can't be used as a rule, or null when it can.
  *
@@ -19,7 +45,9 @@ type Step = { next: number; set: boolean } | { problem: string };
  * applies the mobile rule in egov-user. Browsers read regexes in a lenient mode that quietly turns many
  * mistakes into literal text: `^[0-9]{5` (no closing brace) compiles there, but then matches only the text
  * "{5", so every postal code is refused. Java refuses the same pattern, so checking Java's rules as well
- * catches these typos (#2787).
+ * catches these typos (#2787). So does checking a \p{…} name and a group name the way Java does: the browser
+ * accepts \p{Ndd} and a reused group name, and egov-user's Pattern.compile would then fail on every user it
+ * creates. \N{…} is refused, since the browsers read it as the letter N.
  */
 export function regexProblem(pattern: string): string | null {
   try {
@@ -80,15 +108,16 @@ function javaProblem(p: string): string | null {
         }
         return { next: i + 2 + m[0].length, set: false };
       }
-      case 'N': {
-        const m = /^\{[^}]+\}/.exec(rest);
-        if (!m) return { problem: `\\N ${at(i)} needs a character name, as in \\N{LATIN SMALL LETTER A}` };
-        return { next: i + 2 + m[0].length, set: false };
-      }
+      case 'N':
+        // Java reads \N{name} as the named character; the browsers read \N as the letter N.
+        return { problem: `\\N ${at(i)} is read as the letter N by the browsers; write the character, or \\u and its code` };
       case 'p':
       case 'P': {
-        const m = /^(\{[^}]+\}|[A-Za-z])/.exec(rest);
+        const m = /^(\{([^}]+)\}|[A-Za-z])/.exec(rest);
         if (!m) return { problem: `\\${e} ${at(i)} needs a property, as in \\${e}{L}` };
+        if (!javaKnowsProperty(m[2] ?? m[1])) {
+          return { problem: `\\${e}${m[1]} ${at(i)} isn't a property Java knows, such as L, Nd, Alpha, IsLatin or InGreek` };
+        }
         return { next: i + 2 + m[0].length, set: true };
       }
       case 'b':
@@ -167,6 +196,7 @@ function javaProblem(p: string): string | null {
       if (!m || !GROUP_NAME.test(m[1])) {
         return `the group name ${at(i)} must be letters and digits, starting with a letter`;
       }
+      if (names.has(m[1])) return `the group name ${m[1]} ${at(i)} is already used; each group needs its own name`;
       names.add(m[1]);
       i += m[0].length;
     } else {
