@@ -380,6 +380,27 @@ describe('a spreadsheet hierarchy that has to go (#2806)', () => {
     expect(setActive).not.toHaveBeenCalled();
   });
 
+  it('does not count a city that was switched off', async () => {
+    const tenant = (code: string, isActive = true): MdmsRecord => ({ id: code, tenantId: 'ke', schemaCode: 'tenant.tenants', uniqueIdentifier: code, isActive, data: { code } });
+    const definition = definitionRecord(['SERVICE', 'COMPLAINT_TYPE', 'SUB_TYPE'], { tenantId: 'ke' });
+    const shared = row('GarbageUncollectedWaste', { levelCode: 'SUB_TYPE', department: 'SANIT' }, { tenantId: 'ke' });
+    let cities = [tenant('ke'), tenant('ke.nairobi', false), tenant('ke.bomet')];
+    search.mockImplementation(async (_tenant, schema) =>
+      schema === 'tenant.tenants' ? cities : schema === DEFINITION ? [definition] : [shared],
+    );
+
+    await expect(removeSheetComplaints('ke')).rejects.toThrow('the cities in this workspace (ke.bomet) use them too');
+    expect(setActive).not.toHaveBeenCalled();
+
+    cities = [tenant('ke'), tenant('ke.nairobi', false)];
+    await removeSheetComplaints('ke');
+
+    expect(setActive.mock.calls).toEqual([
+      [shared, false],
+      [definition, false],
+    ]);
+  });
+
   it('removes at a sign-up workspace, a state root with no cities of its own', async () => {
     const definition = definitionRecord(['SERVICE', 'COMPLAINT_TYPE', 'SUB_TYPE']);
     const leaf = row('GarbageUncollectedWaste', { levelCode: 'SUB_TYPE', department: 'SANIT' });

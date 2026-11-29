@@ -398,12 +398,14 @@ export async function writeSheetHierarchy(
  * workspace's apps and the setup check read only its own rows.
  *
  * A state root with cities under it is refused: its rows are what every city without its own files
- * against (mdms-v2 falls back to them), so switching them off would stop complaints there. A sign-up
- * workspace is a state root of its own with no cities, so it can remove its sheet.
+ * against (mdms-v2 falls back to them), so switching them off would stop complaints there. A city
+ * that was switched off doesn't count. A sign-up workspace is a state root of its own with no
+ * cities, so it can remove its sheet.
  */
 export async function removeSheetComplaints(tenantId: string): Promise<void> {
   if (stateRootOf(tenantId) === tenantId) {
     const cities = (await mdmsService.searchRecords(tenantId, TENANT_SCHEMA))
+      .filter((record) => record.isActive !== false)
       .map((record) => text(dataOf(record).code))
       .filter((code) => code.startsWith(`${tenantId}.`));
     if (cities.length > 0) {
