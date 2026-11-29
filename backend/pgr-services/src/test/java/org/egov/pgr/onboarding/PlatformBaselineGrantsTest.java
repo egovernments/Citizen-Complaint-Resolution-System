@@ -56,6 +56,33 @@ public class PlatformBaselineGrantsTest {
 
     private static List<String> concat(List<String> a, List<String> b) { var all = new ArrayList<>(a); all.addAll(b); return all; }
 
+    private static Map<String, Set<String>> rolesByUrl() throws Exception {
+        Map<Long, String> urls = new HashMap<>(); Map<String, Set<String>> roles = new HashMap<>();
+        var records = new PlatformBaseline(new ObjectMapper()).records();
+        for (JsonNode row : records) if ("ACCESSCONTROL-ACTIONS-TEST.actions-test".equals(row.path("schemaCode").asText()))
+            urls.put(row.path("data").path("id").asLong(), row.path("data").path("url").asText());
+        for (JsonNode row : records) if ("ACCESSCONTROL-ROLEACTIONS.roleactions".equals(row.path("schemaCode").asText())) {
+            String url = urls.get(row.path("data").path("actionid").asLong());
+            if (url != null) roles.computeIfAbsent(url, k -> new TreeSet<>()).add(row.path("data").path("rolecode").asText());
+        }
+        return roles;
+    }
+
+    /**
+     * #2787 review: Form Validations sits next to Mobile Number Validation under Advanced, so whoever may change the
+     * mobile rule may change the postal rule: the same roles on each path, mdms-v2 (MDMS_ADMIN) and egov-mdms-service.
+     */
+    @Test public void formValidationsIsGrantedAsMobileNumberValidationIs() throws Exception {
+        Map<String, Set<String>> roles = rolesByUrl();
+        for (String verb : List.of("_create", "_update"))
+            for (String base : List.of("/mdms-v2/v2/", "/egov-mdms-service/v2/")) {
+                Set<String> sibling = roles.getOrDefault(base + verb + "/common-masters.MobileNumberValidation", Set.of());
+                assertFalse(base + verb + ": the sibling is granted", sibling.isEmpty());
+                Set<String> granted = roles.getOrDefault(base + verb + "/common-masters.FormValidations", Set.of());
+                assertTrue(base + verb + ": " + granted + " lacks some of " + sibling, granted.containsAll(sibling));
+            }
+    }
+
     /** digit-ui calls the inbox routes when InboxVisibilityConfig.serverSide is true; a role that can search complaints must reach it. */
     @Test public void inboxSearchAndCountAreGrantedToTheSameEmployeeRolesAsExistingTenants() throws Exception {
         Map<Long, String> urls = new HashMap<>(); Map<String, Set<String>> roles = new HashMap<>();
