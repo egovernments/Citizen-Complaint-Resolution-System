@@ -119,6 +119,22 @@ public class PGRServiceCountScopingTest {
     }
 
     @Test
+    void count_noTenantOnCriteriaOrUser_rejectsWith400InsteadOfCountingEveryTenant() {
+        RequestSearchCriteria criteria = new RequestSearchCriteria();
+        criteria.setApplicationStatus(Collections.singleton("PENDINGFORASSIGNMENT"));
+        org.egov.common.contract.request.User system = new org.egov.common.contract.request.User();
+        system.setType("SYSTEM");
+        RequestInfo withTenantlessUser = RequestInfo.builder().userInfo(system).build();
+
+        for (RequestInfo ri : java.util.List.of(withTenantlessUser, requestInfo())) {
+            CustomException e = assertThrows(CustomException.class, () -> pgrService.count(ri, criteria));
+            assertEquals("INVALID_SEARCH", e.getCode());
+        }
+        verify(searchAccessPolicyService, never()).resolveScope(any(), any(), org.mockito.ArgumentMatchers.anyInt());
+        verify(repository, never()).getCount(any(), any());
+    }
+
+    @Test
     void count_scopedNonEmptyCriteria_validatesScopesAndCounts() {
         RequestSearchCriteria criteria = new RequestSearchCriteria();
         criteria.setTenantId("mz.maputo");

@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
  * Verifies the RBAC scope predicates added for the access-control policy reference rule
  * (citizen-self / employee-department / tenant search scoping) — that a null scope is fail-closed
  * (throws, rather than silently unrestricting), and that {@link PgrSearchScope#UNRESTRICTED} is
- * the only way to opt out, leaving the query byte-for-byte unaffected for plainSearch/legacy callers.
+ * the only way to opt out, leaving the query byte-for-byte unaffected for escalation/legacy callers.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -54,6 +54,69 @@ class PGRQueryBuilderTest {
 
         assertThrows(IllegalStateException.class,
                 () -> queryBuilder.getPGRSearchQuery(criteria, preparedStmtList, null, null));
+    }
+
+    @Test
+    void plainSearchWithoutTenantIdsThrowsRatherThanReadingEveryTenant() {
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder()
+                .tenantId("pg.city").isPlainSearch(true).build();
+        List<Object> preparedStmtList = new ArrayList<>();
+
+        assertThrows(IllegalStateException.class,
+                () -> queryBuilder.getPGRSearchQuery(criteria, preparedStmtList, null, PgrSearchScope.UNRESTRICTED));
+    }
+
+    @Test
+    void plainSearchWithABlankTenantIdThrows() {
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder()
+                .tenantIds(java.util.Set.of("pg.city", " ")).isPlainSearch(true).build();
+
+        assertThrows(IllegalStateException.class,
+                () -> queryBuilder.getPGRSearchQuery(criteria, new ArrayList<>(), null, PgrSearchScope.UNRESTRICTED));
+    }
+
+    @Test
+    void unrestrictedSearchWithoutATenantThrowsRatherThanReadingEveryTenant() {
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder()
+                .ids(java.util.Set.of("some-id")).build();
+
+        assertThrows(IllegalStateException.class,
+                () -> queryBuilder.getPGRSearchQuery(criteria, new ArrayList<>(), null, PgrSearchScope.UNRESTRICTED));
+        assertThrows(IllegalStateException.class,
+                () -> queryBuilder.getCountQuery(criteria, new ArrayList<>(), null, PgrSearchScope.UNRESTRICTED));
+    }
+
+    @Test
+    void scopedSearchWithoutCriteriaTenantUsesTheScopeTenant() {
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder().build();
+        List<Object> preparedStmtList = new ArrayList<>();
+        PgrSearchScope scope = new PgrSearchScope("pg.city", false, null, null, null);
+
+        String query = queryBuilder.getPGRSearchQuery(criteria, preparedStmtList, null, scope);
+
+        assertTrue(query.contains("ser.tenantId = ?"), query);
+        assertTrue(preparedStmtList.contains("pg.city"));
+    }
+
+    @Test
+    void scopedSearchWithNoTenantAnywhereThrows() {
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder().build();
+        PgrSearchScope scope = new PgrSearchScope(null, false, "citizen-uuid", null, null);
+
+        assertThrows(IllegalStateException.class,
+                () -> queryBuilder.getPGRSearchQuery(criteria, new ArrayList<>(), null, scope));
+    }
+
+    @Test
+    void plainSearchFiltersOnItsTenantIds() {
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder()
+                .tenantIds(java.util.Set.of("pg.city")).isPlainSearch(true).build();
+        List<Object> preparedStmtList = new ArrayList<>();
+
+        String query = queryBuilder.getPGRSearchQuery(criteria, preparedStmtList, null, PgrSearchScope.UNRESTRICTED);
+
+        assertTrue(query.contains("ser.tenantId IN ( ? )"), query);
+        assertEquals("pg.city", preparedStmtList.get(0));
     }
 
     @Test

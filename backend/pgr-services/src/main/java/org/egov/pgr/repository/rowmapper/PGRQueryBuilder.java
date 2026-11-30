@@ -60,7 +60,7 @@ public class PGRQueryBuilder {
     /**
      * @param scope server-derived RBAC restriction (citizen-self / employee-department), or
      *              {@link PgrSearchScope#UNRESTRICTED} for an explicitly-approved unrestricted
-     *              caller (e.g. plainSearch). NEVER sourced from client-controlled request fields
+     *              caller (e.g. the escalation scheduler). NEVER sourced from client-controlled request fields
      *              — see {@link org.egov.pgr.policy.SearchAccessPolicyService}. Never pass
      *              {@code null}: see {@link #applyScope}.
      */
@@ -82,15 +82,15 @@ public class PGRQueryBuilder {
      */
     private StringBuilder buildFilteredQuery(RequestSearchCriteria criteria, List<Object> preparedStmtList, PgrSearchScope scope) {
 
+        requireTenantPredicate(criteria, scope);
+
         StringBuilder builder = new StringBuilder(QUERY);
 
         if(criteria.getIsPlainSearch() != null && criteria.getIsPlainSearch()){
             Set<String> tenantIds = criteria.getTenantIds();
-            if(!CollectionUtils.isEmpty(tenantIds)){
-                addClauseIfRequired(preparedStmtList, builder);
-                builder.append(" ser.tenantId IN (").append(createQuery(tenantIds)).append(")");
-                addToPreparedStatement(preparedStmtList, tenantIds);
-            }
+            addClauseIfRequired(preparedStmtList, builder);
+            builder.append(" ser.tenantId IN (").append(createQuery(tenantIds)).append(")");
+            addToPreparedStatement(preparedStmtList, tenantIds);
         }
         else {
             if (criteria.getTenantId() != null) {
@@ -237,6 +237,32 @@ public class PGRQueryBuilder {
     }
 
     /**
+     * Every search/count query must carry a tenant predicate. Without one the query reads every
+     * tenant's complaints, so a missing tenant is never treated as "all tenants":
+     * <ul>
+     *   <li>isPlainSearch (internal callers only, e.g. EscalationScheduler; never bound from the
+     *       request) needs a non-empty tenantIds set with no blank entry;</li>
+     *   <li>otherwise either criteria.tenantId or the scope's authorized tenant must be set.</li>
+     * </ul>
+     * A null scope is left to {@link #applyScope}, which rejects it.
+     */
+    private void requireTenantPredicate(RequestSearchCriteria criteria, PgrSearchScope scope) {
+        if (criteria.getIsPlainSearch() != null && criteria.getIsPlainSearch()) {
+            Set<String> tenantIds = criteria.getTenantIds();
+            if (CollectionUtils.isEmpty(tenantIds) || tenantIds.stream().anyMatch(t -> !StringUtils.hasText(t)))
+                throw new IllegalStateException("PGRQueryBuilder: isPlainSearch requires non-blank tenantIds;"
+                        + " a missing tenant must not read every tenant");
+            return;
+        }
+        if (scope == null)
+            return;
+        boolean scopeHasTenant = scope != PgrSearchScope.UNRESTRICTED && StringUtils.hasText(scope.tenantId);
+        if (criteria.getTenantId() == null && !scopeHasTenant)
+            throw new IllegalStateException("PGRQueryBuilder: no tenantId on the criteria or the scope;"
+                    + " a missing tenant must not read every tenant");
+    }
+
+    /**
      * Injects the RBAC scope's WHERE predicates. The same axes as
      * {@code AnalyticsPlanner.applyScope} in the analytics module (citizen self-scope, employee
      * department-scope, and — per {@link PgrSearchScope}'s own Javadoc — the tenant axis itself),
@@ -251,7 +277,7 @@ public class PGRQueryBuilder {
      * <p>{@code scope == null} is fail-closed, not "unrestricted": a missing scope on this path is
      * a wiring bug (a caller forgot to resolve/pass one), and silently treating that as no
      * restriction is exactly the RBAC hole this method exists to prevent. An intentionally
-     * unrestricted caller (plainSearch, internal fetch-by-id/update-reconciliation) must pass
+     * unrestricted caller (escalation scheduler, internal fetch-by-id/update-reconciliation) must pass
      * {@link PgrSearchScope#UNRESTRICTED} explicitly.
      */
     private void applyScope(PgrSearchScope scope, StringBuilder builder, List<Object> preparedStmtList) {
