@@ -10,7 +10,9 @@ All notable changes to this module will be documented in this file.
   - takes a single `tenantId`, not `tenantIds`;
   - caps each page at `pgr.search.max.limit`;
   - applies role-based search scoping, so the indexer must call it as a user that can see the whole tenant.
-- Internal callers that set `isPlainSearch` must now pass a non-empty `tenantIds`. An empty set used to drop the tenant filter and read every tenant; `PGRQueryBuilder` now throws instead.
+- A missing tenant no longer means "all tenants". Before, a query with no tenant left out the tenant filter and read every tenant's complaints. Now:
+  - `PGRQueryBuilder` throws if a search or count query would carry no tenant predicate: an `isPlainSearch` criteria with empty or blank `tenantIds`, or a criteria with no `tenantId` whose scope has no tenant either (including `PgrSearchScope.UNRESTRICTED`).
+  - `/request/_search` and `/request/_count` return 400 `INVALID_SEARCH` when neither the request nor the caller's `userInfo` gives a tenant.
 
 ## 3.0.0 - 2026-04-16
 

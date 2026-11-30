@@ -172,6 +172,8 @@ public class PGRService {
             return new ArrayList<>();
 
         String tenantIdForScope = criteria.getTenantId() != null ? criteria.getTenantId() : requestInfo.getUserInfo().getTenantId();
+        if (!org.springframework.util.StringUtils.hasText(tenantIdForScope))
+            throw new CustomException("INVALID_SEARCH", "TenantId is mandatory search param");
         PgrSearchScope resolvedScope = searchAccessPolicyService.resolveScope(requestInfo, tenantIdForScope, config.getStateLevelTenantIdLength());
         Set<String> ownAssigned = ownAssigned(requestInfo, tenantIdForScope, resolvedScope);
         PgrSearchScope scope = withOwnAssigned(resolvedScope, ownAssigned);
@@ -341,6 +343,8 @@ public class PGRService {
             return 0;
 
         String tenantIdForScope = criteria.getTenantId() != null ? criteria.getTenantId() : requestInfo.getUserInfo().getTenantId();
+        if (!org.springframework.util.StringUtils.hasText(tenantIdForScope))
+            throw new CustomException("INVALID_SEARCH", "TenantId is mandatory search param");
         PgrSearchScope resolvedScope = searchAccessPolicyService.resolveScope(requestInfo, tenantIdForScope, config.getStateLevelTenantIdLength());
         Set<String> ownAssigned = ownAssigned(requestInfo, tenantIdForScope, resolvedScope);
         PgrSearchScope scope = withOwnAssigned(resolvedScope, ownAssigned);

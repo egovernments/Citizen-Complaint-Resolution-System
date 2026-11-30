@@ -82,15 +82,12 @@ public class PGRQueryBuilder {
      */
     private StringBuilder buildFilteredQuery(RequestSearchCriteria criteria, List<Object> preparedStmtList, PgrSearchScope scope) {
 
+        requireTenantPredicate(criteria, scope);
+
         StringBuilder builder = new StringBuilder(QUERY);
 
         if(criteria.getIsPlainSearch() != null && criteria.getIsPlainSearch()){
             Set<String> tenantIds = criteria.getTenantIds();
-            // isPlainSearch is set only by internal callers (EscalationScheduler); it is never
-            // bound from the request. Without tenantIds there would be no tenant predicate at all
-            // and the query would read every tenant, so a caller that forgot them is a wiring bug.
-            if(CollectionUtils.isEmpty(tenantIds))
-                throw new IllegalStateException("isPlainSearch requires a non-empty tenantIds set");
             addClauseIfRequired(preparedStmtList, builder);
             builder.append(" ser.tenantId IN (").append(createQuery(tenantIds)).append(")");
             addToPreparedStatement(preparedStmtList, tenantIds);
@@ -257,6 +254,32 @@ public class PGRQueryBuilder {
      * unrestricted caller (escalation scheduler, internal fetch-by-id/update-reconciliation) must pass
      * {@link PgrSearchScope#UNRESTRICTED} explicitly.
      */
+    /**
+     * Every search/count query must carry a tenant predicate. Without one the query reads every
+     * tenant's complaints, so a missing tenant is never treated as "all tenants":
+     * <ul>
+     *   <li>isPlainSearch (internal callers only, e.g. EscalationScheduler; never bound from the
+     *       request) needs a non-empty tenantIds set with no blank entry;</li>
+     *   <li>otherwise either criteria.tenantId or the scope's authorized tenant must be set.</li>
+     * </ul>
+     * A null scope is left to {@link #applyScope}, which rejects it.
+     */
+    private void requireTenantPredicate(RequestSearchCriteria criteria, PgrSearchScope scope) {
+        if (criteria.getIsPlainSearch() != null && criteria.getIsPlainSearch()) {
+            Set<String> tenantIds = criteria.getTenantIds();
+            if (CollectionUtils.isEmpty(tenantIds) || tenantIds.stream().anyMatch(t -> !StringUtils.hasText(t)))
+                throw new IllegalStateException("PGRQueryBuilder: isPlainSearch requires non-blank tenantIds;"
+                        + " a missing tenant must not read every tenant");
+            return;
+        }
+        if (scope == null)
+            return;
+        boolean scopeHasTenant = scope != PgrSearchScope.UNRESTRICTED && StringUtils.hasText(scope.tenantId);
+        if (criteria.getTenantId() == null && !scopeHasTenant)
+            throw new IllegalStateException("PGRQueryBuilder: no tenantId on the criteria or the scope;"
+                    + " a missing tenant must not read every tenant");
+    }
+
     private void applyScope(PgrSearchScope scope, StringBuilder builder, List<Object> preparedStmtList) {
         if (scope == null)
             throw new IllegalStateException("PGRQueryBuilder: scope must not be null on a scoped search/count "
