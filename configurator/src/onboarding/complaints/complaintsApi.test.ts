@@ -132,6 +132,7 @@ describe('loadComplaints', () => {
           ],
     );
     const loaded = await loadComplaints('acme');
+    // Leaves only, by name, so a removed department's categories can be named (#2797): PARENT_ONLY routes nothing.
     expect(loaded.editable === false && loaded.routes).toEqual([
       { name: 'Leak', department: 'WATER' },
       { name: 'Meter', department: 'WATER' },

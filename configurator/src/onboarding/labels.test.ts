@@ -83,6 +83,8 @@ const RETIRED: Record<string, string> = {
   'geography.create_failures': '%{count} boundaries failed to create.',
   // #2802: the rule now says the code must start with a letter or digit (signup.account_code_rule).
   'signup_fields.account_code': 'The account code must be 2 to 32 characters, using A–Z, 0–9 and hyphens.',
+  // A department in use can't be removed any more (#2797), so the confirmation says so under a new key.
+  'departments.remove_department_effect': 'Complaints and employees won’t be able to use %{name} after this.',
 };
 
 /** The keys built at runtime, from the lists they come from. */

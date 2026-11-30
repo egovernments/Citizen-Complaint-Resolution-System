@@ -25,14 +25,16 @@ vi.mock('./employees/employeesApi', async (importOriginal) => ({
   listEmployees: vi.fn(),
 }));
 
-const department = (code: string, name: string): MdmsRecord => ({
+const department = (code: string, name: string, over: Partial<MdmsRecord> = {}, data: Record<string, unknown> = {}): MdmsRecord => ({
   id: code,
   tenantId: 'acme',
   schemaCode: 'common-masters.Department',
   uniqueIdentifier: code,
+  data: { code, name, active: true, ...data },
   isActive: true,
-  data: { code, name },
+  ...over,
 });
+
 const gro = (dept: string) =>
   ({
     code: 'S001',
@@ -40,6 +42,21 @@ const gro = (dept: string) =>
     user: { active: true, roles: [{ code: 'GRO', tenantId: 'acme' }] },
     assignments: [{ department: dept, isCurrentAssignment: true }],
   }) as unknown as Employee;
+
+/** E002, a GRO whose one assignment is in ROADS. */
+const e002 = {
+  code: 'E002',
+  tenantId: 'acme',
+  user: { name: 'E002', active: true, roles: [{ code: 'GRO', tenantId: 'acme' }] },
+  assignments: [{ department: 'ROADS', designation: 'GRO_OFF', isCurrentAssignment: true }],
+} as unknown as Employee;
+
+const potholes: LoadedComplaints = {
+  editable: true,
+  hasDefinition: true,
+  records: [],
+  draft: { slaHours: 72, types: [{ code: 'Potholes', name: 'Potholes', department: 'ROADS', subtypes: [] }] },
+};
 
 // C-5: three levels, one row whose department was typed as the name.
 const stuckSheet: LoadedComplaints = {
@@ -54,8 +71,6 @@ const load = vi.mocked(loadComplaints);
 beforeEach(() => {
   vi.clearAllMocks();
   window.localStorage.clear();
-  vi.mocked(listMasters).mockResolvedValue([department('SANIT', 'Sanitation Services'), department('ROADS', 'Roads')]);
-  vi.mocked(listEmployees).mockResolvedValue({ active: [gro('SANIT')], codes: ['S001'] });
 });
 
 const renderStep = () =>
@@ -66,6 +81,11 @@ const renderStep = () =>
   );
 
 describe('ComplaintsStep: a spreadsheet hierarchy that blocks Finish (#2806)', () => {
+  beforeEach(() => {
+    vi.mocked(listMasters).mockResolvedValue([department('SANIT', 'Sanitation Services'), department('ROADS', 'Roads')]);
+    vi.mocked(listEmployees).mockResolvedValue({ active: [gro('SANIT')], codes: ['S001'] });
+  });
+
   it('names the unknown department and its category, not a missing GRO', async () => {
     load.mockResolvedValue(stuckSheet);
     renderStep();
@@ -139,5 +159,99 @@ describe('ComplaintsStep: a spreadsheet hierarchy that blocks Finish (#2806)', (
     expect(notice.textContent).toContain('Garbage (“Sanitation Services”)');
     expect(notice.textContent).toContain('Edit each one and pick its department from the list.');
     expect(screen.getByRole('button', { name: 'Finish setup' })).toBeDisabled();
+  });
+});
+
+describe('ComplaintsStep with a removed department (#2797)', () => {
+  beforeEach(() => {
+    load.mockResolvedValue(potholes);
+    vi.mocked(listEmployees).mockResolvedValue({ active: [e002], codes: ['E002'] });
+  });
+
+  it('names what still uses it and keeps Finish setup off', async () => {
+    vi.mocked(listMasters).mockResolvedValue([department('WATER', 'Water'), department('ROADS', 'Roads', { isActive: false })]);
+    renderStep();
+    expect(
+      await screen.findByText(
+        /Setup can’t finish yet\. A department that was removed, Roads \(ROADS\), is still used by 1 employee \(E002\) and 1 complaint category \(Potholes\)\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/add it again in Departments with the same code/)).toBeTruthy();
+    expect(screen.queryByTestId('complaints-unknown-department')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Finish setup' })).toHaveProperty('disabled', true);
+    expect(screen.getByText('Fix the removed department above to finish.')).toBeTruthy();
+  });
+
+  it('calls a category on a code no department record has unknown, not removed (#2806)', async () => {
+    // No ROADS record at all, removed or live: the category gets the unknown-department notice; E002's
+    // assignment, which HRMS still refuses, stays in the removed-department one.
+    vi.mocked(listMasters).mockResolvedValue([department('WATER', 'Water')]);
+    renderStep();
+    const unknown = await screen.findByTestId('complaints-unknown-department');
+    expect(unknown.textContent).toContain('Potholes (“ROADS”)');
+    expect(screen.getByText(/A department that was removed, ROADS, is still used by 1 employee \(E002\)\./)).toBeTruthy();
+    expect(screen.queryByText(/complaint category \(Potholes\)/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Finish setup' })).toHaveProperty('disabled', true);
+    expect(screen.getByText('Fix the removed department above to finish.')).toBeTruthy();
+  });
+
+  it('names a removed department by its name, with the code adding it back needs', async () => {
+    vi.mocked(listMasters).mockResolvedValue([department('WATER', 'Water'), department('ROADS', 'Roads and Highways', { isActive: false })]);
+    renderStep();
+    expect(await screen.findByText(/A department that was removed, Roads and Highways \(ROADS\), is still used by/)).toBeTruthy();
+    expect(screen.getByText('Handled by Roads and Highways')).toBeTruthy();
+    expect(listMasters).toHaveBeenCalledWith('acme', 'department', { includeRemoved: true });
+  });
+
+  it('counts a department off by its own active flag as removed, as the server does', async () => {
+    vi.mocked(listMasters).mockResolvedValue([department('ROADS', 'Roads', {}, { active: false })]);
+    renderStep();
+    expect(await screen.findByText(/A department that was removed, Roads \(ROADS\), is still used by/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Finish setup' })).toHaveProperty('disabled', true);
+  });
+
+  it('shows only the removed-department notice, not a GRO notice it would contradict', async () => {
+    vi.mocked(listMasters).mockResolvedValue([department('WATER', 'Water'), department('ROADS', 'Roads', { isActive: false })]);
+    vi.mocked(listEmployees).mockResolvedValue({ active: [], codes: [] });
+    renderStep();
+    expect(await screen.findByText(/A department that was removed, Roads \(ROADS\), is still used by 1 complaint category \(Potholes\)\./)).toBeTruthy();
+    expect(screen.queryByText(/No one can assign complaints for/)).toBeNull();
+  });
+
+  it('skips the founder, as the server does', async () => {
+    const founder = {
+      ...e002,
+      code: 'EMP_0001',
+      assignments: [{ department: 'ONBOARDING_ADMIN', designation: 'ONBOARDING_FOUNDER', isCurrentAssignment: true }],
+    } as unknown as Employee;
+    vi.mocked(listMasters).mockResolvedValue([department('ROADS', 'Roads'), department('ONBOARDING_ADMIN', 'Administration', { isActive: false })]);
+    vi.mocked(listEmployees).mockResolvedValue({ active: [e002, founder], codes: ['E002', 'EMP_0001'] });
+    renderStep();
+    expect(await screen.findByText('Handled by Roads')).toBeTruthy();
+    expect(screen.queryByText(/A department that was removed/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Finish setup' })).toHaveProperty('disabled', false);
+  });
+
+  it('points a spreadsheet setup at Departments, not at categories on this page', async () => {
+    vi.mocked(loadComplaints).mockResolvedValue({
+      editable: false,
+      leafCount: 1,
+      levels: ['MAIN', 'SUB'],
+      routes: [{ name: 'Potholes', department: 'ROADS' }],
+    });
+    vi.mocked(listMasters).mockResolvedValue([department('ROADS', 'Roads', { isActive: false })]);
+    renderStep();
+    expect(await screen.findByText(/A department that was removed, Roads \(ROADS\), is still used by/)).toBeTruthy();
+    expect(screen.getByText(/Employees can instead be moved to another department in Employees\./)).toBeTruthy();
+    expect(screen.queryByText(/categories on this page/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Finish setup' })).toHaveProperty('disabled', true);
+  });
+
+  it('finishes normally once the department is back', async () => {
+    vi.mocked(listMasters).mockResolvedValue([department('ROADS', 'Roads')]);
+    renderStep();
+    expect(await screen.findByText('Handled by Roads')).toBeTruthy();
+    expect(screen.queryByText(/A department that was removed/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Finish setup' })).toHaveProperty('disabled', false);
   });
 });

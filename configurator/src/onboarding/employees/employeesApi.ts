@@ -124,8 +124,24 @@ export interface EmployeeList {
   codes: string[];
 }
 
+/** HRMS rows per search. Every page is read, so no employee past the first is missed (#2797, #2798). */
+export const EMPLOYEE_PAGE = 500;
+/** Stops an HRMS that ignores offset from looping: a full page this deep fails rather than reads as everyone. */
+const EMPLOYEE_MAX_PAGES = 200;
+
+/** Every employee HRMS holds, removed ones included, page by page to the end. A list that doesn't end is an error, never part of one. */
+async function everyEmployee(tenantId: string): Promise<EmployeeRecord[]> {
+  const employees: EmployeeRecord[] = [];
+  for (let page = 0; ; page++) {
+    if (page === EMPLOYEE_MAX_PAGES) throw new Error(`HRMS search truncated after ${page} pages; refusing to report a partial list`);
+    const rows = (await hrmsService.searchEmployees(tenantId, { limit: EMPLOYEE_PAGE, offset: page * EMPLOYEE_PAGE })) as EmployeeRecord[];
+    employees.push(...rows);
+    if (rows.length < EMPLOYEE_PAGE) return employees;
+  }
+}
+
 export async function listEmployees(tenantId: string): Promise<EmployeeList> {
-  const employees = (await hrmsService.searchEmployees(tenantId, { limit: 500 })) as EmployeeRecord[];
+  const employees = await everyEmployee(tenantId);
   return {
     active: employees.filter((employee) => employee.isActive !== false),
     codes: employees.map((employee) => employee.code).filter((code): code is string => !!code),
@@ -186,10 +202,6 @@ export function withEmployeeCodes<T extends { employeeCode: string; emailId?: st
   return rows.map((row, index) => ({ ...row, employeeCode: codes[index] }));
 }
 
-/** HRMS search page size for employeesByCode, and the most pages it reads before giving up. */
-const EMPLOYEE_PAGE = 500;
-const EMPLOYEE_MAX_PAGES = 100;
-
 /**
  * Every employee HRMS holds, removed ones included, by code: what a bulk upload's
  * codes are checked against. Read page by page to the end: with only the first
@@ -198,15 +210,8 @@ const EMPLOYEE_MAX_PAGES = 100;
  * partial map.
  */
 export async function employeesByCode(tenantId: string): Promise<Map<string, EmployeeRecord>> {
-  const employees: EmployeeRecord[] = [];
-  for (let page = 0; page < EMPLOYEE_MAX_PAGES; page++) {
-    const rows = (await hrmsService.searchEmployees(tenantId, { limit: EMPLOYEE_PAGE, offset: page * EMPLOYEE_PAGE })) as EmployeeRecord[];
-    employees.push(...rows);
-    if (rows.length < EMPLOYEE_PAGE) {
-      return new Map(employees.filter((employee) => employee.code).map((employee): [string, EmployeeRecord] => [employee.code, employee]));
-    }
-  }
-  throw new Error(`HRMS employee search still had rows after ${EMPLOYEE_MAX_PAGES} pages; refusing a partial list`);
+  const employees = await everyEmployee(tenantId);
+  return new Map(employees.filter((employee) => employee.code).map((employee): [string, EmployeeRecord] => [employee.code, employee]));
 }
 
 /**

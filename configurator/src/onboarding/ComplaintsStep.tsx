@@ -9,7 +9,7 @@ import { DigitCard } from '@/components/digit/DigitCard';
 import { DeleteConfirmDialog } from '@/components/ui/delete-confirm-dialog';
 import { ComplaintHierarchySetup } from '@/components/ComplaintHierarchySetup';
 import { toast } from '@/hooks/use-toast';
-import type { Employee } from '@/api/types';
+import type { Employee, MdmsRecord } from '@/api/types';
 import { StepHeader } from './StepHeader';
 import { EmptyState, OptionCard, StepActions } from './StepParts';
 import { adjacentSteps, stepById } from './steps';
@@ -20,6 +20,7 @@ import { listMasters, recordName } from './departments/mastersApi';
 import { TypeDialog } from './complaints/TypeDialog';
 import { formatHours, RESOLUTION_CHOICES } from './complaints/resolution';
 import { departmentsWithoutGro } from './complaints/groCoverage';
+import { describeUses, isLiveDepartment, strandedUses } from './departments/departmentUsage';
 import { shortList } from './complaints/sheetDepartments';
 import { listEmployees } from './employees/employeesApi';
 import { pickerChoices } from '@/lib/systemRecords';
@@ -39,6 +40,7 @@ import {
 
 const STEP = stepById('complaints');
 const EMPLOYEES_STEP = stepById('employees');
+const DEPARTMENTS_STEP = stepById('departments');
 const { previous } = adjacentSteps('complaints');
 
 /**
@@ -82,7 +84,8 @@ export default function ComplaintsStep() {
   const done = state.completedPhases.includes(STEP.number);
 
   const [loaded, setLoaded] = useState<LoadedComplaints | null>(null);
-  const [departments, setDepartments] = useState<{ code: string; name: string }[]>([]);
+  // Every department record, removed ones included, so a removed department is named by its name (#2797).
+  const [departmentRecords, setDepartmentRecords] = useState<MdmsRecord[]>([]);
   // null until read, or when HRMS can't be read: the server still checks on finish.
   const [employees, setEmployees] = useState<Employee[] | null>(null);
   const [draft, setDraft] = useState<ComplaintDraft | null>(null);
@@ -99,13 +102,13 @@ export default function ComplaintsStep() {
     let cancelled = false;
     Promise.all([
       loadComplaints(tenant),
-      listMasters(tenant, 'department'),
+      listMasters(tenant, 'department', { includeRemoved: true }),
       listEmployees(tenant).then((list) => list.active).catch(() => null),
     ])
       .then(([result, departmentRecords, employeeRecords]) => {
         if (cancelled) return;
         setLoaded(result);
-        setDepartments(departmentRecords.map((record) => ({ code: record.uniqueIdentifier, name: recordName(record) })));
+        setDepartmentRecords(departmentRecords);
         setEmployees(employeeRecords);
         const basis = result.editable ? rowsFingerprint(result.records) : '';
         const saved = result.editable ? readDraft(tenant) : null;
@@ -140,22 +143,61 @@ export default function ComplaintsStep() {
     if (loaded?.editable) writeDraft(tenant, { draft: next, basis: rowsFingerprint(loaded.records) });
   };
 
-  const departmentName = useMemo(() => new Map(departments.map((choice) => [choice.code, choice.name])), [departments]);
+  // What a category can go to: departments live by the server's rule (record and its own `active` flag on).
+  const departments = useMemo(
+    () => departmentRecords.filter(isLiveDepartment).map((record) => ({ code: record.uniqueIdentifier, name: recordName(record) })),
+    [departmentRecords],
+  );
+  // Every department's name, a removed one's too; a live record's wins.
+  const departmentName = useMemo(
+    () =>
+      new Map(
+        [...departmentRecords.filter((record) => !isLiveDepartment(record)), ...departmentRecords.filter(isLiveDepartment)].map((record) => [
+          record.uniqueIdentifier,
+          recordName(record),
+        ]),
+      ),
+    [departmentRecords],
+  );
 
   // Each category people file against and the department it goes to.
-  const routes: ComplaintRoute[] = !loaded
-    ? []
-    : loaded.editable
-      ? (draft?.types ?? []).map((type) => ({ name: type.name, department: type.department }))
-      : loaded.routes;
-  // A department code the workspace doesn't have (a sheet's typed name, or 'NA' from before #2806): no GRO can
-  // ever cover it, so it is named as what it is, not as a missing GRO.
-  const unknownRoutes = routes.filter((route) => route.department && !departmentName.has(route.department));
-  const unknownCodes = new Set(unknownRoutes.map((route) => route.department));
-  const withoutGro = (employees ? departmentsWithoutGro(routes.map((route) => route.department), employees, tenant) : []).filter(
-    (code) => !unknownCodes.has(code),
+  const routes: ComplaintRoute[] = useMemo(
+    () =>
+      !loaded
+        ? []
+        : loaded.editable
+          ? (draft?.types ?? []).map((type) => ({ name: type.name, department: type.department }))
+          : loaded.routes,
+    [loaded, draft],
   );
-  const blocked = withoutGro.length > 0 || unknownRoutes.length > 0;
+  // A department code the workspace has no record of, removed or not (a sheet's typed name, or 'NA' from
+  // before #2806): no GRO can ever cover it, so it is named as what it is, not as a missing GRO.
+  const unknownRoutes = useMemo(
+    () => routes.filter((route) => route.department && !departmentName.has(route.department)),
+    [routes, departmentName],
+  );
+  const unknownCodes = useMemo(() => new Set(unknownRoutes.map((route) => route.department)), [unknownRoutes]);
+
+  // Categories and employees still on a removed department (#2797): their complaints reach no one who can
+  // be added, and HRMS refuses every later save of those employees. Checked as the server's Finish check does.
+  // A category on a code with no record at all gets the unknown-department notice instead.
+  const stranded = useMemo(
+    () =>
+      loaded
+        ? strandedUses(departmentRecords, {
+            employees: employees ?? [],
+            categories: routes.filter((route) => !unknownCodes.has(route.department)),
+          })
+        : null,
+    [loaded, departmentRecords, employees, routes, unknownCodes],
+  );
+
+  // A removed department is named by its own notice, which says how to fix it; adding a GRO can't.
+  const routedDepartments = routes
+    .map((route) => route.department)
+    .filter((code) => !unknownCodes.has(code) && !stranded?.departments.includes(code));
+  const withoutGro = employees ? departmentsWithoutGro(routedDepartments, employees, tenant) : [];
+  const blocked = withoutGro.length > 0 || unknownRoutes.length > 0 || !!stranded;
   const groHint =
     unknownRoutes.length > 0
       ? t('complaints.unknown_department_hint', 'Every complaint category needs a department that exists before you can finish.')
@@ -224,6 +266,40 @@ export default function ComplaintsStep() {
     setBulk(true);
     reload();
   };
+
+  const strandedHint = stranded ? t('complaints.removed_department_hint', 'Fix the removed department above to finish.') : undefined;
+  const strandedNotice = stranded && (
+    <Alert>
+      <AlertTriangle className="h-4 w-4" />
+      <AlertDescription className="space-y-3">
+        <p>
+          {t('complaints.removed_department', 'Setup can’t finish yet. A department that was removed, %{departments}, is still used by %{uses}.', {
+            // Its name to recognise it by, and its code, which adding it back needs.
+            departments: stranded.departments
+              .map((code) => {
+                const name = departmentName.get(code);
+                return name && name !== code ? `${name} (${code})` : code;
+              })
+              .join(', '),
+            uses: describeUses(stranded, t),
+          })}{' '}
+          {loaded?.editable
+            ? t(
+                'complaints.removed_department_fix',
+                'To bring it back, add it again in Departments with the same code. Or move them to another department: categories on this page, employees in Employees.',
+              )
+            : // A spreadsheet's categories aren't changed on this page.
+              t(
+                'complaints.removed_department_fix_sheet',
+                'To bring it back, add it again in Departments with the same code. Employees can instead be moved to another department in Employees.',
+              )}
+        </p>
+        <Button variant="outline" size="sm" onClick={() => navigate(DEPARTMENTS_STEP.path)}>
+          {t('complaints.open_departments', 'Go to Departments')}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  );
 
   const finish = async () => {
     if (!await completePhase(STEP.number)) return;
@@ -376,13 +452,14 @@ export default function ComplaintsStep() {
             />
           </div>
         </div>
+        {strandedNotice}
         {groNotice}
         <StepActions
           onBack={previous ? () => navigate(previous.path) : undefined}
           onContinue={finish}
           continueLabel={t('complaints.finish', 'Finish setup')}
           disabled={loaded.leafCount === 0 || blocked}
-          hint={groHint}
+          hint={strandedHint ?? groHint}
         />
       </div>
     );
@@ -568,6 +645,7 @@ export default function ComplaintsStep() {
         </Alert>
       )}
 
+      {strandedNotice}
       {groNotice}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -577,7 +655,7 @@ export default function ComplaintsStep() {
           continueLabel={t('complaints.finish', 'Finish setup')}
           busy={saving}
           disabled={types.length === 0 || blocked}
-          hint={types.length === 0 ? t('complaints.finish_hint', 'Add at least one complaint category to finish.') : groHint}
+          hint={types.length === 0 ? t('complaints.finish_hint', 'Add at least one complaint category to finish.') : strandedHint ?? groHint}
         />
         {dirty && loaded.draft.types.length > 0 && (
           <Button
