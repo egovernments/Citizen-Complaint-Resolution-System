@@ -5,7 +5,7 @@ All notable changes to this module will be documented in this file.
 
 ### Breaking changes
 - Removed `POST /pgr-services/v2/request/_plainsearch`. It had no callers in the CCRS UIs, configurator, digit-mcp or indexer configs, and it returned complaints across tenants without row-level scoping. Use `/request/_search`. The escalation scheduler still uses unscoped search internally and is not affected.
-- Removed the seeded `ACCESSCONTROL-ACTIONS-TEST` action 4558 and its role mappings from `local-setup/db/full-dump.sql` and the k8s `db-seed` copy. Existing databases are cleaned up by the egov-mdms migration `V20261130000000__retire_pgr_plainsearch_action.sql`, which deletes the action and its grants on every tenant.
+- Removed the seeded `ACCESSCONTROL-ACTIONS-TEST` action 4558 and its role mappings from `local-setup/db/full-dump.sql` and the k8s `db-seed` copy. Existing databases keep these rows; an operator removes them by hand (see the PR for the SQL).
 - **Legacy reindex:** egov-indexer `_legacyindex` calls that pass `uri=.../pgr-services/v2/request/_plainsearch` (the usual way to rebuild `inbox-pgr-services`) now get 404. Point them at `/pgr-services/v2/request/_search` instead. Note that `_search`:
   - takes a single `tenantId`, not `tenantIds`;
   - caps each page at `pgr.search.max.limit`;
