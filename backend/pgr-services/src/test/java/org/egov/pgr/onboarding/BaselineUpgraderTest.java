@@ -117,7 +117,7 @@ public class BaselineUpgraderTest {
     private static final String POSTAL = "walkone|common-masters.FormValidations|postalCode";
     private static final String POSTAL_CREATE = "create:common-masters.FormValidations:postalCode";
 
-    /** v18 (#2787): a workspace made before it uses the deployment's postal pattern until it gets its country's rule. */
+    /** v19 (#2787): a workspace made before it uses the deployment's postal pattern until it gets its country's rule. */
     @Test public void workspaceFromBeforeV18GetsItsCountryPostalRule() {
         upgrader.upgrade("walkone", 17, new LinkedHashMap<>(), UUID.randomUUID());
         assertEquals(mapper.valueToTree(Map.of("fieldType", "postalCode", "regex", "^[0-9]{5}$")), rows.get(POSTAL).path("data"));
@@ -154,7 +154,7 @@ public class BaselineUpgraderTest {
         assertEquals("Walk One", messages.get("walkone|en_IN|rainmaker-common|TENANT_TENANTS_WALKONE"));
         assertTrue(writes.contains("localization:/localization/messages/cache-bust"));
         assertFalse("existing pack messages are not rewritten", writes.stream().anyMatch(w -> w.startsWith("upsert:en_IN:") && !w.endsWith("TENANT_TENANTS_WALKONE")));
-        // v18 adds the workspace's postal rule, the one record besides the 4560 grants a v1 workspace lacks (#2787).
+        // v19 adds the workspace's postal rule, the one record besides the 4560 grants a v1 workspace lacks (#2787).
         assertTrue(writes.contains(POSTAL_CREATE));
         assertFalse("existing records are not rewritten", writes.stream().anyMatch(w -> w.startsWith("create:") && !w.contains("4560") && !w.equals(POSTAL_CREATE)));
         assertEquals(List.of(), finished.get("kept")); assertEquals("1", finished.get("from")); assertEquals(seed.version(), finished.get("to"));
@@ -230,7 +230,7 @@ public class BaselineUpgraderTest {
         for (String schema : catalog) assertTrue(schema, writes.contains("schema:" + schema));
         long expected = 0; for (JsonNode row : seed.records()) if (catalog.contains(row.path("schemaCode").asText())) expected++;
         assertEquals(expected, writes.stream().filter(w -> catalog.stream().anyMatch(c -> w.startsWith("create:" + c + ":"))).count());
-        // The fixture's workspace also predates the 4560 grants (v2) and the postal rule (v18), which the same pass creates.
+        // The fixture's workspace also predates the 4560 grants (v2) and the postal rule (v19), which the same pass creates.
         assertFalse("existing records are not rewritten", writes.stream().anyMatch(w -> w.startsWith("create:") && !w.contains("4560")
                 && !w.equals(POSTAL_CREATE) && catalog.stream().noneMatch(c -> w.startsWith("create:" + c + ":"))));
         assertEquals("15", finished.get("from")); assertEquals(seed.version(), finished.get("to"));
@@ -292,7 +292,7 @@ public class BaselineUpgraderTest {
 
     /**
      * #2787 review: an upgrade that finished "records" and then failed resumed on newer code with records=DONE, so a
-     * workspace could be stamped v18 without the postal rule. Progress saved for another seed is dropped.
+     * workspace could be stamped v19 without the postal rule. Progress saved for another seed is dropped.
      */
     @Test public void progressSavedForAnOlderSeedIsDroppedSoTheNewRecordsAreWritten() {
         claimWithProgress(Map.of(BaselineUpgrader.TARGET, "17", "records", "DONE"));

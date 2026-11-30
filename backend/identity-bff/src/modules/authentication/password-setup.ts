@@ -2,7 +2,7 @@ import type express from "express";
 import { asyncRoute } from "../../app/async-route.js";
 import { hasTrustedWriteOrigin } from "../../app/request-security.js";
 import { config } from "../../infrastructure/config.js";
-import { privateRateKey, withinLimit as withinRateLimit } from "../../infrastructure/rate-limit.js";
+import { privateRateKey } from "../../infrastructure/rate-limit.js";
 import { errorBody } from "../../contract/error-codes.js";
 import { routeForSlug } from "../access-context/tenant-route.js";
 import {
@@ -12,16 +12,17 @@ import {
   sendPasswordSetupEmail,
 } from "../organizations/organization-service.js";
 import { currentSession } from "../sessions/current-session.js";
+import { refuseEmailRequest, reserveEmailRequest } from "./email-request-limits.js";
 import {
   consumePasswordSetupAttempt,
   createAuthResult,
   createPasswordSetupAttempt,
   getPasswordSetupAttempt,
 } from "../sessions/session-store.js";
-import { oidcClientForSurface } from "./oidc.js";
+import { oidcClientForSurface, type OidcClient } from "./oidc.js";
 import { returnDestination, withAuthResult } from "./redirects.js";
 import { result } from "./routes.js";
-import { isTenantBoundSurface, parseSurface, surfaceReturnPrefix } from "./surfaces.js";
+import { isTenantBoundSurface, parseSurface, surfaceReturnPrefix, type IdentitySurface } from "./surfaces.js";
 
 const ACCEPTED = {
   message: "If an eligible account exists, a password setup email has been sent.",
@@ -46,19 +47,29 @@ function completionRedirectUri(state: string, tenantSlug?: string): string {
   return callback.toString();
 }
 
-function withinLimit(bucket: string): Promise<boolean> {
-  return withinRateLimit(bucket, config.identityPasswordSetupLimit, config.identityPasswordSetupTtlSeconds);
-}
-
-/** Records the attempt, then has Keycloak email the password (and, if needed, email) actions. */
-export async function sendPasswordSetup(input: {
-  userId: string;
-  hadPassword: boolean;
-  emailVerified: boolean;
+/** The Keycloak client a password email goes through, and where its link returns. */
+export interface PasswordSetupLanding {
   returnTo: string;
   clientId: string;
   /** Ends the redirect; only the digit-employee theme brands the emailed pages from it. */
   tenantSlug: string | undefined;
+}
+
+/**
+ * A tenant-bound surface's password email at a resolved route: through that surface's own client, so
+ * the pages use its theme; with the route's slug, which brands them (#2645); returning to the surface's
+ * app at that slug. Forgot-password and the workspace invite (#2801) both build it here, each from a
+ * route `resolvePublicTenantRoute` resolved.
+ */
+export function surfacePasswordLanding(surface: IdentitySurface, client: OidcClient, route: { urlSlug: string }): PasswordSetupLanding {
+  return { returnTo: surfaceReturnPrefix(surface, route.urlSlug), clientId: client.clientId, tenantSlug: route.urlSlug };
+}
+
+/** Records the attempt, then has Keycloak email the password (and, if needed, email) actions. */
+export async function sendPasswordSetup(input: PasswordSetupLanding & {
+  userId: string;
+  hadPassword: boolean;
+  emailVerified: boolean;
 }): Promise<void> {
   const state = await createPasswordSetupAttempt({
     returnTo: input.returnTo, userId: input.userId, hadPassword: input.hadPassword,
@@ -125,8 +136,9 @@ export function registerPasswordSetupRoutes(app: express.Application): void {
     if (isTenantBoundSurface(surface)) {
       const tenant = await routeForSlug(request.body?.tenantSlug);
       if ("status" in tenant) return response.status(tenant.status).json(errorBody(tenant.code, tenant.error));
-      tenantSlug = tenant.urlSlug;
-      returnTo = returnDestination(request.body?.returnTo, surfaceReturnPrefix(surface, tenant.urlSlug));
+      const landing = surfacePasswordLanding(surface, client, tenant);
+      tenantSlug = landing.tenantSlug;
+      returnTo = returnDestination(request.body?.returnTo, landing.returnTo);
     } else {
       returnTo = returnDestination(request.body?.returnTo);
     }
@@ -140,13 +152,17 @@ export function registerPasswordSetupRoutes(app: express.Application): void {
 
     const prefix = `${config.cachePrefix}:identity:password-setup-limit`;
     const accountRateKey = signedIn?.session.claims.sub || email!;
-    const [ipAllowed, accountAllowed] = await Promise.all([
-      withinLimit(`${prefix}:ip:${request.ip}`),
-      withinLimit(`${prefix}:account:${privateRateKey("password-setup", accountRateKey)}`),
-    ]);
-    if (!ipAllowed || !accountAllowed) {
-      console.info("Password setup request suppressed", { reason: "rate_limited" });
-      return response.status(202).json(ACCEPTED);
+    const allowance = await reserveEmailRequest({
+      addressKey: `${prefix}:account:${privateRateKey("password-setup", accountRateKey)}`,
+      networkKeyPrefix: `${prefix}:ip`,
+      ip: request.ip,
+      addressLimit: config.identityPasswordSetupLimit,
+      ipLimit: config.identityPasswordSetupIpLimit,
+      windowSeconds: config.identityPasswordSetupTtlSeconds,
+    });
+    if (!allowance.allowed) {
+      console.info("Password setup request refused", { reason: allowance.code });
+      return refuseEmailRequest(response, allowance);
     }
 
     response.status(202).json(ACCEPTED);

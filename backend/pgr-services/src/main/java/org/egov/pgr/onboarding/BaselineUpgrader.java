@@ -58,7 +58,7 @@ public class BaselineUpgrader {
         if (claim.isEmpty()) return false;
         String tenant = claim.get().get("tenantId").toString(), from = claim.get().get("seedVersion").toString();
         var progress = (Map<String, Object>) claim.get().get("progress");
-        // Progress outlives a deploy, but a step finished for an older seed didn't write what this one adds (v18's
+        // Progress outlives a deploy, but a step finished for an older seed didn't write what this one adds (v19's
         // postal rule and Form Validations grants are in "records"). Progress saved for another seed, or before the
         // seed version was kept, is dropped and every step runs again; each one only writes what is missing. A cache
         // bust still owed for messages already written is kept.
@@ -140,7 +140,7 @@ public class BaselineUpgrader {
         for (JsonNode workflow : seed.workflows()) steps.ensureWorkflow(scope, tenant, workflow);
         steps.ensureIdFormat(scope, signup);
         steps.ensureMobileRule(scope, signup);
-        // v18 (#2787): workspaces made earlier have no postal rule and use the deployment's pattern. A rule the admin
+        // v19 (#2787): workspaces made earlier have no postal rule and use the deployment's pattern. A rule the admin
         // already has is left as it is, and one they switched off stays off.
         try { steps.ensurePostalRule(scope, signup); }
         catch (OnboardingFailure failure) {

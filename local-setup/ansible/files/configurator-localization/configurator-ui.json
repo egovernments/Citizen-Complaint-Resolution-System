@@ -7044,6 +7044,60 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.bulk_employees.already_added",
+    "message": "पहले से जोड़ा गया",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added",
+    "message": "Déjà ajouté",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added",
+    "message": "Já adicionado",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added_info",
+    "message": "%{smart_count} पंक्ति(याँ) ऐसे कर्मचारियों की हैं जिन्हें आप पहले ही जोड़ चुके हैं, इसलिए उन्हें छोड़ दिया जाएगा। उनका विवरण बदलने या उन्हें आमंत्रण भेजने के लिए कर्मचारी सूची में उनकी पंक्ति का उपयोग करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added_info",
+    "message": "%{smart_count} ligne(s) correspondent à des employés déjà ajoutés et seront ignorées. Pour modifier leurs informations ou envoyer leur invitation, utilisez leur ligne dans la liste des employés.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added_info",
+    "message": "%{smart_count} linha(s) são de funcionários que você já adicionou e serão ignoradas. Para alterar os dados ou enviar o convite, use a linha da pessoa na lista de funcionários.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added_skipped",
+    "message": "पहले से जोड़े गए (छोड़े गए)",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added_skipped",
+    "message": "Déjà ajoutés (ignorés)",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added_skipped",
+    "message": "Já adicionados (ignorados)",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.bulk_employees.assignments",
     "message": "नियुक्तियाँ",
     "module": "configurator-ui",
@@ -7166,6 +7220,42 @@
   {
     "code": "app.onboarding.bulk_employees.check_failures",
     "message": "Confira a lista de falhas abaixo e tente novamente as linhas com falha.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.code_exists",
+    "message": "%{code} पहले से मौजूद है। कर्मचारी सूची में उन्हें संपादित करें, या यह पंक्ति हटा दें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.code_exists",
+    "message": "%{code} existe déjà. Modifiez cette personne dans la liste des employés, ou supprimez cette ligne.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.code_exists",
+    "message": "%{code} já existe. Edite a pessoa na lista de funcionários ou remova esta linha.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.code_in_use",
+    "message": "कर्मचारी कोड %{code} पहले से किसी दूसरे खाते द्वारा उपयोग में है। कोई दूसरा कोड उपयोग करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.code_in_use",
+    "message": "Le code employé %{code} est déjà utilisé par un autre compte. Utilisez un autre code.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.code_in_use",
+    "message": "O código de funcionário %{code} já é usado por outra conta. Use um código diferente.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -7530,6 +7620,24 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.bulk_employees.created_to_fix",
+    "message": "%{created} बनाए गए, %{smart_count} अभी ठीक करने बाकी",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.created_to_fix",
+    "message": "%{created} créé(s), %{smart_count} encore à corriger",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.created_to_fix",
+    "message": "%{created} criado(s), %{smart_count} ainda a corrigir",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.bulk_employees.creating_named",
     "message": "%{name} बनाया जा रहा है...",
     "module": "configurator-ui",
@@ -7584,6 +7692,24 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.bulk_employees.department_required",
+    "message": "विभाग आवश्यक है",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.department_required",
+    "message": "Le service est obligatoire",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.department_required",
+    "message": "O departamento é obrigatório",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.bulk_employees.departments_loaded",
     "message": "विभाग: %{smart_count} लोड हुए",
     "module": "configurator-ui",
@@ -7634,6 +7760,24 @@
   {
     "code": "app.onboarding.bulk_employees.designation_not_found",
     "message": "Cargo \"%{code}\" não encontrado",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.designation_required",
+    "message": "पदनाम आवश्यक है",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.designation_required",
+    "message": "La fonction est obligatoire",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.designation_required",
+    "message": "O cargo é obrigatório",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -7742,6 +7886,24 @@
   {
     "code": "app.onboarding.bulk_employees.dob_format",
     "message": "Data de nascimento inválida (esperado AAAA-MM-DD)",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.dob_invalid",
+    "message": "जन्म तिथि “%{value}” मान्य नहीं है। कम से कम 18 वर्ष के व्यक्ति के लिए YYYY-MM-DD का उपयोग करें, या इसे खाली छोड़ दें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.dob_invalid",
+    "message": "La date de naissance « %{value} » n’est pas valide. Utilisez AAAA-MM-JJ pour une personne d’au moins 18 ans, ou laissez la case vide.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.dob_invalid",
+    "message": "A data de nascimento \"%{value}\" não é válida. Use AAAA-MM-DD para alguém com pelo menos 18 anos, ou deixe em branco.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -7908,6 +8070,24 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.bulk_employees.existing_failed",
+    "message": "यह जाँच नहीं हो सकी कि आप किन कर्मचारियों को पहले ही जोड़ चुके हैं, इसलिए शीट की जाँच नहीं हुई। थोड़ी देर में इसे फिर से अपलोड करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.existing_failed",
+    "message": "Impossible de vérifier quels employés vous avez déjà ajoutés, la feuille n’a donc pas été vérifiée. Téléversez-la à nouveau dans un instant.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.existing_failed",
+    "message": "Não foi possível verificar quais funcionários você já adicionou, então a planilha não foi verificada. Envie-a novamente em instantes.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.bulk_employees.failed",
     "message": "विफल",
     "module": "configurator-ui",
@@ -7976,6 +8156,24 @@
   {
     "code": "app.onboarding.bulk_employees.file",
     "message": "Arquivo: %{name}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.fix_and_upload_again",
+    "message": "नीचे दी गई पंक्तियाँ ठीक करें, फिर शीट दोबारा अपलोड करें। पहले से जोड़े गए कर्मचारी छोड़ दिए जाते हैं, इसलिए कोई दो बार नहीं जुड़ता।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.fix_and_upload_again",
+    "message": "Corrigez les lignes listées ci-dessous, puis téléversez à nouveau la feuille. Les employés déjà ajoutés sont ignorés : personne n’est ajouté deux fois.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.fix_and_upload_again",
+    "message": "Corrija as linhas listadas abaixo e envie a planilha novamente. Funcionários já adicionados são ignorados, então ninguém é adicionado duas vezes.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -8268,6 +8466,42 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.bulk_employees.mobile_in_use",
+    "message": "मोबाइल नंबर %{mobile} पहले से किसी दूसरे कर्मचारी द्वारा उपयोग में है। कोई दूसरा नंबर उपयोग करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.mobile_in_use",
+    "message": "Le numéro de mobile %{mobile} est déjà utilisé par un autre employé. Utilisez un autre numéro.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.mobile_in_use",
+    "message": "O número de celular %{mobile} já é usado por outro funcionário. Use um número diferente.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.mobile_required",
+    "message": "मोबाइल नंबर आवश्यक है",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.mobile_required",
+    "message": "Le numéro de mobile est obligatoire",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.mobile_required",
+    "message": "O número de celular é obrigatório",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.bulk_employees.more_errors",
     "message": "...और %{smart_count} अन्य त्रुटियाँ",
     "module": "configurator-ui",
@@ -8282,6 +8516,24 @@
   {
     "code": "app.onboarding.bulk_employees.more_errors",
     "message": "...e mais %{smart_count} erros",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.name_required",
+    "message": "नाम आवश्यक है",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.name_required",
+    "message": "Le nom est obligatoire",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.name_required",
+    "message": "O nome é obrigatório",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -8354,6 +8606,24 @@
   {
     "code": "app.onboarding.bulk_employees.note",
     "message": "Observação:",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.nothing_new",
+    "message": "कोई नया कर्मचारी नहीं जोड़ा गया",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.nothing_new",
+    "message": "Aucun nouvel employé ajouté",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.nothing_new",
+    "message": "Nenhum funcionário novo adicionado",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -8538,6 +8808,60 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.bulk_employees.row_named",
+    "message": "पंक्ति %{row} (%{name}): %{reason}",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_named",
+    "message": "Ligne %{row} (%{name}) : %{reason}",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_named",
+    "message": "Linha %{row} (%{name}): %{reason}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_not_added",
+    "message": "यह पंक्ति नहीं जोड़ी जा सकी। फिर से कोशिश करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_not_added",
+    "message": "Cette ligne n’a pas pu être ajoutée. Réessayez.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_not_added",
+    "message": "Não foi possível adicionar esta linha. Tente novamente.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_reason",
+    "message": "पंक्ति %{row}: %{reason}",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_reason",
+    "message": "Ligne %{row} : %{reason}",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_reason",
+    "message": "Linha %{row}: %{reason}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.bulk_employees.rows_skipped",
     "message": "त्रुटियों वाली %{smart_count} पंक्ति(याँ) छोड़ दी जाएंगी।",
     "module": "configurator-ui",
@@ -8552,6 +8876,24 @@
   {
     "code": "app.onboarding.bulk_employees.rows_skipped",
     "message": "%{smart_count} linha(s) com erros serão ignoradas.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.rows_to_fix",
+    "message": "अभी ठीक करनी बाकी पंक्तियाँ:",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.rows_to_fix",
+    "message": "Lignes encore à corriger :",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.rows_to_fix",
+    "message": "Linhas que ainda precisam de correção:",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -8642,6 +8984,24 @@
   {
     "code": "app.onboarding.bulk_employees.status",
     "message": "Status",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.summary_already_added",
+    "message": "%{smart_count} पहले से जोड़े गए (छोड़े गए)",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.summary_already_added",
+    "message": "%{smart_count} déjà ajouté(s) (ignoré(s))",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.summary_already_added",
+    "message": "%{smart_count} já adicionado(s) (ignorado(s))",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -9240,24 +9600,6 @@
     "locale": "pt_BR"
   },
   {
-    "code": "app.onboarding.common.row_problem",
-    "message": "पंक्ति %{row}: %{problem}",
-    "module": "configurator-ui",
-    "locale": "hi_IN"
-  },
-  {
-    "code": "app.onboarding.common.row_problem",
-    "message": "Ligne %{row} : %{problem}",
-    "module": "configurator-ui",
-    "locale": "fr_FR"
-  },
-  {
-    "code": "app.onboarding.common.row_problem",
-    "message": "Linha %{row}: %{problem}",
-    "module": "configurator-ui",
-    "locale": "pt_BR"
-  },
-  {
     "code": "app.onboarding.common.save_changes",
     "message": "बदलाव सहेजें",
     "module": "configurator-ui",
@@ -9308,6 +9650,24 @@
   {
     "code": "app.onboarding.common.template_hint",
     "message": "Não sabe quais colunas usar? Comece pelo nosso modelo.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.common.retry",
+    "message": "पुनः प्रयास करें",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.common.retry",
+    "message": "Réessayer",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.common.retry",
+    "message": "Tentar novamente",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -9852,6 +10212,24 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.complaints.from_sheet_redo",
+    "message": "शीट में कुछ गलत है? उससे बना सब कुछ हटाएँ और सुधरी हुई शीट अपलोड करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.from_sheet_redo",
+    "message": "Une erreur dans la feuille de calcul ? Supprimez ce qu’elle a créé et téléversez une version corrigée.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.from_sheet_redo",
+    "message": "Algo errado na planilha? Remova o que ela criou e envie uma versão corrigida.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.complaints.gro_hint",
     "message": "पूरा करने से पहले हर विभाग में एक GRO होना चाहिए।",
     "module": "configurator-ui",
@@ -10212,6 +10590,24 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.complaints.no_gro_categories",
+    "message": "प्रभावित शिकायत प्रकार: %{categories}।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.no_gro_categories",
+    "message": "Catégories de réclamation concernées : %{categories}.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.no_gro_categories",
+    "message": "Categorias de reclamação afetadas: %{categories}.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.complaints.no_gro_why",
     "message": "जिस भी विभाग को कोई शिकायत प्रकार भेजा जाता है, उसमें GRO भूमिका वाला कम से कम एक कर्मचारी होना चाहिए। DGRO गिना नहीं जाता।",
     "module": "configurator-ui",
@@ -10302,6 +10698,96 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.complaints.remove_sheet",
+    "message": "हटाएँ और फिर से अपलोड करें",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet",
+    "message": "Supprimer et téléverser à nouveau",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet",
+    "message": "Remover e enviar novamente",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_confirm",
+    "message": "स्प्रेडशीट से बने शिकायत प्रकार हटाएँ?",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_confirm",
+    "message": "Supprimer les catégories de réclamation issues de la feuille de calcul ?",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_confirm",
+    "message": "Remover as categorias de reclamação da planilha?",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_effect",
+    "message": "स्प्रेडशीट से बना सब कुछ हटा दिया जाएगा: उसके स्तर और उसके शिकायत प्रकार। इसके बाद आप सुधरी हुई शीट अपलोड कर सकते हैं, या प्रकार खुद जोड़ सकते हैं।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_effect",
+    "message": "Tout ce que la feuille de calcul a créé est supprimé : ses niveaux et ses catégories de réclamation. Vous pourrez ensuite téléverser une feuille corrigée ou ajouter les catégories à la main.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_effect",
+    "message": "Tudo o que a planilha criou é removido: seus níveis e suas categorias de reclamação. Depois você pode enviar uma planilha corrigida ou adicionar as categorias manualmente.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_failed",
+    "message": "शिकायत प्रकार हटाए नहीं जा सके। पुनः प्रयास करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_failed",
+    "message": "La suppression des catégories de réclamation a échoué. Réessayez.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_failed",
+    "message": "Não foi possível remover as categorias de reclamação. Tente novamente.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_shared",
+    "message": "ये शिकायत प्रकार यहाँ से नहीं हटाए जा सकते: इस वर्कस्पेस के शहर (%{cities}) भी इनका उपयोग करते हैं, और वहाँ शिकायतें काम करना बंद कर देंगी।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_shared",
+    "message": "Ces catégories de réclamation ne peuvent pas être supprimées ici : les villes de cet espace de travail (%{cities}) les utilisent aussi, et les réclamations n’y fonctionneraient plus.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_shared",
+    "message": "Estas categorias de reclamação não podem ser removidas aqui: as cidades deste espaço de trabalho (%{cities}) também as usam, e as reclamações lá deixariam de funcionar.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.complaints.resolution_time",
     "message": "समाधान समय",
     "module": "configurator-ui",
@@ -10370,6 +10856,114 @@
   {
     "code": "app.onboarding.complaints.save_failed",
     "message": "Não foi possível salvar suas categorias de reclamação. Tente novamente.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_ambiguous",
+    "message": "पंक्ति %{row}: “%{value}” नाम के एक से अधिक विभाग हैं। इसके बजाय उसका कोड लिखें: %{codes}।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_ambiguous",
+    "message": "Ligne %{row} : plusieurs services s’appellent « %{value} ». Indiquez plutôt son code : %{codes}.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_ambiguous",
+    "message": "Linha %{row}: há mais de um departamento chamado “%{value}”. Use o código dele: %{codes}.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_code_or_name",
+    "message": "पंक्ति %{row}: “%{value}” एक विभाग का कोड है और दूसरे विभाग का नाम: %{choices}। ऐसा नाम या कोड लिखें जो इनमें से केवल एक का हो।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_code_or_name",
+    "message": "Ligne %{row} : « %{value} » est le code d’un service et le nom d’un autre : %{choices}. Indiquez un nom ou un code qu’un seul d’entre eux possède.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_code_or_name",
+    "message": "Linha %{row}: “%{value}” é o código de um departamento e o nome de outro: %{choices}. Use um nome ou código que só um deles tenha.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_none_yet",
+    "message": "पंक्ति %{row}: विभाग “%{value}” मौजूद नहीं है। इस वर्कस्पेस में अभी कोई विभाग नहीं है: पहले विभाग चरण में उन्हें जोड़ें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_none_yet",
+    "message": "Ligne %{row} : le service « %{value} » n’existe pas. Cet espace de travail n’a encore aucun service : ajoutez-les d’abord à l’étape Services.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_none_yet",
+    "message": "Linha %{row}: o departamento “%{value}” não existe. Este espaço de trabalho ainda não tem departamentos: adicione-os primeiro na etapa Departamentos.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_unknown",
+    "message": "पंक्ति %{row}: विभाग “%{value}” मौजूद नहीं है। इनमें से कोई एक लिखें: %{choices}।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_unknown",
+    "message": "Ligne %{row} : le service « %{value} » n’existe pas. Utilisez l’un de ceux-ci : %{choices}.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_unknown",
+    "message": "Linha %{row}: o departamento “%{value}” não existe. Use um destes: %{choices}.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_no_department",
+    "message": "पंक्ति %{row}: कोई विभाग नहीं। हर शिकायत प्रकार को एक विभाग चाहिए।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_no_department",
+    "message": "Ligne %{row} : aucun service. Chaque type de réclamation en a besoin d’un.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_no_department",
+    "message": "Linha %{row}: sem departamento. Todo tipo de reclamação precisa de um.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_removed",
+    "message": "शिकायत प्रकार हटा दिए गए। सुधरी हुई शीट अपलोड करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_removed",
+    "message": "Catégories de réclamation supprimées. Téléversez la feuille corrigée.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_removed",
+    "message": "Categorias de reclamação removidas. Envie a planilha corrigida.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -10482,6 +11076,78 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.complaints.unknown_department",
+    "message": "कुछ शिकायत प्रकार ऐसे विभाग को भेजे जाते हैं जो इस वर्कस्पेस में नहीं है: %{list}।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department",
+    "message": "Certaines catégories de réclamation sont confiées à un service que cet espace de travail n’a pas : %{list}.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department",
+    "message": "Algumas categorias de reclamação vão para um departamento que este espaço de trabalho não tem: %{list}.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_fix_edit",
+    "message": "हर एक को संपादित करें और सूची से उसका विभाग चुनें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_fix_edit",
+    "message": "Modifiez chacune et choisissez son service dans la liste.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_fix_edit",
+    "message": "Edite cada uma e escolha o departamento dela na lista.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_fix_sheet",
+    "message": "“हटाएँ और फिर से अपलोड करें” चुनें, फिर विभाग चरण के किसी विभाग कोड या नाम के साथ शीट अपलोड करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_fix_sheet",
+    "message": "Utilisez « Supprimer et téléverser à nouveau », puis téléversez la feuille avec un code ou un nom de service de l’étape Services.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_fix_sheet",
+    "message": "Use “Remover e enviar novamente” e depois envie a planilha com um código ou nome de departamento da etapa Departamentos.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_hint",
+    "message": "पूरा करने से पहले हर शिकायत प्रकार का विभाग मौजूद होना चाहिए।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_hint",
+    "message": "Chaque catégorie de réclamation doit être confiée à un service existant avant que vous puissiez terminer.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_hint",
+    "message": "Toda categoria de reclamação precisa de um departamento que exista antes que você possa concluir.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.complaints.unsaved",
     "message": "बिना सहेजा",
     "module": "configurator-ui",
@@ -10554,16 +11220,70 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.departments.bulk.bad_department_code",
+    "message": "विभाग कोड “%{code}” में केवल बड़े अक्षर (A-Z), अंक और अंडरस्कोर हो सकते हैं।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.bad_designation_code",
+    "message": "पदनाम कोड “%{code}” में केवल बड़े अक्षर (A-Z), अंक और अंडरस्कोर हो सकते हैं।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.department_not_added",
+    "message": "%{codes} से जुड़ा है, जिसे जोड़ा नहीं जा सका।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
     "code": "app.onboarding.departments.bulk.found",
     "message": "%{file} में %{departments} और %{designations} हैं।",
     "module": "configurator-ui",
     "locale": "hi_IN"
   },
   {
+    "code": "app.onboarding.departments.bulk.bad_department_code",
+    "message": "le code de service « %{code} » ne peut contenir que des lettres majuscules, des chiffres et des traits de soulignement.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.bad_designation_code",
+    "message": "le code de fonction « %{code} » ne peut contenir que des lettres majuscules, des chiffres et des traits de soulignement.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.department_not_added",
+    "message": "Liée à %{codes}, dont l’ajout a échoué.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
     "code": "app.onboarding.departments.bulk.found",
     "message": "%{file} contient %{departments} et %{designations}.",
     "module": "configurator-ui",
     "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.bad_department_code",
+    "message": "o código de departamento “%{code}” só pode usar letras maiúsculas, dígitos e sublinhados.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.bad_designation_code",
+    "message": "o código de cargo “%{code}” só pode usar letras maiúsculas, dígitos e sublinhados.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.department_not_added",
+    "message": "Vinculado a %{codes}, que não pôde ser adicionado.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
   },
   {
     "code": "app.onboarding.departments.bulk.found",
@@ -10596,8 +11316,20 @@
     "locale": "hi_IN"
   },
   {
+    "code": "app.onboarding.departments.bulk.sheet_row_problem",
+    "message": "%{sheet} शीट, पंक्ति %{row}: %{problem}",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
     "code": "app.onboarding.departments.bulk.none_found",
     "message": "Aucun service ni aucune fonction trouvés. Utilisez les onglets Department et Designation du modèle.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.sheet_row_problem",
+    "message": "Feuille %{sheet}, ligne %{row} : %{problem}",
     "module": "configurator-ui",
     "locale": "fr_FR"
   },
@@ -10608,8 +11340,26 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.departments.bulk.sheet_row_problem",
+    "message": "Planilha %{sheet}, linha %{row}: %{problem}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.departments.bulk.title",
     "message": "अपने विभाग और पदनाम अपलोड करें",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.unknown_department_one",
+    "message": "विभाग %{codes} मौजूद नहीं है। इसे Department शीट में जोड़ें, या पहले से मौजूद किसी विभाग का इस्तेमाल करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.unknown_department_other",
+    "message": "विभाग %{codes} मौजूद नहीं हैं। इन्हें Department शीट में जोड़ें, या पहले से मौजूद विभागों का इस्तेमाल करें।",
     "module": "configurator-ui",
     "locale": "hi_IN"
   },
@@ -10620,8 +11370,32 @@
     "locale": "fr_FR"
   },
   {
+    "code": "app.onboarding.departments.bulk.unknown_department_one",
+    "message": "le service %{codes} n’existe pas. Ajoutez-le à la feuille Department, ou utilisez un service que vous avez déjà.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.unknown_department_other",
+    "message": "les services %{codes} n’existent pas. Ajoutez-les à la feuille Department, ou utilisez des services que vous avez déjà.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
     "code": "app.onboarding.departments.bulk.title",
     "message": "Envie seus departamentos e cargos",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.unknown_department_one",
+    "message": "o departamento %{codes} não existe. Adicione-o à planilha Department ou use um que você já tem.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.unknown_department_other",
+    "message": "os departamentos %{codes} não existem. Adicione-os à planilha Department ou use os que você já tem.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -14100,6 +14874,24 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.geography.excel.add_to_note",
+    "message": "आपकी सहेजी गई सीमाएं %{hierarchy} में हैं, इसलिए छूटे हुए क्षेत्र भी वहीं जाएंगे। अपनी पूरी सुधारी हुई शीट अपलोड करें: पहले से सहेजे गए क्षेत्र जैसे हैं वैसे ही रहेंगे।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.add_to_note",
+    "message": "Vos limites enregistrées sont dans %{hierarchy} : les zones manquantes y seront donc ajoutées. Importez votre feuille complète corrigée ; les zones déjà enregistrées restent telles quelles.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.add_to_note",
+    "message": "Seus limites salvos estão em %{hierarchy}, então as áreas que faltam também vão para lá. Envie a planilha completa corrigida: as áreas já salvas ficam como estão.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.geography.excel.available_for_tenant",
     "message": "टेनेंट के लिए उपलब्ध पदानुक्रम: %{tenant}",
     "module": "configurator-ui",
@@ -14766,6 +15558,24 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.geography.excel.parent_has_error",
+    "message": "इसके मूल \"%{code}\" में त्रुटि है, इसलिए उस पंक्ति के ठीक होने तक इसे जोड़ा नहीं जा सकता।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_has_error",
+    "message": "Son parent « %{code} » contient une erreur : il ne peut pas être ajouté tant que cette ligne n’est pas corrigée.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_has_error",
+    "message": "O pai \"%{code}\" tem um erro, então não pode ser adicionado até que essa linha seja corrigida.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.geography.excel.parent_missing",
     "message": "मूल \"%{code}\" नहीं मिला",
     "module": "configurator-ui",
@@ -14780,6 +15590,42 @@
   {
     "code": "app.onboarding.geography.excel.parent_missing",
     "message": "Pai \"%{code}\" não encontrado",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_required",
+    "message": "%{type} के लिए parentCode में एक मूल %{parentType} होना ज़रूरी है। केवल सबसे ऊपरी स्तर (%{top}) बिना मूल के रह सकता है।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_required",
+    "message": "Un élément %{type} doit avoir un parent %{parentType} dans parentCode. Seul le niveau supérieur (%{top}) peut rester sans parent.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_required",
+    "message": "Um(a) %{type} precisa de um pai %{parentType} em parentCode. Só o nível mais alto (%{top}) pode ficar sem pai.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_wrong_level",
+    "message": "%{type} का मूल %{expected} होना चाहिए, लेकिन \"%{parent}\" एक %{parentType} है।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_wrong_level",
+    "message": "Le parent d’un élément %{type} doit être un élément %{expected}, mais « %{parent} » est un élément %{parentType}.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_wrong_level",
+    "message": "O pai de um(a) %{type} deve ser um(a) %{expected}, mas \"%{parent}\" é um(a) %{parentType}.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -14924,6 +15770,24 @@
   {
     "code": "app.onboarding.geography.excel.root",
     "message": "[Raiz]",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.row_error",
+    "message": "पंक्ति %{row}: %{error}",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.row_error",
+    "message": "Ligne %{row} : %{error}",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.row_error",
+    "message": "Linha %{row}: %{error}",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -15144,6 +16008,24 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.geography.excel.top_has_parent",
+    "message": "%{type} सबसे ऊपरी स्तर है, इसलिए इसका कोई मूल नहीं हो सकता। इसका parentCode खाली छोड़ें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.top_has_parent",
+    "message": "%{type} est le niveau supérieur : il ne peut donc pas avoir de parent. Laissez son parentCode vide.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.top_has_parent",
+    "message": "%{type} é o nível mais alto, então não pode ter pai. Deixe o parentCode vazio.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.geography.excel.type_exists",
     "message": "\"%{type}\" पदानुक्रम पहले से मौजूद है। इसे \"मौजूदा पदानुक्रम उपयोग करें\" के अंतर्गत चुनें, या कोई दूसरा नाम चुनें।",
     "module": "configurator-ui",
@@ -15176,6 +16058,24 @@
   {
     "code": "app.onboarding.geography.excel.type_name",
     "message": "Nome do tipo de hierarquia",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.type_not_a_level",
+    "message": "\"%{type}\" इस पदानुक्रम का स्तर नहीं है। इनमें से कोई एक इस्तेमाल करें: %{levels}।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.type_not_a_level",
+    "message": "« %{type} » n’est pas un niveau de cette hiérarchie. Utilisez l’un de ceux-ci : %{levels}.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.type_not_a_level",
+    "message": "\"%{type}\" não é um nível desta hierarquia. Use um destes: %{levels}.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -15600,14 +16500,32 @@
     "locale": "hi_IN"
   },
   {
+    "code": "app.onboarding.geography.google.rejected",
+    "message": "Google ने इस API कुंजी को अस्वीकार कर दिया। जाँचें कि यह पूरी कॉपी हुई है, Google Cloud Console में इसके लिए Maps JavaScript API चालू करें, और इसकी HTTP-referrer पाबंदियों में इस साइट (%{site}) को अनुमति दें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
     "code": "app.onboarding.geography.google.osm_tiles",
     "message": "Tuiles OpenStreetMap",
     "module": "configurator-ui",
     "locale": "fr_FR"
   },
   {
+    "code": "app.onboarding.geography.google.rejected",
+    "message": "Google a rejeté cette clé d’API. Vérifiez qu’elle est copiée en entier, activez l’API Maps JavaScript pour cette clé dans Google Cloud Console et autorisez ce site (%{site}) dans ses restrictions de référents HTTP.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
     "code": "app.onboarding.geography.google.osm_tiles",
     "message": "Blocos do OpenStreetMap",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.google.rejected",
+    "message": "O Google rejeitou esta chave de API. Verifique se ela foi copiada por inteiro, ative a API Maps JavaScript para ela no Google Cloud Console e permita este site (%{site}) nas restrições de referenciador HTTP da chave.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -16212,14 +17130,230 @@
     "locale": "hi_IN"
   },
   {
+    "code": "app.onboarding.geography.excel.type_too_long",
+    "message": "पदानुक्रम प्रकार का नाम %{length} वर्णों का है। %{max} या उससे कम वर्णों का नाम रखें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_control_char",
+    "message": "इस नाम में एक छिपा हुआ नियंत्रण वर्ण है, जो अक्सर कॉपी और पेस्ट से आता है। नाम मिटाकर फिर से टाइप करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_too_long",
+    "message": "यह नाम %{length} वर्णों का है। %{max} या उससे कम वर्णों का नाम रखें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_duplicate",
+    "message": "%{other} का यह नाम पहले से है। हर स्तर को अलग नाम दें; बड़े-छोटे अक्षर और खाली जगह से नाम अलग नहीं होते।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.levels.names_invalid",
+    "message": "कुछ स्तरों के नाम इस्तेमाल नहीं किए जा सकते। ऊपर चिह्नित नाम ठीक करें, फिर आगे बढ़ें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.required",
+    "message": "एक स्तर का कोई नाम नहीं है।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.control_char",
+    "message": "स्तर के नाम “%{name}” में एक छिपा हुआ नियंत्रण वर्ण है, जो अक्सर कॉपी और पेस्ट से आता है।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.too_long",
+    "message": "स्तर का नाम “%{name}” %{length} वर्णों का है। स्तर के नाम में अधिकतम %{max} वर्ण हो सकते हैं।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.duplicate",
+    "message": "दो स्तरों का नाम “%{name}” है। हर स्तर का नाम अलग होना चाहिए; बड़े-छोटे अक्षर और खाली जगह से नाम अलग नहीं होते।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.change_and_retry",
+    "message": "%{problem} स्तर का नाम बदलें, फिर पुनः प्रयास करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.nothing_saved",
+    "message": "%{problem} कुछ भी सहेजा नहीं गया। सूची में उस आइटम पर संपादित करें चुनें, स्तर का नाम बदलें, फिर दोबारा सहेजें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.saved_unusable",
+    "message": "%{problem} इस स्तर के अंतर्गत क्षेत्र सहेजे नहीं जा सकते, इसलिए कुछ भी सहेजा नहीं गया। सहेजे गए स्तर का नाम बदला नहीं जा सकता: अपने प्लेटफ़ॉर्म व्यवस्थापक से पदानुक्रम हटाने को कहें, फिर अपनी सीमाएं दोबारा जोड़ें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
     "code": "app.onboarding.geography.levels.unnamed",
     "message": "Nommez chaque niveau sélectionné (manquant : %{levels}).",
     "module": "configurator-ui",
     "locale": "fr_FR"
   },
   {
+    "code": "app.onboarding.geography.excel.type_too_long",
+    "message": "Le nom du type de hiérarchie compte %{length} caractères. Utilisez %{max} caractères au maximum.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_control_char",
+    "message": "Ce nom contient un caractère de contrôle invisible, souvent dû à un copier-coller. Effacez le nom et saisissez-le à nouveau.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_too_long",
+    "message": "Ce nom compte %{length} caractères. Utilisez %{max} caractères au maximum.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_duplicate",
+    "message": "%{other} porte déjà ce nom. Donnez un nom différent à chaque niveau ; les majuscules et les espaces ne suffisent pas à distinguer deux noms.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.levels.names_invalid",
+    "message": "Certains noms de niveau ne peuvent pas être utilisés. Corrigez les noms signalés ci-dessus, puis continuez.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.required",
+    "message": "L’un des niveaux n’a pas de nom.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.control_char",
+    "message": "Le nom de niveau « %{name} » contient un caractère de contrôle invisible, souvent dû à un copier-coller.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.too_long",
+    "message": "Le nom de niveau « %{name} » compte %{length} caractères. Un nom de niveau peut en compter %{max} au maximum.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.duplicate",
+    "message": "Deux niveaux s’appellent « %{name} ». Chaque niveau doit avoir un nom différent ; les majuscules et les espaces ne suffisent pas à distinguer deux noms.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.change_and_retry",
+    "message": "%{problem} Modifiez le nom du niveau, puis réessayez.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.nothing_saved",
+    "message": "%{problem} Rien n’a été enregistré. Sélectionnez Modifier sur l’élément de la liste, changez le nom du niveau, puis enregistrez à nouveau.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.saved_unusable",
+    "message": "%{problem} Aucune zone ne peut être enregistrée sous ce niveau, donc rien n’a été enregistré. Un nom de niveau enregistré ne peut pas être modifié : demandez à l’administrateur de votre plateforme de supprimer la hiérarchie, puis ajoutez à nouveau vos limites.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
     "code": "app.onboarding.geography.levels.unnamed",
     "message": "Dê nome a todos os níveis selecionados (faltando: %{levels}).",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.excel.type_too_long",
+    "message": "O nome do tipo de hierarquia tem %{length} caracteres. Use no máximo %{max} caracteres.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_control_char",
+    "message": "Este nome contém um caractere de controle oculto, geralmente vindo de copiar e colar. Apague o nome e digite-o novamente.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_too_long",
+    "message": "Este nome tem %{length} caracteres. Use no máximo %{max} caracteres.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_duplicate",
+    "message": "%{other} já tem este nome. Dê um nome diferente a cada nível; letras maiúsculas e espaços não tornam os nomes diferentes.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.levels.names_invalid",
+    "message": "Alguns nomes de nível não podem ser usados. Corrija os nomes marcados acima e continue.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.required",
+    "message": "Um dos níveis não tem nome.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.control_char",
+    "message": "O nome de nível “%{name}” contém um caractere de controle oculto, geralmente vindo de copiar e colar.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.too_long",
+    "message": "O nome de nível “%{name}” tem %{length} caracteres. Um nome de nível pode ter no máximo %{max}.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.duplicate",
+    "message": "Dois níveis se chamam “%{name}”. Cada nível precisa de um nome diferente; letras maiúsculas e espaços não tornam os nomes diferentes.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.change_and_retry",
+    "message": "%{problem} Altere o nome do nível e tente novamente.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.nothing_saved",
+    "message": "%{problem} Nada foi salvo. Selecione Editar no item da lista, altere o nome do nível e salve novamente.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.saved_unusable",
+    "message": "%{problem} Nenhuma área pode ser salva sob ele, então nada foi salvo. Um nome de nível salvo não pode ser alterado: peça ao administrador da sua plataforma para remover a hierarquia e depois adicione seus limites novamente.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -16310,6 +17444,24 @@
   {
     "code": "app.onboarding.geography.list.edit_nothing_new",
     "message": "Tudo nesta seleção já está na sua lista ou já foi salvo, então nada mudou.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.list.finish_with_excel",
+    "message": "अपनी सहेजी गई सीमाएं पूरी करने के लिए “Excel से अपलोड करें” इस्तेमाल करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.list.finish_with_excel",
+    "message": "Pour terminer vos limites enregistrées, utilisez « Importer depuis Excel ».",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.list.finish_with_excel",
+    "message": "Para concluir seus limites salvos, use Enviar do Excel.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -16494,6 +17646,24 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.geography.list.retry_first",
+    "message": "कुछ क्षेत्र सहेजे नहीं गए। पहले उन्हें फिर से सहेजने का प्रयास करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.list.retry_first",
+    "message": "Certaines zones n’ont pas été enregistrées. Réessayez d’abord de les enregistrer.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.list.retry_first",
+    "message": "Algumas áreas não foram salvas. Tente salvá-las novamente primeiro.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.geography.list.saved_already",
     "message": "आपकी सीमाएं सहेजी जा चुकी हैं, इसलिए अब और नहीं जोड़ी जा सकतीं।",
     "module": "configurator-ui",
@@ -16580,6 +17750,96 @@
   {
     "code": "app.onboarding.geography.load_failed",
     "message": "Não foi possível carregar seus limites. %{reason}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_more",
+    "message": "और %{count} अन्य",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_not_kept",
+    "message": "यह ब्राउज़र इन क्षेत्रों की पूरी प्रति नहीं रख सका। यह पृष्ठ बंद या पुनः लोड करने से पहले “पुनः प्रयास करें” चुनें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_more",
+    "message": "et %{count} de plus",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_not_kept",
+    "message": "Ce navigateur n’a pas pu garder une copie complète de ces zones. Sélectionnez « Réessayer » avant de fermer ou de recharger cette page.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_more",
+    "message": "e mais %{count}",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_not_kept",
+    "message": "Este navegador não conseguiu guardar uma cópia completa dessas áreas. Selecione Tentar novamente antes de fechar ou recarregar esta página.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_retry_one",
+    "message": "1 क्षेत्र सहेजा नहीं गया। यह ऊपर की सूची में है: इसे फिर से सहेजने के लिए “पुनः प्रयास करें” चुनें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_retry_one",
+    "message": "1 zone n’a pas été enregistrée. Elle figure dans la liste ci-dessus : sélectionnez « Réessayer » pour tenter de l’enregistrer à nouveau.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_retry_one",
+    "message": "1 área não foi salva. Ela está na lista acima: selecione Tentar novamente para tentar salvá-la de novo.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_retry_other",
+    "message": "%{count} क्षेत्र सहेजे नहीं गए। वे ऊपर की सूची में हैं: उन्हें फिर से सहेजने के लिए “पुनः प्रयास करें” चुनें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_retry_other",
+    "message": "%{count} zones n’ont pas été enregistrées. Elles figurent dans la liste ci-dessus : sélectionnez « Réessayer » pour tenter de les enregistrer à nouveau.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_retry_other",
+    "message": "%{count} áreas não foram salvas. Elas estão na lista acima: selecione Tentar novamente para tentar salvá-las de novo.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_unconfirmed",
+    "message": "सर्वर ने पुष्टि नहीं की कि यह सहेजा गया।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_unconfirmed",
+    "message": "Le serveur n’a pas confirmé l’enregistrement.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_unconfirmed",
+    "message": "O servidor não confirmou que foi salva.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -17012,6 +18272,42 @@
   {
     "code": "app.onboarding.geography.review.create_n",
     "message": "Criar %{count} limites",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.retry_saved",
+    "message": "आपकी सभी सीमाएं सहेज ली गई हैं।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.retry_saved",
+    "message": "Toutes vos limites sont enregistrées.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.retry_saved",
+    "message": "Todos os seus limites foram salvos.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.retry_to_continue",
+    "message": "जारी रखने के लिए, जो क्षेत्र सहेजे नहीं गए उन्हें फिर से सहेजने का प्रयास करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.retry_to_continue",
+    "message": "Pour continuer, réessayez d’enregistrer les zones qui ne l’ont pas été.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.retry_to_continue",
+    "message": "Para continuar, tente salvar novamente as áreas que não foram salvas.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -17588,6 +18884,24 @@
   {
     "code": "app.onboarding.geography.turbopass_unavailable",
     "message": "A pesquisa de limites não está configurada nesta implantação: o serviço de limites turbopass não está acessível ou não tem dados de limites carregados. Um administrador pode ativá-lo (enable_turbopass, com um banco de dados de limites — consulte turbopass/README.md). Até lá, use Enviar do Excel.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.geography.unfinished",
+    "message": "आपकी सीमाएं केवल आंशिक रूप से सहेजी गईं। %{hierarchy} में %{summary} हैं, लेकिन नीचे के स्तर पर कुछ नहीं है, इसलिए यह चरण अभी पूरा नहीं हो सकता। छूटे हुए क्षेत्र जोड़ने के लिए “Excel से अपलोड करें” इस्तेमाल करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.geography.unfinished",
+    "message": "Vos limites n’ont été que partiellement enregistrées. %{hierarchy} contient %{summary} mais rien au niveau inférieur : cette étape ne peut donc pas encore être terminée. Utilisez « Importer depuis Excel » pour ajouter les zones manquantes.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.geography.unfinished",
+    "message": "Seus limites foram salvos só em parte. %{hierarchy} tem %{summary}, mas nada no nível abaixo, então esta etapa ainda não pode ser concluída. Use Enviar do Excel para adicionar as áreas que faltam.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -20472,6 +21786,168 @@
     "locale": "pt_BR"
   },
   {
+    "code": "app.onboarding.signup.account_code_final",
+    "message": "आपका खाता कोड %{code} होगा।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_final",
+    "message": "Votre code de compte sera %{code}.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_final",
+    "message": "Seu código de conta será %{code}.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_in_use",
+    "message": "वह खाता कोड पहले से लिया जा चुका है। कोई दूसरा चुनें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_in_use",
+    "message": "Ce code de compte est déjà pris. Choisissez-en un autre.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_in_use",
+    "message": "Esse código de conta já está em uso. Escolha outro.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_rule",
+    "message": "खाता कोड 2 से 32 वर्णों का होना चाहिए, जिसमें A–Z, 0–9 और हाइफ़न का उपयोग हो, और यह किसी अक्षर या अंक से शुरू होना चाहिए।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_rule",
+    "message": "Le code du compte doit comporter entre 2 et 32 caractères, parmi A–Z, 0–9 et le trait d’union, et commencer par une lettre ou un chiffre.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_rule",
+    "message": "O código da conta deve ter de 2 a 32 caracteres, usando A–Z, 0–9 e hifens, e deve começar com uma letra ou um dígito.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.account_name_taken",
+    "message": "“%{name}” नाम का वर्कस्पेस पहले से मौजूद है। कोई दूसरा नाम चुनें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.account_name_taken",
+    "message": "Un espace de travail nommé « %{name} » existe déjà. Choisissez un autre nom.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.account_name_taken",
+    "message": "Já existe um espaço de trabalho chamado “%{name}”. Escolha outro nome.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.account_name_taken_any",
+    "message": "इस नाम का वर्कस्पेस पहले से मौजूद है। कोई दूसरा नाम चुनें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.account_name_taken_any",
+    "message": "Un espace de travail portant ce nom existe déjà. Choisissez un autre nom.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.account_name_taken_any",
+    "message": "Já existe um espaço de trabalho com este nome. Escolha outro nome.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.error_generic",
+    "message": "हमारी ओर से कुछ गड़बड़ हो गई। पुनः प्रयास करें, और यदि ऐसा बार-बार हो, तो सहायता टीम से संपर्क करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.error_generic",
+    "message": "Un problème est survenu de notre côté. Réessayez et, si le problème persiste, contactez l’assistance.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.error_generic",
+    "message": "Algo deu errado do nosso lado. Tente novamente e, se continuar acontecendo, entre em contato com o suporte.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.identifier_taken",
+    "message": "आपका कोई एक विवरण (खाते का नाम, खाता कोड या खाता URL) पहले से किसी दूसरे वर्कस्पेस द्वारा उपयोग किया जा रहा है। उसे बदलें और पुनः प्रयास करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.identifier_taken",
+    "message": "L’une de vos informations (nom du compte, code du compte ou URL du compte) est déjà utilisée par un autre espace de travail. Modifiez-la et réessayez.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.identifier_taken",
+    "message": "Um dos seus dados (nome da conta, código da conta ou URL da conta) já é usado por outro espaço de trabalho. Altere-o e tente novamente.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.resume_taken_title",
+    "message": "आपका खाता अभी तक नहीं बना है",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.resume_taken_title",
+    "message": "Votre compte n’a pas encore été créé",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.resume_taken_title",
+    "message": "Sua conta ainda não foi criada",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.resume_taken",
+    "message": "आपके सहेजे गए कुछ विवरण पहले से किसी दूसरे वर्कस्पेस द्वारा उपयोग किए जा रहे हैं। जिन्हें लिया गया बताया गया है उन्हें बदलें, फिर अपना खाता बनाएं।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.resume_taken",
+    "message": "Un autre espace de travail utilise déjà certaines des informations que vous avez enregistrées. Modifiez celles marquées comme prises, puis créez votre compte.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.resume_taken",
+    "message": "Outro espaço de trabalho já usa alguns dos dados que você salvou. Altere os marcados como em uso e depois crie sua conta.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
     "code": "app.onboarding.signup.almost_ready",
     "message": "आपका वर्कस्पेस लगभग तैयार है",
     "module": "configurator-ui",
@@ -20640,14 +22116,86 @@
     "locale": "hi_IN"
   },
   {
+    "code": "app.onboarding.signup.limit_email",
+    "message": "इस पते के लिए बहुत अधिक ईमेल मांगे गए हैं। %{minutes} मिनट बाद पुनः प्रयास करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.limit_email_one",
+    "message": "इस पते के लिए बहुत अधिक ईमेल मांगे गए हैं। 1 मिनट बाद पुनः प्रयास करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.limit_network",
+    "message": "इस नेटवर्क से बहुत अधिक अनुरोध आए हैं। %{minutes} मिनट बाद पुनः प्रयास करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
+    "code": "app.onboarding.signup.limit_network_one",
+    "message": "इस नेटवर्क से बहुत अधिक अनुरोध आए हैं। 1 मिनट बाद पुनः प्रयास करें।",
+    "module": "configurator-ui",
+    "locale": "hi_IN"
+  },
+  {
     "code": "app.onboarding.signup.finishing",
     "message": "Finalisation de la configuration…",
     "module": "configurator-ui",
     "locale": "fr_FR"
   },
   {
+    "code": "app.onboarding.signup.limit_email",
+    "message": "Trop d’e-mails ont été demandés pour cette adresse. Réessayez dans %{minutes} minutes.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.limit_email_one",
+    "message": "Trop d’e-mails ont été demandés pour cette adresse. Réessayez dans 1 minute.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.limit_network",
+    "message": "Trop de demandes depuis ce réseau. Réessayez dans %{minutes} minutes.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
+    "code": "app.onboarding.signup.limit_network_one",
+    "message": "Trop de demandes depuis ce réseau. Réessayez dans 1 minute.",
+    "module": "configurator-ui",
+    "locale": "fr_FR"
+  },
+  {
     "code": "app.onboarding.signup.finishing",
     "message": "Concluindo a configuração…",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.limit_email",
+    "message": "Foram solicitados muitos e-mails para este endereço. Tente novamente em %{minutes} minutos.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.limit_email_one",
+    "message": "Foram solicitados muitos e-mails para este endereço. Tente novamente em 1 minuto.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.limit_network",
+    "message": "Muitas solicitações a partir desta rede. Tente novamente em %{minutes} minutos.",
+    "module": "configurator-ui",
+    "locale": "pt_BR"
+  },
+  {
+    "code": "app.onboarding.signup.limit_network_one",
+    "message": "Muitas solicitações a partir desta rede. Tente novamente em 1 minuto.",
     "module": "configurator-ui",
     "locale": "pt_BR"
   },
@@ -21534,6 +23082,24 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.bulk_employees.already_added",
+    "message": "Already added",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added_info",
+    "message": "%{smart_count} row(s) are employees you’ve already added, so they’ll be skipped. To change their details or send their invitation, use their row in the employee list.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.already_added_skipped",
+    "message": "Already added (skipped)",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.bulk_employees.assignments",
     "message": "Assignments",
     "module": "configurator-ui",
@@ -21572,6 +23138,18 @@
   {
     "code": "app.onboarding.bulk_employees.check_failures",
     "message": "Check the failure list below and retry the failed rows.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.code_exists",
+    "message": "%{code} already exists. Edit them in the employee list, or remove this row.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.code_in_use",
+    "message": "Employee code %{code} is already used by another account. Use a different code.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -21696,6 +23274,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.bulk_employees.created_to_fix",
+    "message": "%{created} created, %{smart_count} still to fix",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.bulk_employees.creating_named",
     "message": "Creating %{name}...",
     "module": "configurator-ui",
@@ -21714,6 +23298,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.bulk_employees.department_required",
+    "message": "Department is required",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.bulk_employees.departments_loaded",
     "message": "Departments: %{smart_count} loaded",
     "module": "configurator-ui",
@@ -21728,6 +23318,12 @@
   {
     "code": "app.onboarding.bulk_employees.designation_not_found",
     "message": "Designation \"%{code}\" not found",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.designation_required",
+    "message": "Designation is required",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -21764,6 +23360,12 @@
   {
     "code": "app.onboarding.bulk_employees.dob_format",
     "message": "Date of birth malformed (expected YYYY-MM-DD)",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.dob_invalid",
+    "message": "Date of birth “%{value}” isn’t valid. Use YYYY-MM-DD for someone at least 18, or leave it blank.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -21822,6 +23424,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.bulk_employees.existing_failed",
+    "message": "Couldn’t check which employees you’ve already added, so the sheet wasn’t checked. Upload it again in a moment.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.bulk_employees.failed",
     "message": "Failed",
     "module": "configurator-ui",
@@ -21842,6 +23450,12 @@
   {
     "code": "app.onboarding.bulk_employees.file",
     "message": "File: %{name}",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.fix_and_upload_again",
+    "message": "Fix the rows listed below, then upload the sheet again. Employees already added are skipped, so nobody is added twice.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -21942,8 +23556,26 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.bulk_employees.mobile_in_use",
+    "message": "Mobile number %{mobile} is already used by another employee. Use a different number.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.mobile_required",
+    "message": "Mobile number is required",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.bulk_employees.more_errors",
     "message": "...and %{smart_count} more errors",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.name_required",
+    "message": "Name is required",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -21968,6 +23600,12 @@
   {
     "code": "app.onboarding.bulk_employees.note",
     "message": "Note:",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.nothing_new",
+    "message": "No new employees added",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -22032,8 +23670,32 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.bulk_employees.row_named",
+    "message": "Row %{row} (%{name}): %{reason}",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_not_added",
+    "message": "This row couldn’t be added. Try again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.row_reason",
+    "message": "Row %{row}: %{reason}",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.bulk_employees.rows_skipped",
     "message": "%{smart_count} row(s) with errors will be skipped.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.rows_to_fix",
+    "message": "Rows still to fix:",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -22064,6 +23726,12 @@
   {
     "code": "app.onboarding.bulk_employees.status",
     "message": "Status",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.bulk_employees.summary_already_added",
+    "message": "%{smart_count} already added (skipped)",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -22266,12 +23934,6 @@
     "locale": "en_IN"
   },
   {
-    "code": "app.onboarding.common.row_problem",
-    "message": "Row %{row}: %{problem}",
-    "module": "configurator-ui",
-    "locale": "en_IN"
-  },
-  {
     "code": "app.onboarding.common.save_changes",
     "message": "Save changes",
     "module": "configurator-ui",
@@ -22286,6 +23948,12 @@
   {
     "code": "app.onboarding.common.template_hint",
     "message": "Not sure of the columns? Start from ours.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.common.retry",
+    "message": "Retry",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -22470,6 +24138,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.complaints.from_sheet_redo",
+    "message": "Something wrong in the sheet? Remove what it set up and upload a corrected one.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.complaints.gro_hint",
     "message": "Each department needs a GRO before you can finish.",
     "module": "configurator-ui",
@@ -22590,6 +24264,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.complaints.no_gro_categories",
+    "message": "Complaint categories affected: %{categories}.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.complaints.no_gro_why",
     "message": "Every department a complaint category goes to needs at least one employee with the GRO role. A DGRO doesn’t count.",
     "module": "configurator-ui",
@@ -22620,6 +24300,36 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.complaints.remove_sheet",
+    "message": "Remove and upload again",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_confirm",
+    "message": "Remove the complaint categories from the spreadsheet?",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_effect",
+    "message": "Everything the spreadsheet set up is removed: its levels and its complaint categories. You can then upload a corrected sheet, or add categories by hand.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_failed",
+    "message": "Removing the complaint categories failed. Try again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.remove_sheet_shared",
+    "message": "These complaint categories can’t be removed here: the cities in this workspace (%{cities}) use them too, and complaints there would stop working.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.complaints.resolution_time",
     "message": "Resolution time",
     "module": "configurator-ui",
@@ -22640,6 +24350,42 @@
   {
     "code": "app.onboarding.complaints.save_failed",
     "message": "Saving your complaint categories failed. Try again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_ambiguous",
+    "message": "Row %{row}: more than one department is called “%{value}”. Use its code instead: %{codes}.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_code_or_name",
+    "message": "Row %{row}: “%{value}” is the code of one department and the name of another: %{choices}. Use a name or code that only one of them has.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_none_yet",
+    "message": "Row %{row}: department “%{value}” doesn’t exist. This workspace has no departments yet: add them in the Departments step first.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_department_unknown",
+    "message": "Row %{row}: department “%{value}” doesn’t exist. Use one of: %{choices}.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_no_department",
+    "message": "Row %{row}: no department. Every complaint type needs one.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.sheet_removed",
+    "message": "Complaint categories removed. Upload the corrected sheet.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -22680,6 +24426,30 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.complaints.unknown_department",
+    "message": "Some complaint categories go to a department this workspace doesn’t have: %{list}.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_fix_edit",
+    "message": "Edit each one and pick its department from the list.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_fix_sheet",
+    "message": "Use “Remove and upload again”, then upload the sheet with a department code or name from the Departments step.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.complaints.unknown_department_hint",
+    "message": "Every complaint category needs a department that exists before you can finish.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.complaints.unsaved",
     "message": "Unsaved",
     "module": "configurator-ui",
@@ -22704,6 +24474,24 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.departments.bulk.bad_department_code",
+    "message": "department code “%{code}” can only use capital letters, digits and underscores.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.bad_designation_code",
+    "message": "designation code “%{code}” can only use capital letters, digits and underscores.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.department_not_added",
+    "message": "Linked to %{codes}, which couldn’t be added.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.departments.bulk.found",
     "message": "%{file} has %{departments} and %{designations}.",
     "module": "configurator-ui",
@@ -22722,8 +24510,26 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.departments.bulk.sheet_row_problem",
+    "message": "%{sheet} row %{row}: %{problem}",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.departments.bulk.title",
     "message": "Upload your departments and designations",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.unknown_department_one",
+    "message": "department %{codes} doesn’t exist. Add it to the Department sheet, or use one you already have.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.departments.bulk.unknown_department_other",
+    "message": "departments %{codes} don’t exist. Add them to the Department sheet, or use ones you already have.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -23886,6 +25692,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.geography.excel.add_to_note",
+    "message": "Your saved boundaries are in %{hierarchy}, so the missing areas go there too. Upload your full corrected sheet: areas already saved are left as they are.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.geography.excel.available_for_tenant",
     "message": "Available hierarchies for tenant: %{tenant}",
     "module": "configurator-ui",
@@ -24108,8 +25920,26 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.geography.excel.parent_has_error",
+    "message": "Its parent \"%{code}\" has an error, so it can’t be added until that row is fixed.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.geography.excel.parent_missing",
     "message": "Parent \"%{code}\" not found",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_required",
+    "message": "A %{type} needs a parent %{parentType} in parentCode. Only the top level (%{top}) can be left without one.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.parent_wrong_level",
+    "message": "A %{type}’s parent must be a %{expected}, but \"%{parent}\" is a %{parentType}.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -24158,6 +25988,12 @@
   {
     "code": "app.onboarding.geography.excel.root",
     "message": "[Root]",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.row_error",
+    "message": "Row %{row}: %{error}",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -24234,6 +26070,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.geography.excel.top_has_parent",
+    "message": "%{type} is the top level, so it can’t have a parent. Leave its parentCode empty.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.geography.excel.type_exists",
     "message": "A \"%{type}\" hierarchy already exists. Choose it under \"Use an existing hierarchy\", or pick another name.",
     "module": "configurator-ui",
@@ -24246,6 +26088,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.geography.excel.type_not_a_level",
+    "message": "\"%{type}\" isn’t a level of this hierarchy. Use one of: %{levels}.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.geography.excel.type_required",
     "message": "Hierarchy type name is required",
     "module": "configurator-ui",
@@ -24254,6 +26102,12 @@
   {
     "code": "app.onboarding.geography.excel.type_reserved",
     "message": "\"%{type}\" is reserved for the workspace root. Choose another hierarchy name.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.excel.type_too_long",
+    "message": "The hierarchy type name is %{length} characters long. Use %{max} characters or fewer.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -24390,6 +26244,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.geography.google.rejected",
+    "message": "Google rejected this API key. Check it is copied in full, enable the Maps JavaScript API for it in Google Cloud Console, and allow this site (%{site}) in its HTTP-referrer restrictions.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.geography.google.replace_key",
     "message": "Replace the saved key",
     "module": "configurator-ui",
@@ -24464,6 +26324,48 @@
   {
     "code": "app.onboarding.geography.intro",
     "message": "The boundary hierarchies your complaint services work in. Bring them in from one of three sources.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.change_and_retry",
+    "message": "%{problem} Change the level name, then try again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.control_char",
+    "message": "The level name \"%{name}\" contains a hidden control character, often from copy and paste.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.duplicate",
+    "message": "Two levels are called \"%{name}\". Each level needs a different name; capital letters and spaces don’t make names different.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.nothing_saved",
+    "message": "%{problem} Nothing was saved. Select Edit on the item in the list, change the level name, then save again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.required",
+    "message": "One of the levels has no name.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.saved_unusable",
+    "message": "%{problem} Areas can’t be saved under it, so nothing was saved. A saved level name can’t be changed: ask your platform administrator to remove the hierarchy, then add your boundaries again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.level_name.too_long",
+    "message": "The level name \"%{name}\" is %{length} characters long. A level name can have at most %{max}.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -24552,6 +26454,18 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.geography.levels.name_control_char",
+    "message": "This name contains a hidden control character, often from copy and paste. Delete the name and type it again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_duplicate",
+    "message": "%{other} already has this name. Give each level a different name; capital letters and spaces don’t make names different.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.geography.levels.name_label",
     "message": "Hierarchy Name",
     "module": "configurator-ui",
@@ -24560,6 +26474,18 @@
   {
     "code": "app.onboarding.geography.levels.name_placeholder",
     "message": "e.g., District",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.levels.name_too_long",
+    "message": "This name is %{length} characters long. Use %{max} characters or fewer.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.levels.names_invalid",
+    "message": "Some level names can’t be used. Fix the names marked above, then continue.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -24624,6 +26550,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.geography.list.finish_with_excel",
+    "message": "To finish your saved boundaries, use Upload from Excel.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.geography.list.inside_one",
     "message": "1 area from another item in your list sits inside these. Remove that first.",
     "module": "configurator-ui",
@@ -24684,6 +26616,12 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.geography.list.retry_first",
+    "message": "Some areas weren’t saved. Retry them first.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.geography.list.saved_already",
     "message": "Your boundaries are saved, so no more can be added.",
     "module": "configurator-ui",
@@ -24710,6 +26648,36 @@
   {
     "code": "app.onboarding.geography.load_failed",
     "message": "Couldn’t load your boundaries. %{reason}",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_more",
+    "message": "and %{count} more",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_not_kept",
+    "message": "This browser couldn’t keep a full copy of these areas. Select Retry before you close or reload this page.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_retry_one",
+    "message": "1 area wasn’t saved. It’s in the list above: select Retry to try it again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_retry_other",
+    "message": "%{count} areas weren’t saved. They’re in the list above: select Retry to try them again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.not_saved_unconfirmed",
+    "message": "The server didn’t confirm it was saved.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -24854,6 +26822,18 @@
   {
     "code": "app.onboarding.geography.review.create_n",
     "message": "Create %{count} Boundaries",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.retry_saved",
+    "message": "All your boundaries are saved.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.retry_to_continue",
+    "message": "Retry the areas that weren’t saved to continue.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -25046,6 +27026,12 @@
   {
     "code": "app.onboarding.geography.turbopass_unavailable",
     "message": "Boundary search isn't set up on this deployment: the turbopass boundary service isn't reachable, or has no boundary data loaded. An administrator can enable it (enable_turbopass, with a boundary DB — see turbopass/README.md). Until then, use Upload from Excel.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.geography.unfinished",
+    "message": "Your boundaries were only partly saved. %{hierarchy} has %{summary} but nothing on the level below, so this step can’t be completed yet. Use Upload from Excel to add the missing areas.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },
@@ -26010,6 +27996,60 @@
     "locale": "en_IN"
   },
   {
+    "code": "app.onboarding.signup.account_code_final",
+    "message": "Your account code will be %{code}.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_in_use",
+    "message": "That account code is already taken. Choose a different one.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.account_code_rule",
+    "message": "The account code must be 2 to 32 characters, using A–Z, 0–9 and hyphens, and must start with a letter or digit.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.account_name_taken",
+    "message": "A workspace called “%{name}” already exists. Choose a different name.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.account_name_taken_any",
+    "message": "A workspace with this name already exists. Choose a different name.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.error_generic",
+    "message": "Something went wrong on our side. Try again, and if it keeps happening, contact support.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.identifier_taken",
+    "message": "One of your details (account name, account code or account URL) is already used by another workspace. Change it and try again.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.resume_taken_title",
+    "message": "Your account hasn’t been created yet",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.resume_taken",
+    "message": "Another workspace already uses some of the details you saved. Change the ones marked as taken, then create your account.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
     "code": "app.onboarding.signup.almost_ready",
     "message": "Your workspace is almost ready",
     "module": "configurator-ui",
@@ -26066,6 +28106,30 @@
   {
     "code": "app.onboarding.signup.finishing",
     "message": "Finishing setup…",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.limit_email",
+    "message": "Too many emails were requested for this address. Try again in %{minutes} minutes.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.limit_email_one",
+    "message": "Too many emails were requested for this address. Try again in 1 minute.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.limit_network",
+    "message": "Too many requests from this network. Try again in %{minutes} minutes.",
+    "module": "configurator-ui",
+    "locale": "en_IN"
+  },
+  {
+    "code": "app.onboarding.signup.limit_network_one",
+    "message": "Too many requests from this network. Try again in 1 minute.",
     "module": "configurator-ui",
     "locale": "en_IN"
   },

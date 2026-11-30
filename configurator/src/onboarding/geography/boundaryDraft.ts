@@ -5,12 +5,16 @@ import { labelLocales } from '../labelLocales';
 import { englishT, MessageError, type OnboardingT } from '../i18n';
 import { deriveMapPosition, widenMapPosition, type BoundingBox } from '@/utils/mapConfigFromBoundaries';
 import { MDMS_SCHEMAS } from '@/api/config';
+import { onSignOut } from '@/lib/signOutHooks';
 import type { OsmAdminLevel } from '@/utils/osmBoundaries';
 import type { ParsedGeoJsonSidecar } from '@/utils/boundaryGeoJson';
 import type { SuggestionFeature } from '@/utils/turbopassSuggestions';
 import type { OfficialSet } from '@/utils/officialBoundaries';
 import type { Boundary, BoundaryExcelRow, BoundaryHierarchy } from '@/api/types';
+import type { BoundaryCreateFailure } from '@/api/services/boundary';
 import type { BoundarySource } from './BoundaryImport';
+import { levelNamesProblem } from './levelNameMessages';
+import { levelNameIn, normalizeLevelName } from '@digit-mcp/data-provider';
 
 /** What the import screen needs to reopen where the operator left it. */
 export type ImportResume =
@@ -84,8 +88,8 @@ export interface ListHierarchy {
   hierarchyExists: boolean;
 }
 
-// One unsaved list per workspace, held in this tab's memory only: a reload
-// drops it.
+// One unsaved list per workspace, held in this tab's memory: a reload drops it,
+// unless it's what a save left unsaved (see "Leftovers" below).
 const drafts = new Map<string, BoundaryDraft>();
 // A save in flight, as its progress (0–100), so the step shows it after leaving and coming back.
 const saves = new Map<string, number>();
@@ -105,11 +109,224 @@ function subscribe(listener: () => void) {
 export function setBoundaryDraft(tenantId: string, draft: BoundaryDraft | null) {
   if (draft?.selections.length) drafts.set(tenantId, draft);
   else drafts.delete(tenantId);
+  storeLeftovers(tenantId);
   listeners.forEach((listener) => listener());
 }
 
+/*
+ * Leftovers (#2795): the areas a save didn't write, with the reasons it gave,
+ * survive a reload. The areas that did land close the sources and can pass the
+ * step's check, so without the leftovers a reload would let the step complete
+ * with them missing and no way left to add them. Kept in this browser per
+ * workspace and hierarchy, following every change to the list, until they're
+ * all saved or removed. A list nothing has been saved from still lives in this
+ * tab only.
+ */
+type ExcelResume = Extract<ImportResume, { kind: 'excel' }>;
+/** A selection as storage keeps it: an upload's files by name only. */
+type StoredSelection = Omit<BoundarySelection, 'resume'> & {
+  resume:
+    | Extract<ImportResume, { kind: 'osm' }>
+    | (Omit<ExcelResume, 'file' | 'polygonFile'> & { file: string | null; polygonFile: string | null });
+};
+interface StoredLeftovers {
+  selections: StoredSelection[];
+  failed: BoundaryCreateFailure[];
+}
+
+/** Who is signed in: what one admin's save left out is theirs, not the next person's to sign in on this browser. */
+function signedInUser(): string {
+  try {
+    return apiClient.getAuth().user?.uuid ?? '';
+  } catch {
+    return '';
+  }
+}
+const leftoverKey = (tenantId: string, hierarchyType: string) => {
+  const user = signedInUser();
+  return `ccrs-geography-unsaved:${tenantId}:${hierarchyType}${user ? `:${user}` : ''}`;
+};
+// The workspaces whose list is a save's leftovers, by the hierarchy it goes into.
+const leftovers = new Map<string, string>();
+// Why the last save left out the areas still in that list.
+const leftoverFailures = new Map<string, BoundaryCreateFailure[]>();
+// How much of that list this browser could keep, as of the last write.
+const leftoversKept = new Map<string, LeftoversKept>();
+
+function storable(selection: BoundarySelection): StoredSelection {
+  if (selection.resume.kind !== 'excel') return selection as StoredSelection;
+  const { file, polygonFile, ...resume } = selection.resume;
+  return { ...selection, resume: { ...resume, file: file?.name ?? null, polygonFile: polygonFile?.name ?? null } };
+}
+
+/** A stored upload's file: only its name is read back (the list's title, Edit's "File:"); the rows are in `parsed`. */
+function namedFile(name: string | null): File | null {
+  if (!name) return null;
+  try {
+    return new File([], name);
+  } catch {
+    return null;
+  }
+}
+
+function revived(selection: StoredSelection): BoundarySelection {
+  const id = `selection-${++lastSelectionId}`;
+  if (selection.resume.kind !== 'excel') return { ...selection, id } as BoundarySelection;
+  const resume: ExcelResume = { ...selection.resume, file: namedFile(selection.resume.file), polygonFile: namedFile(selection.resume.polygonFile) };
+  return { ...selection, id, resume };
+}
+
+/**
+ * Without what only Edit reopens with (a fetch's every outline per level, an upload's rows and
+ * outlines file). Edit is off while the list is a save's leftovers, so storage never needs them.
+ */
+function lean(stored: StoredLeftovers): StoredLeftovers {
+  return {
+    ...stored,
+    selections: stored.selections.map((selection) => ({
+      ...selection,
+      resume:
+        selection.resume.kind === 'osm'
+          ? { ...selection.resume, adminLevels: [], pickedSuggestion: null }
+          : { ...selection.resume, parsed: [], valid: [], invalid: [], polygonFile: null, polygonSidecar: null },
+    })),
+  };
+}
+
+/** Without the areas' outlines as well, for a list still too big: Retry then saves them without map outlines. */
+function withoutOutlines(stored: StoredLeftovers): StoredLeftovers {
+  return {
+    ...stored,
+    selections: stored.selections.map((selection) => ({
+      ...selection,
+      boundaries: selection.boundaries.map((boundary) => ({ ...boundary, geometry: undefined })),
+    })),
+  };
+}
+
+/** Whether this browser holds a full copy of the leftovers ("whole"), one without their outlines, or none. */
+type LeftoversKept = 'whole' | 'without_outlines' | 'none';
+
+function writeLeftovers(key: string, stored: StoredLeftovers | null): LeftoversKept {
+  try {
+    if (!stored) {
+      window.localStorage.removeItem(key);
+      return 'whole';
+    }
+    const kept = lean(stored);
+    try {
+      window.localStorage.setItem(key, JSON.stringify(kept));
+      return 'whole';
+    } catch {
+      // Too big for what's left of this site's storage: keep the areas, without their outlines.
+    }
+    window.localStorage.setItem(key, JSON.stringify(withoutOutlines(kept)));
+    return 'without_outlines';
+  } catch {
+    // Storage unavailable or full: the list lives as long as the page, and the page says so.
+    return 'none';
+  }
+}
+
+function readLeftovers(key: string): StoredLeftovers | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    const stored = raw ? (JSON.parse(raw) as Partial<StoredLeftovers>) : null;
+    const usable =
+      Array.isArray(stored?.selections) &&
+      stored.selections.length > 0 &&
+      stored.selections.every((s) => Array.isArray(s?.boundaries) && !!s.resume) &&
+      Array.isArray(stored.failed);
+    return usable ? (stored as StoredLeftovers) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps the stored leftovers in step with the list; once the list is empty, they're gone. */
+function storeLeftovers(tenantId: string) {
+  const storedIn = leftovers.get(tenantId);
+  if (storedIn === undefined) return;
+  const draft = drafts.get(tenantId);
+  const hierarchyType = draft ? listHierarchy(draft)?.hierarchyType : undefined;
+  if (hierarchyType !== storedIn) writeLeftovers(leftoverKey(tenantId, storedIn), null);
+  if (!draft || !hierarchyType) {
+    leftovers.delete(tenantId);
+    leftoverFailures.delete(tenantId);
+    leftoversKept.delete(tenantId);
+    return;
+  }
+  const listed = new Set(draftBoundaries(draft).map((b) => b.code));
+  const failed = (leftoverFailures.get(tenantId) ?? []).filter((f) => listed.has(f.boundary.code));
+  leftovers.set(tenantId, hierarchyType);
+  leftoverFailures.set(tenantId, failed);
+  const kept = writeLeftovers(leftoverKey(tenantId, hierarchyType), {
+    selections: draft.selections.map(storable),
+    // The page shows only each area's name and code beside the reason; its outline is in the selection.
+    failed: failed.map(({ boundary, error, code, unconfirmed }) => ({ boundary: { ...boundary, geometry: undefined }, error, code, unconfirmed })),
+  });
+  leftoversKept.set(tenantId, kept);
+}
+
+/**
+ * After a reload: puts back what a save left unsaved in one of these hierarchies
+ * (the ones the server has), and returns why the save left each area out. Null
+ * when there's nothing to put back, or the list already holds something.
+ */
+export function restoreLeftovers(tenantId: string, hierarchyTypes: string[]): BoundaryCreateFailure[] | null {
+  if (drafts.has(tenantId) || saves.has(tenantId)) return null;
+  for (const hierarchyType of hierarchyTypes) {
+    const stored = readLeftovers(leftoverKey(tenantId, hierarchyType));
+    if (!stored) continue;
+    leftovers.set(tenantId, hierarchyType);
+    leftoverFailures.set(tenantId, stored.failed);
+    // Not through setBoundaryDraft: storage already holds exactly this, so it isn't written again.
+    drafts.set(tenantId, { selections: stored.selections.map(revived) });
+    notify();
+    return stored.failed;
+  }
+  return null;
+}
+
+/**
+ * On sign-out: this tab forgets every list, and what a save left out, so the next person to
+ * sign in here doesn't get them. Leftovers stay in storage under the admin they belong to.
+ */
+export function forgetBoundaryDrafts() {
+  drafts.clear();
+  leftovers.clear();
+  leftoverFailures.clear();
+  leftoversKept.clear();
+  notify();
+}
+onSignOut(forgetBoundaryDrafts);
+
 export function useBoundaryDraft(tenantId: string): BoundaryDraft | null {
   return useSyncExternalStore(subscribe, () => drafts.get(tenantId) ?? null);
+}
+
+const NO_FAILURES: BoundaryCreateFailure[] = [];
+
+/**
+ * Why the last save left out the areas in the list, while the list is what a save left out;
+ * null for a list nothing has been saved from. Its hierarchy is on the server now, with its
+ * level names fixed, so this list can't change: only Retry writes it.
+ */
+export function useSaveLeftovers(tenantId: string): BoundaryCreateFailure[] | null {
+  return useSyncExternalStore(subscribe, () =>
+    drafts.has(tenantId) && leftovers.has(tenantId) ? (leftoverFailures.get(tenantId) ?? NO_FAILURES) : null,
+  );
+}
+
+/**
+ * True while the list is a save's leftovers and this browser couldn't keep a full copy of it
+ * (storage blocked or full): a reload would lose it, or bring it back without its outlines.
+ */
+export function useLeftoversNotKept(tenantId: string): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => drafts.has(tenantId) && leftovers.has(tenantId) && (leftoversKept.get(tenantId) ?? 'whole') !== 'whole',
+  );
 }
 
 /** How far a running save has got (0–100), or null when none is running. */
@@ -211,6 +428,24 @@ export function addSelection(
   replaces?: string,
   saved: SavedArea[] = [],
 ): AddResult {
+  // Levels of a hierarchy not yet on the server are saved as typed, tidied: trimmed and single-spaced.
+  // One that can't be saved is refused here, before the list (#2803).
+  if (!selection.hierarchyExists) {
+    const problem = levelNamesProblem(selection.levels, t);
+    if (problem) {
+      return {
+        added: 0,
+        alreadySaved: 0,
+        duplicates: 0,
+        error: t('geography.level_name.change_and_retry', '%{problem} Change the level name, then try again.', { problem }),
+      };
+    }
+    selection = { ...selection, levels: selection.levels.map(normalizeLevelName) };
+  }
+  // Each area's level is spelled as the selection's levels spell it (a saved hierarchy keeps the
+  // spelling it was saved with), so it sorts by level and matches the hierarchy exactly (#2803).
+  const levels = selection.levels;
+  selection = { ...selection, boundaries: selection.boundaries.map((b) => ({ ...b, boundaryType: levelNameIn(levels, b.boundaryType) })) };
   const draft = drafts.get(tenantId) ?? { selections: [] };
   const error = selectionMismatch(listHierarchy(draft, replaces), selection, t);
   if (error) return { added: 0, alreadySaved: 0, duplicates: 0, error };
@@ -290,6 +525,8 @@ export function addSelection(
   }
 
   const entry: BoundarySelection = { ...selection, boundaries, id: replaces ?? `selection-${++lastSelectionId}` };
+  // The page drops a save's reasons once the list changes this way, so a reload doesn't bring them back.
+  leftoverFailures.delete(tenantId);
   setBoundaryDraft(tenantId, {
     selections: replaced ? draft.selections.map((s) => (s.id === replaces ? entry : s)) : [...draft.selections, entry],
   });
@@ -297,27 +534,31 @@ export function addSelection(
 }
 
 /**
- * What's left after a save: the areas that didn't land, kept so Save and
- * continue can try them again. Read from the list as it is now (it may have
- * changed while the save ran). The save fixed the hierarchy on the server, so
- * they're marked as going into an existing one, with its levels. Names were
- * uploaded with it.
+ * What's left after a save: the areas that didn't land, kept for Retry to try
+ * again. Read from the list as it is now. The save fixed the hierarchy on the
+ * server, so they're marked as going into an existing one, with its levels, and
+ * the list can't change any more (useSaveLeftovers). Names were uploaded with
+ * it, unless the save stopped before (`namesUploaded`). They and the save's
+ * reasons (`failed`) survive a reload.
  */
-export function keepUnsaved(tenantId: string, created: Boundary[]) {
+export function keepUnsaved(tenantId: string, created: Boundary[], failed: BoundaryCreateFailure[] = [], namesUploaded = true) {
   const draft = drafts.get(tenantId);
   if (!draft) return;
-  const levels = listHierarchy(draft)?.levels;
+  const hierarchy = listHierarchy(draft);
+  const levels = hierarchy?.levels;
   const saved = new Set(created.map((b) => b.code));
+  if (hierarchy) leftovers.set(tenantId, hierarchy.hierarchyType);
+  leftoverFailures.set(tenantId, failed);
   setBoundaryDraft(tenantId, {
     selections: draft.selections
       .map((s) => ({
         ...s,
         hierarchyExists: true,
         levels: levels ?? s.levels,
-        unnamed: [],
+        unnamed: namesUploaded ? [] : s.unnamed,
         boundaries: s.boundaries.filter((b) => !saved.has(b.code)),
       }))
-      .filter((s) => s.boundaries.length > 0),
+      .filter((s) => s.boundaries.length > 0 || s.unnamed.length > 0),
   });
 }
 
@@ -335,7 +576,10 @@ export function removeSelection(tenantId: string, id: string): boolean {
  * (validation retries) with a misleading error, so it stops before that.
  */
 export function levelsMismatch(tenantId: string, hierarchyType: string, existing: string[], mapped: string[]): MessageError | null {
-  if (existing.length === mapped.length && existing.every((name, idx) => name === mapped[idx])) return null;
+  // Both sides tidied: a hierarchy saved before names were tidied (#2803) still matches the same
+  // names typed again.
+  const same = (a: string, b: string) => normalizeLevelName(a) === normalizeLevelName(b);
+  if (existing.length === mapped.length && existing.every((name, idx) => same(name, mapped[idx]))) return null;
   return new MessageError(
     'geography.osm.levels_mismatch',
     'A "%{type}" hierarchy already exists on %{tenant} with levels [%{existing}], which do not match your mapped levels [%{mapped}]. Boundaries cannot be created against mismatched level names. Either rename your mapped levels to match the existing hierarchy, or use the Excel path\'s "use existing hierarchy" option.',
@@ -343,16 +587,22 @@ export function levelsMismatch(tenantId: string, hierarchyType: string, existing
   );
 }
 
-/** Defines the hierarchy, or uses the one already there when its levels match. */
-async function ensureHierarchy(tenantId: string, hierarchyType: string, levelNames: string[]) {
+/**
+ * Defines the hierarchy, or uses the one already there when its levels match. Returns the level
+ * names as the hierarchy on the server spells them, which the areas must use.
+ */
+async function ensureHierarchy(tenantId: string, hierarchyType: string, levelNames: string[]): Promise<string[]> {
   try {
     await boundaryService.createHierarchyFromLevels(tenantId, hierarchyType, levelNames);
+    return levelNames.map(normalizeLevelName);
   } catch (e) {
     const msg = String((e as Error)?.message || e);
     if (!msg.toLowerCase().includes('already exist') && !msg.includes('DUPLICATE')) throw e;
     const existing = (await boundaryService.getHierarchies(tenantId)).find((h) => h.hierarchyType === hierarchyType);
-    const mismatch = levelsMismatch(tenantId, hierarchyType, (existing?.boundaryHierarchy ?? []).map((l) => l.boundaryType), levelNames);
+    const saved = (existing?.boundaryHierarchy ?? []).map((l) => l.boundaryType);
+    const mismatch = levelsMismatch(tenantId, hierarchyType, saved, levelNames);
     if (mismatch) throw mismatch;
+    return saved;
   }
 }
 
@@ -479,15 +729,17 @@ async function runPostCreatePipeline(
 
 export interface DraftSaveResult {
   created: Boundary[];
-  failed: { boundary: Boundary; error: string }[];
+  failed: BoundaryCreateFailure[];
   /** Set when the areas landed but the hierarchy record didn't. */
   schemaError: string | null;
 }
 
 /**
  * Writes the list: the hierarchy, its areas, then what the rest of the platform
- * reads alongside them. Throws when nothing could be written (the list is still
- * good to edit and retry); a partial save comes back with its failures.
+ * reads alongside them. A partial save comes back with its failures. Throws when
+ * it stops partway: before the hierarchy is defined the list is still good to
+ * edit; after, the whole list waits for Retry (which skips areas already saved),
+ * since the hierarchy's level names can't change now (#2795).
  * While it runs, useBoundarySave has its progress (0–100); the areas' writes are most of it.
  */
 export async function saveBoundaryDraft(
@@ -499,16 +751,39 @@ export async function saveBoundaryDraft(
 ): Promise<DraftSaveResult> {
   const hierarchy = listHierarchy(draft);
   if (!hierarchy) return { created: [], failed: [], schemaError: null };
+  // boundary-service takes any level name and answers 200; one the persister can't store fails
+  // later, for every tenant (#2803). Nothing is written when a name can't be saved.
+  const problem = levelNamesProblem(hierarchy.levels, t, hierarchy.hierarchyExists);
+  if (problem) {
+    throw hierarchy.hierarchyExists
+      ? new MessageError(
+          'geography.level_name.saved_unusable',
+          '%{problem} Areas can’t be saved under it, so nothing was saved. A saved level name can’t be changed: ask your platform administrator to remove the hierarchy, then add your boundaries again.',
+          { problem },
+        )
+      : new MessageError(
+          'geography.level_name.nothing_saved',
+          '%{problem} Nothing was saved. Select Edit on the item in the list, change the level name, then save again.',
+          { problem },
+        );
+  }
   const progress = (percent: number) => {
     saves.set(tenantId, percent);
     notify();
   };
   progress(0);
   try {
-    if (!hierarchy.hierarchyExists) await ensureHierarchy(tenantId, hierarchy.hierarchyType, hierarchy.levels);
+    const levels = hierarchy.hierarchyExists ? hierarchy.levels : await ensureHierarchy(tenantId, hierarchy.hierarchyType, hierarchy.levels);
+    // The hierarchy is on the server now, its level names fixed, and the areas are next. From here the
+    // whole list is kept as what this save leaves out, in this browser too: a save that stops partway
+    // (an error, a closed tab) leaves it locked for Retry, never to be edited into other levels (#2795).
+    // The end of the save narrows it to the areas that didn't land.
+    keepUnsaved(tenantId, [], [], false);
     progress(2);
-    const result = await boundaryService.createBoundaries(draftBoundaries(draft), (done, total) =>
-      progress(2 + Math.floor((done / total) * 88)),
+    const result = await boundaryService.createBoundaries(
+      draftBoundaries(draft),
+      (done, total) => progress(2 + Math.floor((done / total) * 88)),
+      levels,
     );
     progress(92);
     const unnamed = draft.selections.flatMap((selection) => selection.unnamed);
@@ -517,7 +792,7 @@ export async function saveBoundaryDraft(
           tenantId,
           result.success,
           hierarchy.hierarchyType,
-          hierarchy.levels.map((boundaryType) => ({ boundaryType })),
+          levels.map((boundaryType) => ({ boundaryType })),
           t,
           unnamed,
           hadSavedAreas,
@@ -526,8 +801,8 @@ export async function saveBoundaryDraft(
     if (schemaError) {
       pendingRecords.set(tenantId, {
         hierarchy: hierarchy.hierarchyType,
-        highestHierarchy: hierarchy.levels[0],
-        lowestHierarchy: hierarchy.levels[hierarchy.levels.length - 1],
+        highestHierarchy: levels[0],
+        lowestHierarchy: levels[levels.length - 1],
       });
     } else if (result.success.length || unnamed.length) {
       pendingRecords.delete(tenantId);

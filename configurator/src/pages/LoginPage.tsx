@@ -25,7 +25,8 @@ import { Input } from '@/components/ui/input';
 import { WorkspaceTrialDialog } from '@/components/WorkspaceTrialDialog';
 import { SESSION_EXPIRED_KEY, clearSignOutIncomplete, signOutIncomplete, signOutThisDevice } from '@/lib/session';
 import { useAuthResult } from '@/hooks/useAuthResult';
-import { describeSignupError } from '@/onboarding/signup/signupErrors';
+import { describeSignupError, problemText } from '@/onboarding/signup/signupErrors';
+import { describeEmailLimit } from '@/onboarding/signup/emailLimits';
 
 type Phase = 'loading' | 'methods' | 'tenants' | 'noAccess' | 'invitations' | 'entering';
 
@@ -134,7 +135,7 @@ export default function LoginPage() {
       if (caught instanceof OnboardingError && caught.code === 'CONFIGURATOR_ROLE_REQUIRED') {
         setEmployeeAppUrl(complaintDeskUrl(API_ORIGIN || window.location.origin, option.organizationAlias.toLowerCase()));
       }
-      setError(describeSignupError(caught).message);
+      setError(problemText(describeSignupError(caught)));
       setPhase('tenants');
     }
   };
@@ -154,7 +155,7 @@ export default function LoginPage() {
       setShowPasswordSetup(false);
       setEmail('');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not request a password setup link.');
+      setError(describeEmailLimit(caught) ?? (caught instanceof Error ? caught.message : 'Could not request a password setup link.'));
     } finally {
       setSending(false);
     }
@@ -169,7 +170,7 @@ export default function LoginPage() {
       setNoticeTitle('Check your email');
       setNotice(response.message);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not request a password setup link.');
+      setError(describeEmailLimit(caught) ?? (caught instanceof Error ? caught.message : 'Could not request a password setup link.'));
     } finally {
       setSending(false);
     }

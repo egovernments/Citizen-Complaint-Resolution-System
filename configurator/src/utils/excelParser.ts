@@ -11,6 +11,8 @@ import type {
   ValidationError,
   ValidationWarning,
 } from '@/api/types';
+import { matchDepartment, noDepartmentMessage, type DepartmentChoice } from '@/onboarding/complaints/sheetDepartments';
+import { englishT, type OnboardingT } from '@/onboarding/i18n';
 
 // ============================================
 // Generic Excel Parser
@@ -466,6 +468,8 @@ export function parseDepartmentExcel(workbook: XLSX.WorkBook): {
   const jsonData = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
 
   jsonData.forEach((row, index) => {
+    // Blank rows aren't in jsonData, so the sheet's own row number comes from xlsx.
+    const sheetRow = ((row as { __rowNum__?: number }).__rowNum__ ?? index + 1) + 1;
     const code = String(row['code'] || row['Code'] || row['departmentCode'] || '').trim();
     const name = String(row['name'] || row['Name'] || row['departmentName'] || '').trim();
     // Use ?? not || — when LibreOffice / Google Sheets renders a `FALSE`
@@ -479,7 +483,7 @@ export function parseDepartmentExcel(workbook: XLSX.WorkBook): {
 
     if (!code) {
       errors.push({
-        row: index + 2,
+        row: sheetRow,
         field: 'code',
         message: 'Department code is required',
         code: 'REQUIRED_FIELD',
@@ -489,7 +493,7 @@ export function parseDepartmentExcel(workbook: XLSX.WorkBook): {
 
     if (!name) {
       errors.push({
-        row: index + 2,
+        row: sheetRow,
         field: 'name',
         message: 'Department name is required',
         code: 'REQUIRED_FIELD',
@@ -497,7 +501,7 @@ export function parseDepartmentExcel(workbook: XLSX.WorkBook): {
       return;
     }
 
-    departments.push({ code, name, active });
+    departments.push({ code, name, active, row: sheetRow });
   });
 
   return {
@@ -544,6 +548,8 @@ export function parseDesignationExcel(workbook: XLSX.WorkBook): {
   const jsonData = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
 
   jsonData.forEach((row, index) => {
+    // Blank rows aren't in jsonData, so the sheet's own row number comes from xlsx.
+    const sheetRow = ((row as { __rowNum__?: number }).__rowNum__ ?? index + 1) + 1;
     const code = String(row['code'] || row['Code'] || row['designationCode'] || '').trim();
     const name = String(row['name'] || row['Name'] || row['designationName'] || '').trim();
     const description = String(row['description'] || row['Description'] || '').trim() || name;
@@ -556,7 +562,7 @@ export function parseDesignationExcel(workbook: XLSX.WorkBook): {
 
     if (!code) {
       errors.push({
-        row: index + 2,
+        row: sheetRow,
         field: 'code',
         message: 'Designation code is required',
         code: 'REQUIRED_FIELD',
@@ -566,7 +572,7 @@ export function parseDesignationExcel(workbook: XLSX.WorkBook): {
 
     if (!name) {
       errors.push({
-        row: index + 2,
+        row: sheetRow,
         field: 'name',
         message: 'Designation name is required',
         code: 'REQUIRED_FIELD',
@@ -574,7 +580,7 @@ export function parseDesignationExcel(workbook: XLSX.WorkBook): {
       return;
     }
 
-    designations.push({ code, name, description, department, active });
+    designations.push({ code, name, description, department, active, row: sheetRow });
   });
 
   return {
@@ -708,13 +714,27 @@ export function parseComplaintTypeExcel(workbook: XLSX.WorkBook): {
 // Employee Excel Parser
 // ============================================
 
+/** A sheet row the parser kept, with its row number in the sheet (the header is row 1). */
+export type ParsedEmployeeRow = EmployeeExcelRow & { row: number };
+
+/**
+ * A sheet row the parser couldn't use, with what it read and why. The bulk
+ * import lists these in its preview as errors, so no row leaves the sheet
+ * unaccounted for (#2800). Every cell is as the sheet has it, a date of birth
+ * it refused included, so the preview shows the value a problem is about.
+ */
+export type RejectedEmployeeRow = ParsedEmployeeRow & { problems: ValidationError[] };
+
 export function parseEmployeeExcel(workbook: XLSX.WorkBook): {
-  data: EmployeeExcelRow[];
+  data: ParsedEmployeeRow[];
+  /** Rows left out of `data`, each with its problems (also in validation.errors). */
+  rejected: RejectedEmployeeRow[];
   validation: ValidationResult;
 } {
   const errors: ValidationError[] = [];
   const warnings: ValidationWarning[] = [];
-  const employees: EmployeeExcelRow[] = [];
+  const employees: ParsedEmployeeRow[] = [];
+  const rejected: RejectedEmployeeRow[] = [];
 
   const sheetNames = ['Employee', 'Employees', 'EmployeeMaster', 'HRMS', 'employee'];
   let sheet: XLSX.WorkSheet | undefined;
@@ -732,12 +752,16 @@ export function parseEmployeeExcel(workbook: XLSX.WorkBook): {
       message: `No employee sheet found. Expected one of: Employee, Employees, EmployeeMaster, HRMS, employee. Got sheets in this file: ${workbook.SheetNames.join(', ')}.`,
       code: 'WRONG_SHEET',
     });
-    return { data: [], validation: { valid: false, errors, warnings } };
+    return { data: [], rejected: [], validation: { valid: false, errors, warnings } };
   }
 
   const jsonData = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
 
   jsonData.forEach((row, index) => {
+    // The row's number as the spreadsheet app shows it. sheet_to_json skips
+    // blank rows, so the index alone would miscount after one.
+    const rowNum = (row as { __rowNum__?: unknown }).__rowNum__;
+    const sheetRow = typeof rowNum === 'number' ? rowNum + 1 : index + 2;
     const employeeCode = String(row['employeeCode'] || row['EmployeeCode'] || row['code'] || '').trim();
     const name = String(row['name'] || row['Name'] || row['employeeName'] || '').trim();
     const userName = String(row['userName'] || row['UserName'] || row['username'] || '').trim();
@@ -769,14 +793,17 @@ export function parseEmployeeExcel(workbook: XLSX.WorkBook): {
     // employeeCode is optional: the bulk imports give a blank one the next free
     // EMP_ code (planEmployeeCodes, #2456).
 
+    // What keeps this row out of `data`. Every problem is recorded, not just
+    // the first, so one pass over the sheet fixes them all (#2800).
+    const problems: ValidationError[] = [];
+    const refuse = (problem: Omit<ValidationError, 'row'>) => {
+      const error = { row: sheetRow, ...problem };
+      errors.push(error);
+      problems.push(error);
+    };
+
     if (!name) {
-      errors.push({
-        row: index + 2,
-        field: 'name',
-        message: 'Employee name is required',
-        code: 'REQUIRED_FIELD',
-      });
-      return;
+      refuse({ field: 'name', message: 'Employee name is required', code: 'REQUIRED_FIELD' });
     }
 
     // userName is not used: HRMS makes every employee's username their code
@@ -784,20 +811,15 @@ export function parseEmployeeExcel(workbook: XLSX.WorkBook): {
     // value is ignored.
 
     if (!mobileNumber) {
-      errors.push({
-        row: index + 2,
-        field: 'mobileNumber',
-        message: 'Mobile number is required',
-        code: 'REQUIRED_FIELD',
-      });
-      return;
+      refuse({ field: 'mobileNumber', message: 'Mobile number is required', code: 'REQUIRED_FIELD' });
     } else if (!/^\d{9,10}$/.test(mobileNumber)) {
       // Loosened from `^\d{10}$` so 9-digit MDMS-valid Kenyan numbers
       // (`712345678`) survive parsing. EmployeeBulkImport's tenant-aware
       // validateRow then enforces the per-tenant rule from MDMS, and
       // `normalizeMobileForHrms` pads to 10 before HRMS submission.
+      // Advisory: the row is kept, for the tenant's own rule to decide.
       errors.push({
-        row: index + 2,
+        row: sheetRow,
         field: 'mobileNumber',
         value: mobileNumber,
         message: 'Mobile number must be 9 or 10 digits',
@@ -806,102 +828,104 @@ export function parseEmployeeExcel(workbook: XLSX.WorkBook): {
     }
 
     if (!department) {
-      errors.push({
-        row: index + 2,
-        field: 'department',
-        message: 'Department is required',
-        code: 'REQUIRED_FIELD',
-      });
-      return;
+      refuse({ field: 'department', message: 'Department is required', code: 'REQUIRED_FIELD' });
     }
 
     if (!designation) {
-      errors.push({
-        row: index + 2,
-        field: 'designation',
-        message: 'Designation is required',
-        code: 'REQUIRED_FIELD',
-      });
-      return;
+      refuse({ field: 'designation', message: 'Designation is required', code: 'REQUIRED_FIELD' });
     }
 
     // Date of birth is OPTIONAL (egovernments/CCRS#1949). A blank cell parses
     // to `undefined` and the row is still imported — egov-hrms guards every DOB
     // rule with a null check, and the Employee edit screen has always allowed
     // clearing it. A cell that IS filled keeps every format and range check
-    // below, and a malformed one still skips the row.
+    // below, and a malformed one still keeps the row out.
     let dob: string | undefined;
     // A cell holding only whitespace is a blank cell, not a bad date.
     const dobIsBlank =
       dobRaw === undefined || dobRaw === null || (!(dobRaw instanceof Date) && String(dobRaw).trim() === '');
 
     if (!dobIsBlank) {
-      let dobYear: number;
-      let dobMonth: number;
-      let dobDay: number;
+      let parts: [number, number, number] | null = null;
 
       if (dobRaw instanceof Date) {
-        dobYear = dobRaw.getUTCFullYear();
-        dobMonth = dobRaw.getUTCMonth() + 1;
-        dobDay = dobRaw.getUTCDate();
+        parts = [dobRaw.getUTCFullYear(), dobRaw.getUTCMonth() + 1, dobRaw.getUTCDate()];
       } else if (typeof dobRaw === 'number') {
         // Excel epoch adjustment to JS epoch ms: (serial - 25569) * 86400 * 1000.
         const jsDate = new Date((dobRaw - 25569) * 86400 * 1000);
         if (Number.isNaN(jsDate.getTime())) {
-          errors.push({
-            row: index + 2,
+          refuse({
             field: 'dob',
             value: String(dobRaw),
             message: 'Date of birth is not a valid Excel date serial',
             code: 'INVALID_FORMAT',
           });
-          return;
+        } else {
+          parts = [jsDate.getUTCFullYear(), jsDate.getUTCMonth() + 1, jsDate.getUTCDate()];
         }
-        dobYear = jsDate.getUTCFullYear();
-        dobMonth = jsDate.getUTCMonth() + 1;
-        dobDay = jsDate.getUTCDate();
       } else {
         const dobStr = String(dobRaw).trim();
         const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dobStr);
-        if (!match) {
-          errors.push({
-            row: index + 2,
+        if (match) {
+          parts = [Number(match[1]), Number(match[2]), Number(match[3])];
+        } else {
+          refuse({
             field: 'dob',
             value: dobStr,
             message: 'Date of birth must be ISO format YYYY-MM-DD',
             code: 'INVALID_FORMAT',
           });
-          return;
         }
-        dobYear = Number(match[1]);
-        dobMonth = Number(match[2]);
-        dobDay = Number(match[3]);
       }
 
-      const maxYear = new Date().getFullYear() - 18;
-      if (dobYear < 1920 || dobYear > maxYear) {
-        errors.push({
-          row: index + 2,
-          field: 'dob',
-          value: `${dobYear}-${String(dobMonth).padStart(2, '0')}-${String(dobDay).padStart(2, '0')}`,
-          message: `Date of birth year must be between 1920 and ${maxYear} (employee must be at least 18)`,
-          code: 'INVALID_FORMAT',
-        });
-        return;
+      if (parts) {
+        const [dobYear, dobMonth, dobDay] = parts;
+        const iso = `${dobYear}-${String(dobMonth).padStart(2, '0')}-${String(dobDay).padStart(2, '0')}`;
+        const maxYear = new Date().getFullYear() - 18;
+        if (dobYear < 1920 || dobYear > maxYear) {
+          refuse({
+            field: 'dob',
+            value: iso,
+            message: `Date of birth year must be between 1920 and ${maxYear} (employee must be at least 18)`,
+            code: 'INVALID_FORMAT',
+          });
+        } else {
+          dob = iso;
+        }
       }
+    }
 
-      dob = `${dobYear}-${String(dobMonth).padStart(2, '0')}-${String(dobDay).padStart(2, '0')}`;
+    if (problems.length > 0) {
+      const dobRefused = problems.find((problem) => problem.field === 'dob')?.value;
+      rejected.push({
+        row: sheetRow,
+        employeeCode,
+        name,
+        userName,
+        mobileNumber,
+        emailId,
+        gender,
+        dob: dob ?? dobRefused,
+        department,
+        designation,
+        roles,
+        jurisdictions,
+        dateOfAppointment,
+        problems,
+      });
+      return;
     }
 
     if (!jurisdictions) {
       warnings.push({
-        row: index + 2,
+        row: sheetRow,
         field: 'jurisdictions',
         message: 'No jurisdictions specified - employee may not have access to any areas',
       });
     }
 
     employees.push({
+      row: sheetRow,
       employeeCode,
       name,
       userName,
@@ -919,6 +943,7 @@ export function parseEmployeeExcel(workbook: XLSX.WorkBook): {
 
   return {
     data: employees,
+    rejected,
     validation: {
       valid: errors.length === 0,
       errors,
@@ -930,6 +955,13 @@ export function parseEmployeeExcel(workbook: XLSX.WorkBook): {
 // ============================================
 // Complaint Hierarchy (configurable N-level) Parser
 // ============================================
+
+/**
+ * The template's department column. It takes a department's code or its name; the headers older
+ * templates used are still read.
+ */
+export const COMPLAINT_DEPARTMENT_HEADER = 'Department (code or name)*';
+const DEPARTMENT_HEADERS = [COMPLAINT_DEPARTMENT_HEADER, 'Department (code or name)', 'Department Name*', 'Department Name', 'department', 'Department'];
 
 /**
  * A PascalCase code from a display name, punctuation stripped: codes feed MDMS
@@ -1015,10 +1047,19 @@ export interface ComplaintHierarchyParseResult {
 export function parseComplaintHierarchyExcel(
   workbook: XLSX.WorkBook,
   hierarchyType: string,
-  levelCodes: string[]
+  levelCodes: string[],
+  {
+    departments: choices,
+    t = englishT,
+  }: {
+    /**
+     * The workspace's departments. Given, each department cell must name one of them, by code or
+     * by name, and is saved as its code; a value that matches none is an error on its row.
+     */
+    departments?: DepartmentChoice[];
+    t?: OnboardingT;
+  } = {}
 ): ComplaintHierarchyParseResult {
-
-
   const levels = levelCodes.filter((l) => l && l.trim());
   const leafIdx = levels.length - 1;
   const errors: ValidationError[] = [];
@@ -1102,18 +1143,40 @@ export function parseComplaintHierarchyExcel(
     }
     seen.add(serviceCode);
     // ── MULTI-DEPT (revertible) ──────────────────────────────────────────────
-    //  "Department Name*" may be a comma-separated list (one complaint type → many
+    //  The department cell may be a comma-separated list (one complaint type → many
     //  departments). department = first (primary); departments[] = all (trimmed,
-    //  de-duped). REVERT: replace these 3 lines with the single original line
-    //      const department = cell(row, 'Department Name*', 'Department Name', 'department', 'Department');
-    //  and remove the `departments,` line from the nodeMap.set() below.
-    const departmentRaw = cell(row, 'Department Name*', 'Department Name', 'department', 'Department');
-    const departments = [...new Set(departmentRaw.split(',').map((s) => s.trim()).filter(Boolean))];
-    const department = departments[0] || '';
+    //  de-duped). REVERT: keep only the first value and remove the `departments,`
+    //  line from the nodeMap.set() below.
+    const departmentRaw = cell(row, ...DEPARTMENT_HEADERS);
+    const typed = [...new Set(departmentRaw.split(',').map((s) => s.trim()).filter(Boolean))];
     // ── end MULTI-DEPT ───────────────────────────────────────────────────────
+    // Each value is a department's code or name, saved as its code. A blank cell or a value
+    // that matches no department stops the whole sheet: it used to be saved as typed (or as
+    // 'NA'), which no GRO can ever cover, so the workspace could not finish setup (#2806).
+    const departments: string[] = [];
+    if (typed.length === 0) {
+      errors.push({ row: rowNo, field: 'department', message: noDepartmentMessage(rowNo, t), code: 'NO_DEPT' });
+    } else if (!choices) {
+      departments.push(...typed);
+    } else {
+      // The whole cell first, so a name with a comma in it ("Roads, Bridges and Drains") is one
+      // department; it is read as a list only when the whole cell names none.
+      const whole = matchDepartment(departmentRaw, rowNo, choices, t);
+      const splitUp = !whole.ok && !whole.ambiguous && departmentRaw.includes(',');
+      const matches = splitUp
+        ? typed.map((value) => [value, matchDepartment(value, rowNo, choices, t)] as const)
+        : [[departmentRaw, whole] as const];
+      for (const [value, match] of matches) {
+        if (match.ok) {
+          if (!departments.includes(match.code)) departments.push(match.code);
+        } else {
+          errors.push({ row: rowNo, field: 'department', message: match.message, code: 'UNKNOWN_DEPT', value });
+        }
+      }
+    }
+    const department = departments[0] || '';
     const slaHours = parseInt(cell(row, 'Resolution Time (Hours)*', 'Resolution Time (Hours)', 'slaHours', 'sla') || '24', 10) || 24;
     const keywords = cell(row, 'Search Words*', 'Search Words (comma separated)*', 'Search Words', 'keywords');
-    if (!department) warnings.push({ row: rowNo, field: 'department', message: `Row ${rowNo}: no department`, code: 'NO_DEPT' });
 
     // Leaf row: a node at the leaf level carrying the leaf fields. Lives in the
     // SAME node array as the interior nodes (single-master adjacency list).
