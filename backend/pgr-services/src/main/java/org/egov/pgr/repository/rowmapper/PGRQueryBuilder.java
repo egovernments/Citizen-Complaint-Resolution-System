@@ -237,24 +237,6 @@ public class PGRQueryBuilder {
     }
 
     /**
-     * Injects the RBAC scope's WHERE predicates. The same axes as
-     * {@code AnalyticsPlanner.applyScope} in the analytics module (citizen self-scope, employee
-     * department-scope, and — per {@link PgrSearchScope}'s own Javadoc — the tenant axis itself),
-     * plus PGR search's own jurisdiction axis: an exact-match IN-list against the complaint's
-     * address locality, but {@code PgrSearchScope#jurisdictionCodes} itself already carries every
-     * DESCENDANT of each HRMS-assigned boundary (see {@code PolicyDrivenScopeResolver} /
-     * {@code BoundaryHierarchyExpander}), so this exact match still behaves like a hierarchical
-     * cascade for a coarse-grained jurisdiction assignment — the same cascade the analytics
-     * module's {@code AnalyticsPlanner} achieves independently via ancestor-path segment
-     * matching, since both read from the same resolved {@code jurisdictionCodes}.
-     *
-     * <p>{@code scope == null} is fail-closed, not "unrestricted": a missing scope on this path is
-     * a wiring bug (a caller forgot to resolve/pass one), and silently treating that as no
-     * restriction is exactly the RBAC hole this method exists to prevent. An intentionally
-     * unrestricted caller (escalation scheduler, internal fetch-by-id/update-reconciliation) must pass
-     * {@link PgrSearchScope#UNRESTRICTED} explicitly.
-     */
-    /**
      * Every search/count query must carry a tenant predicate. Without one the query reads every
      * tenant's complaints, so a missing tenant is never treated as "all tenants":
      * <ul>
@@ -280,6 +262,24 @@ public class PGRQueryBuilder {
                     + " a missing tenant must not read every tenant");
     }
 
+    /**
+     * Injects the RBAC scope's WHERE predicates. The same axes as
+     * {@code AnalyticsPlanner.applyScope} in the analytics module (citizen self-scope, employee
+     * department-scope, and — per {@link PgrSearchScope}'s own Javadoc — the tenant axis itself),
+     * plus PGR search's own jurisdiction axis: an exact-match IN-list against the complaint's
+     * address locality, but {@code PgrSearchScope#jurisdictionCodes} itself already carries every
+     * DESCENDANT of each HRMS-assigned boundary (see {@code PolicyDrivenScopeResolver} /
+     * {@code BoundaryHierarchyExpander}), so this exact match still behaves like a hierarchical
+     * cascade for a coarse-grained jurisdiction assignment — the same cascade the analytics
+     * module's {@code AnalyticsPlanner} achieves independently via ancestor-path segment
+     * matching, since both read from the same resolved {@code jurisdictionCodes}.
+     *
+     * <p>{@code scope == null} is fail-closed, not "unrestricted": a missing scope on this path is
+     * a wiring bug (a caller forgot to resolve/pass one), and silently treating that as no
+     * restriction is exactly the RBAC hole this method exists to prevent. An intentionally
+     * unrestricted caller (escalation scheduler, internal fetch-by-id/update-reconciliation) must pass
+     * {@link PgrSearchScope#UNRESTRICTED} explicitly.
+     */
     private void applyScope(PgrSearchScope scope, StringBuilder builder, List<Object> preparedStmtList) {
         if (scope == null)
             throw new IllegalStateException("PGRQueryBuilder: scope must not be null on a scoped search/count "

@@ -8,7 +8,7 @@ All notable changes to this module will be documented in this file.
 - Removed the seeded `ACCESSCONTROL-ACTIONS-TEST` action 4558 and its role mappings from `local-setup/db/full-dump.sql` and the k8s `db-seed` copy. Existing databases keep these rows; an operator removes them by hand (see the PR for the SQL).
 - **Legacy reindex:** egov-indexer `_legacyindex` calls that pass `uri=.../pgr-services/v2/request/_plainsearch` (the usual way to rebuild `inbox-pgr-services`) now get 404. Point them at `/pgr-services/v2/request/_search` instead. Note that `_search`:
   - takes a single `tenantId`, not `tenantIds`;
-  - caps each page at `pgr.search.max.limit`;
+  - caps each page at `pgr.search.max.limit` (200 by default). Set the `_legacyindex` batch size to no more than that value. The legacy indexer moves its offset forward by the size it asked for, so a larger batch silently skips complaints and reports no error;
   - applies role-based search scoping, so the indexer must call it as a user that can see the whole tenant.
 - A missing tenant no longer means "all tenants". Before, a query with no tenant left out the tenant filter and read every tenant's complaints. Now:
   - `PGRQueryBuilder` throws if a search or count query would carry no tenant predicate: an `isPlainSearch` criteria with empty or blank `tenantIds`, or a criteria with no `tenantId` whose scope has no tenant either (including `PgrSearchScope.UNRESTRICTED`).

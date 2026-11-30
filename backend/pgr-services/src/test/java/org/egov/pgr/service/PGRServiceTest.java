@@ -2,6 +2,7 @@ package org.egov.pgr.service;
 
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.common.contract.request.User;
+import org.egov.tracer.model.CustomException;
 import org.egov.pgr.config.PGRConfiguration;
 import org.egov.pgr.policy.FieldVisibilityService;
 import org.egov.pgr.policy.PgrSearchScope;
@@ -31,6 +32,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -93,6 +95,19 @@ class PGRServiceTest {
         assertEquals(1, result.size());
         verify(repository).getServiceWrappers(criteria, scope);
         verify(searchAccessPolicyService).enforce(requestInfo, "pg.city", scope, List.of(wrapper));
+    }
+
+    @Test
+    void searchWithNoTenantOnCriteriaOrUserRejectsWith400InsteadOfReadingEveryTenant() {
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder()
+                .applicationStatus(java.util.Set.of("PENDINGFORASSIGNMENT")).build();
+
+        for (RequestInfo ri : List.of(requestInfo("system-1", "SYSTEM", null), new RequestInfo())) {
+            CustomException e = assertThrows(CustomException.class, () -> pgrService.search(ri, criteria));
+            assertEquals("INVALID_SEARCH", e.getCode());
+        }
+        verify(searchAccessPolicyService, never()).resolveScope(any(), any(), anyInt());
+        verify(repository, never()).getServiceWrappers(any(), any());
     }
 
     @Test

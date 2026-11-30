@@ -171,7 +171,8 @@ public class PGRService {
         if(criteria.getMobileNumber()!=null && CollectionUtils.isEmpty(criteria.getUserIds()))
             return new ArrayList<>();
 
-        String tenantIdForScope = criteria.getTenantId() != null ? criteria.getTenantId() : requestInfo.getUserInfo().getTenantId();
+        String tenantIdForScope = criteria.getTenantId() != null ? criteria.getTenantId()
+                : (requestInfo.getUserInfo() != null ? requestInfo.getUserInfo().getTenantId() : null);
         if (!org.springframework.util.StringUtils.hasText(tenantIdForScope))
             throw new CustomException("INVALID_SEARCH", "TenantId is mandatory search param");
         PgrSearchScope resolvedScope = searchAccessPolicyService.resolveScope(requestInfo, tenantIdForScope, config.getStateLevelTenantIdLength());
@@ -342,7 +343,8 @@ public class PGRService {
         if(criteria.getMobileNumber()!=null && CollectionUtils.isEmpty(criteria.getUserIds()))
             return 0;
 
-        String tenantIdForScope = criteria.getTenantId() != null ? criteria.getTenantId() : requestInfo.getUserInfo().getTenantId();
+        String tenantIdForScope = criteria.getTenantId() != null ? criteria.getTenantId()
+                : (requestInfo.getUserInfo() != null ? requestInfo.getUserInfo().getTenantId() : null);
         if (!org.springframework.util.StringUtils.hasText(tenantIdForScope))
             throw new CustomException("INVALID_SEARCH", "TenantId is mandatory search param");
         PgrSearchScope resolvedScope = searchAccessPolicyService.resolveScope(requestInfo, tenantIdForScope, config.getStateLevelTenantIdLength());
