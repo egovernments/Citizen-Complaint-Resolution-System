@@ -366,12 +366,6 @@ public class ServiceRequestValidator {
     }
 
 
-    public void validatePlainSearch(RequestSearchCriteria criteria) {
-        if(CollectionUtils.isEmpty(criteria.getTenantIds())){
-            throw new CustomException("TENANT_ID_LIST_EMPTY", "Tenant ids not provided for searching.");
-        }
-    }
-
     public void validateBoundary(ServiceRequest request) {
         if (request.getService().getAddress() == null || request.getService().getAddress().getLocality() == null || request.getService().getAddress().getLocality().getCode() == null) {
             throw new CustomException("INVALID_BOUNDARY", "Boundary is required");

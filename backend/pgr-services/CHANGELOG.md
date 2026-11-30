@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## Unreleased
+
+### Breaking changes
+- Removed `POST /pgr-services/v2/request/_plainsearch`. It had no callers in the CCRS UIs, configurator, digit-mcp or indexer configs, and it returned complaints across tenants without row-level scoping. Use `/request/_search`. The escalation scheduler still uses unscoped search internally and is not affected.
+- Removed the seeded `ACCESSCONTROL-ACTIONS-TEST` action 4558 and its role mappings from `local-setup/db/full-dump.sql`. Existing databases keep these rows until they are cleaned up separately.
+
 ## 3.0.0 - 2026-04-16
 
 ### Features

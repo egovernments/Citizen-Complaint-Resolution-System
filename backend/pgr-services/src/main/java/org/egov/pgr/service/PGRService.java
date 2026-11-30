@@ -410,60 +410,6 @@ public class PGRService {
         return workflowService.getServiceRequestIdsByAssignee(requestInfo, tenantId, criteria.getAssignee());
     }
 
-    public List<ServiceWrapper> plainSearch(RequestInfo requestInfo, RequestSearchCriteria criteria) {
-        validator.validatePlainSearch(criteria);
-
-        criteria.setIsPlainSearch(true);
-
-        if(criteria.getLimit()==null)
-            criteria.setLimit(config.getDefaultLimit());
-
-        if(criteria.getOffset()==null)
-            criteria.setOffset(config.getDefaultOffset());
-
-        if(criteria.getLimit()!=null && criteria.getLimit() > config.getMaxLimit())
-            criteria.setLimit(config.getMaxLimit());
-
-        List<ServiceWrapper> serviceWrappers = repository.getServiceWrappers(criteria);
-
-        if(CollectionUtils.isEmpty(serviceWrappers)){
-            return new ArrayList<>();
-        }
-
-        userService.enrichUsers(serviceWrappers, requestInfo);
-        List<ServiceWrapper> enrichedServiceWrappers = workflowService.enrichWorkflow(requestInfo, serviceWrappers);
-
-        String tenantIdForMdms = criteria.getTenantId() != null ? criteria.getTenantId()
-                : (requestInfo.getUserInfo() != null ? requestInfo.getUserInfo().getTenantId() : null);
-        Map<String, ComplaintTemplateTypeConfig> configCache = buildConfigCache(requestInfo, tenantIdForMdms, enrichedServiceWrappers);
-        applyDecryptOrMask(enrichedServiceWrappers, requestInfo, configCache);
-
-        // plainSearch stays record-level unrestricted (see PGRRepository/PGRQueryBuilder — no scope
-        // threaded into the query) AND, deliberately, unrestricted at the field-visibility level too:
-        // _plainsearch is a distinct endpoint from _search and must not reuse _search's
-        // ACCESSCONTROL-ACTIONS-TEST action/policy (id 2008) for field masking here — that policy's
-        // scope/attributes were authored for _search's semantics, not this endpoint's. If
-        // _plainsearch needs field-level masking, it needs its own action + policy end-to-end
-        // (row AND field), not a borrowed one.
-
-        Map<Long, List<ServiceWrapper>> sortedWrappers = new TreeMap<>(Collections.reverseOrder());
-        for(ServiceWrapper svc : enrichedServiceWrappers){
-            if(sortedWrappers.containsKey(svc.getService().getAuditDetails().getCreatedTime())){
-                sortedWrappers.get(svc.getService().getAuditDetails().getCreatedTime()).add(svc);
-            }else{
-                List<ServiceWrapper> serviceWrapperList = new ArrayList<>();
-                serviceWrapperList.add(svc);
-                sortedWrappers.put(svc.getService().getAuditDetails().getCreatedTime(), serviceWrapperList);
-            }
-        }
-        List<ServiceWrapper> sortedServiceWrappers = new ArrayList<>();
-        for(Long createdTimeDesc : sortedWrappers.keySet()){
-            sortedServiceWrappers.addAll(sortedWrappers.get(createdTimeDesc));
-        }
-        return sortedServiceWrappers;
-    }
-
-
 	public Map<String, Integer> getDynamicData(String tenantId) {
 		
 		Map<String,Integer> dynamicData = repository.fetchDynamicData(tenantId);

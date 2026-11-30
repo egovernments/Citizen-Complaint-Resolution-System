@@ -29,7 +29,6 @@ Two more classes sit *outside* `org.egov.pgr.policy` and are genuinely PGR-speci
 |---|---|---|
 | `_search` | ✅ | ✅ |
 | `_count` | scope narrows the SQL `WHERE`, no per-row recheck (no rows returned) | n/a |
-| `_plainsearch` | ❌ (explicitly "unrestricted" per design) | ✅ (reuses `_search`'s action-URL key) |
 | `_create` / `_update` | ❌ | ❌ — explicit non-goal per the field-level design doc |
 
 **Test coverage is real and load-bearing.** `PolicyEvaluatorTest`, `AccessPolicyRegistryTest`, `FieldVisibilityServiceTest`, `SearchAccessPolicyServiceTest`, `MaskingStrategyTest` each carry an explicit "unknown/malformed/absent → fail closed" case as a first-class scenario, not an afterthought. **Any generalization must preserve this invariant byte-for-byte** — it is the one thing every other design choice in this doc is built to protect.

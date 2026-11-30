@@ -73,39 +73,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorRes'
 
-  /request/_plainsearch:
-    post:
-      tags:
-        - ServiceRequest
-      summary: Plain search for service requests
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RequestInfoWrapper'
-      parameters:
-        - in: query
-          name: tenantId
-          schema:
-            type: string
-          required: true
-          description: Tenant ID for which requests are to be searched
-        # Add other search criteria as needed
-      responses:
-        '200':
-          description: List of service requests matching criteria
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ServiceResponse'
-        '400':
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorRes'
-
   /request/_update:
     post:
       tags:

@@ -91,7 +91,7 @@ enum MaskingStrategy {
 
 ### 4.5 Wiring point
 
-`PGRService.search()` / `plainSearch()`, right after `applyDecryptOrMask(...)` (must run after `enrichUsers` so `citizen` is populated):
+`PGRService.search()`, right after `applyDecryptOrMask(...)` (must run after `enrichUsers` so `citizen` is populated):
 ```java
 fieldVisibilityService.apply(requestInfo, scope, "complaint", enrichedServiceWrappers);
 ```
@@ -110,7 +110,7 @@ MDMS `ACCESSCONTROL-ACTIONS-TEST.actions-test` id 2008 `resource` gets one `attr
 ## 7. Rollout
 
 1. `egov-accesscontrol`: retype `Action.resource` to `Object`, ship — no behavior change (old data still round-trips; nothing yet reads it as structured attributes).
-2. `pgr-services`: add `FieldVisibilityService` + `MaskingStrategy`, wire into `search()`/`plainSearch()` — with `resource` still in the old flat-string shape, this is a no-op (nothing masked, current behavior unchanged).
+2. `pgr-services`: add `FieldVisibilityService` + `MaskingStrategy`, wire into `search()` — with `resource` still in the old flat-string shape, this is a no-op (nothing masked, current behavior unchanged).
 3. Update the MDMS action-test entry for id 2008 with the `mobileNumber` rule (§4.1) — this is the one step that actually turns masking on, purely a data change.
 4. Verify live (per §6), fine-tune, then consider whether `extendedAttributes`' existing all-or-nothing mechanism should eventually be re-expressed as `attributes[]` rules too for consistency — explicitly out of scope for this pass.
 

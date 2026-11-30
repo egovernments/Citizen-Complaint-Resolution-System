@@ -60,7 +60,7 @@ public class PGRQueryBuilder {
     /**
      * @param scope server-derived RBAC restriction (citizen-self / employee-department), or
      *              {@link PgrSearchScope#UNRESTRICTED} for an explicitly-approved unrestricted
-     *              caller (e.g. plainSearch). NEVER sourced from client-controlled request fields
+     *              caller (e.g. the escalation scheduler). NEVER sourced from client-controlled request fields
      *              — see {@link org.egov.pgr.policy.SearchAccessPolicyService}. Never pass
      *              {@code null}: see {@link #applyScope}.
      */
@@ -251,7 +251,7 @@ public class PGRQueryBuilder {
      * <p>{@code scope == null} is fail-closed, not "unrestricted": a missing scope on this path is
      * a wiring bug (a caller forgot to resolve/pass one), and silently treating that as no
      * restriction is exactly the RBAC hole this method exists to prevent. An intentionally
-     * unrestricted caller (plainSearch, internal fetch-by-id/update-reconciliation) must pass
+     * unrestricted caller (escalation scheduler, internal fetch-by-id/update-reconciliation) must pass
      * {@link PgrSearchScope#UNRESTRICTED} explicitly.
      */
     private void applyScope(PgrSearchScope scope, StringBuilder builder, List<Object> preparedStmtList) {

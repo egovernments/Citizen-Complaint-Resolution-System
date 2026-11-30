@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
  * Verifies the RBAC scope predicates added for the access-control policy reference rule
  * (citizen-self / employee-department / tenant search scoping) — that a null scope is fail-closed
  * (throws, rather than silently unrestricting), and that {@link PgrSearchScope#UNRESTRICTED} is
- * the only way to opt out, leaving the query byte-for-byte unaffected for plainSearch/legacy callers.
+ * the only way to opt out, leaving the query byte-for-byte unaffected for escalation/legacy callers.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
