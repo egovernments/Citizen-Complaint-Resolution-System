@@ -433,8 +433,12 @@ public class PGRService {
         userService.enrichUsers(serviceWrappers, requestInfo);
         List<ServiceWrapper> enrichedServiceWrappers = workflowService.enrichWorkflow(requestInfo, serviceWrappers);
 
+        // The MDMS tenant decides whose ComplaintTemplateTypeConfig gates decryption, so it must be
+        // a tenant validatePlainSearch admitted: tenantId when supplied, otherwise one of the
+        // requested tenantIds (the smallest, so the choice is stable). Never the caller's home
+        // tenant — an allowed role held elsewhere makes that tenant unrelated to the results.
         String tenantIdForMdms = criteria.getTenantId() != null ? criteria.getTenantId()
-                : (requestInfo.getUserInfo() != null ? requestInfo.getUserInfo().getTenantId() : null);
+                : Collections.min(criteria.getTenantIds());
         Map<String, ComplaintTemplateTypeConfig> configCache = buildConfigCache(requestInfo, tenantIdForMdms, enrichedServiceWrappers);
         applyDecryptOrMask(enrichedServiceWrappers, requestInfo, configCache);
 
