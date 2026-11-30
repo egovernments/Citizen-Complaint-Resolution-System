@@ -86,11 +86,14 @@ public class PGRQueryBuilder {
 
         if(criteria.getIsPlainSearch() != null && criteria.getIsPlainSearch()){
             Set<String> tenantIds = criteria.getTenantIds();
-            if(!CollectionUtils.isEmpty(tenantIds)){
-                addClauseIfRequired(preparedStmtList, builder);
-                builder.append(" ser.tenantId IN (").append(createQuery(tenantIds)).append(")");
-                addToPreparedStatement(preparedStmtList, tenantIds);
-            }
+            // isPlainSearch is set only by internal callers (EscalationScheduler); it is never
+            // bound from the request. Without tenantIds there would be no tenant predicate at all
+            // and the query would read every tenant, so a caller that forgot them is a wiring bug.
+            if(CollectionUtils.isEmpty(tenantIds))
+                throw new IllegalStateException("isPlainSearch requires a non-empty tenantIds set");
+            addClauseIfRequired(preparedStmtList, builder);
+            builder.append(" ser.tenantId IN (").append(createQuery(tenantIds)).append(")");
+            addToPreparedStatement(preparedStmtList, tenantIds);
         }
         else {
             if (criteria.getTenantId() != null) {

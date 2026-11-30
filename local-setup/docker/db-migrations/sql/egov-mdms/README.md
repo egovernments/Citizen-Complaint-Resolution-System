@@ -152,3 +152,19 @@ guards follow the MCP access floor:
 A root that already holds the rows, and a re-run, are no-ops. `egov-accesscontrol`
 caches role-actions for 15 minutes (`cache.expiry.role.action.minutes`), so the
 grant takes effect after that, or after a restart.
+
+## V20261130000000__retire_pgr_plainsearch_action
+
+Deletes the access-control rows for `/pgr-services/v2/request/_plainsearch`,
+which pgr-services no longer serves. It removes the
+`ACCESSCONTROL-ACTIONS-TEST` action for that url (id 4558 on `pg`) and the
+`ACCESSCONTROL-ROLEACTIONS` rows granting it (CSR, PGR_LME, GRO, AUTO_ESCALATE,
+SUPERUSER and ACCOUNT_ADMIN on `pg`), on every tenant. `full-dump.sql` no longer
+seeds them.
+
+The rows are deleted rather than set `isactive = false`, because
+`egov-accesscontrol` reads them through the mdms-v2 v1 search, which does not
+filter on `isactive`. Actions are matched by url, not id, and each tenant's
+grants are matched against that tenant's own action id. A box without the rows,
+and a re-run, are no-ops. `egov-accesscontrol` caches role-actions for 15
+minutes, so the grant disappears after that, or after a restart.

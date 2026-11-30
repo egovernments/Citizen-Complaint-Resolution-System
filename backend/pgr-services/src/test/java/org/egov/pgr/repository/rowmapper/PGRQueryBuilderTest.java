@@ -57,6 +57,28 @@ class PGRQueryBuilderTest {
     }
 
     @Test
+    void plainSearchWithoutTenantIdsThrowsRatherThanReadingEveryTenant() {
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder()
+                .tenantId("pg.city").isPlainSearch(true).build();
+        List<Object> preparedStmtList = new ArrayList<>();
+
+        assertThrows(IllegalStateException.class,
+                () -> queryBuilder.getPGRSearchQuery(criteria, preparedStmtList, null, PgrSearchScope.UNRESTRICTED));
+    }
+
+    @Test
+    void plainSearchFiltersOnItsTenantIds() {
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder()
+                .tenantIds(java.util.Set.of("pg.city")).isPlainSearch(true).build();
+        List<Object> preparedStmtList = new ArrayList<>();
+
+        String query = queryBuilder.getPGRSearchQuery(criteria, preparedStmtList, null, PgrSearchScope.UNRESTRICTED);
+
+        assertTrue(query.contains("ser.tenantId IN ( ? )"), query);
+        assertEquals("pg.city", preparedStmtList.get(0));
+    }
+
+    @Test
     void unrestrictedSentinelAddsNoExtraPredicate() {
         RequestSearchCriteria criteria = RequestSearchCriteria.builder().tenantId("pg.city").build();
         List<Object> preparedStmtList = new ArrayList<>();
