@@ -146,8 +146,9 @@ Catches: a broken i18next interpolation (post-processors mangling {{length}}), a
     // branch the app does. Deliberately strict: a `{N}` quantifier found
     // elsewhere in a compound pattern is not this pattern's digit count, which
     // is exactly why the app refuses to interpolate one there.
-    const lenMatch = pattern.match(/^\^?\[0-9\]\{\s*(\d+)\s*\}\$?$/);
-    const digitLength = lenMatch ? lenMatch[1] : null;
+    // A leading single-digit class counts as one more digit (India's ^[1-9][0-9]{5}$ is 6), as in the app.
+    const lenMatch = pattern.match(/^\^?(\[(?:\d(?:-\d)?)+\])?\[0-9\]\{\s*(\d+)\s*\}\$?$/);
+    const digitLength = lenMatch ? String(Number(lenMatch[2]) + (lenMatch[1] ? 1 : 0)) : null;
 
     // An invalid probe derived from the tenant's own rule rather than assumed
     // from its shape. For ^[0-9]{N}$, N+1 digits is the minimal violation; for

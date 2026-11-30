@@ -76,8 +76,9 @@ const VALID_POSTAL = POSTAL_CODE_VALID;
  * an unrelated quantifier in an alnum pattern).
  */
 function postalDigitLength(pattern: string): string | null {
-  const m = pattern.match(/^\^?\[0-9\]\{\s*(\d+)\s*\}\$?$/);
-  return m ? m[1] : null;
+  // A leading single-digit class counts as one more digit (India's ^[1-9][0-9]{5}$ is 6), as in the app.
+  const m = pattern.match(/^\^?(\[(?:\d(?:-\d)?)+\])?\[0-9\]\{\s*(\d+)\s*\}\$?$/);
+  return m ? String(Number(m[2]) + (m[1] ? 1 : 0)) : null;
 }
 
 /**

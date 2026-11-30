@@ -9,19 +9,27 @@ import { JsonInput } from './JsonInput';
 import { ReferenceSelectInput } from './ReferenceSelectInput';
 import { ChannelGatewayInput } from './ChannelGatewayInput';
 import type { FieldSpec } from '../schemaDescriptors/types';
+import { required } from '../validation';
 
 interface WidgetDispatchProps {
   spec: FieldSpec;
   source: string;
+  /** Shown but not editable: the record's key on an edit screen, which mdms-v2 won't change. */
+  readOnly?: boolean;
 }
 
 /** Pick a widget based on spec.widget. Falls back to a plain text input for
  *  anything unrecognized — the user asked for this explicitly: "drop any to
  *  simpler versions (only text edit maybe) that aren't working out."
  *  The source path is used as-is; react-hook-form natively traverses "a.b.c". */
-export function WidgetForFieldSpec({ spec, source }: WidgetDispatchProps) {
+export function WidgetForFieldSpec({ spec, source, readOnly = false }: WidgetDispatchProps) {
   const label = spec.label ?? source;
   const shared = { source, label };
+
+  if (readOnly) {
+    const numeric = spec.widget === 'integer' || spec.widget === 'number';
+    return <DigitFormInput {...shared} type={numeric ? 'number' : 'text'} disabled help={spec.help} />;
+  }
 
   switch (spec.widget) {
     case 'reference-select':
@@ -41,7 +49,9 @@ export function WidgetForFieldSpec({ spec, source }: WidgetDispatchProps) {
     case 'color':
       return <ColorInput {...shared} help={spec.help} />;
     case 'regex':
-      return <RegexInput {...shared} help={spec.help} />;
+      // An empty pattern compiles, so a required rule must be refused here: the forms read an empty one as no
+      // rule at all and fall back to the deployment's pattern.
+      return <RegexInput {...shared} help={spec.help} validate={spec.required ? required : undefined} />;
     case 'chip-array':
       return <ChipArrayInput {...shared} help={spec.help} />;
     case 'duration-ms':

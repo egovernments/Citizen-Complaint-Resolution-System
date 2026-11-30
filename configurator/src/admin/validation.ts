@@ -85,8 +85,9 @@ function deriveMessage(patternStr: string): string {
   // also match an unrelated quantifier elsewhere in an alnum pattern (e.g. the
   // UK shape's trailing `{2}` character-class repeat), misreporting a digit
   // count for a field that isn't digit-only.
-  const m = patternStr.match(/^\^?\[0-9\]\{\s*(\d+)\s*\}\$?$/); // ^[0-9]{5}$ -> "5"
-  return m ? `Enter a valid ${m[1]}-digit postal code` : GENERIC_POSTAL_MESSAGE;
+  // A leading single-digit class counts as one more digit: India's ^[1-9][0-9]{5}$ (no leading 0) is 6 (#2787).
+  const m = patternStr.match(/^\^?(\[(?:\d(?:-\d)?)+\])?\[0-9\]\{\s*(\d+)\s*\}\$?$/); // ^[0-9]{5}$ -> 5
+  return m ? `Enter a valid ${Number(m[2]) + (m[1] ? 1 : 0)}-digit postal code` : GENERIC_POSTAL_MESSAGE;
 }
 
 function resolvePostalRule(): { pattern: RegExp; message: string } {

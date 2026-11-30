@@ -35,10 +35,13 @@ public class PlatformBaselineSeedTest {
      * its public dashboard on serves its own curated public pack;
      * v17 the employee working-context action for every employee role, which the Spring gateway needs (Kong exempts it);
      * v18 OpenStreetMap as the new-workspace base map (MapConfig baseMapTheme osm) and the map-failed notice
-     * CS_MAP_TILES_FAILED in the en_IN, fr_FR, hi_IN and pt_BR rainmaker-pgr packs (#2804).
+     * CS_MAP_TILES_FAILED in the en_IN, fr_FR, hi_IN and pt_BR rainmaker-pgr packs (#2804);
+     * v19 the signup country's postal-code rule (countryPostalRules, written as the common-masters.FormValidations
+     * postalCode row), the grants to change it, as Mobile Number Validation's are granted, and the regex field's
+     * reasons (app.regex.*) in the en_IN, hi_IN, fr_FR and pt_BR configurator-ui packs (#2787).
      */
-    private static final String VERSION = "18";
-    private static final String SHA256 = "e09ad653cb8b1cf4e223dd0efd5350c9768fa62c71cba74f8b5204f2b7e66dcd";
+    private static final String VERSION = "19";
+    private static final String SHA256 = "6eafd24252b6d9c739a31045ef619533b99ec215abd4321d267ddd5b7d6bd9b5";
     @Test public void contentChangesComeWithAVersionBump() throws Exception {
         byte[] bytes;
         try (var in = PlatformBaselineSeedTest.class.getResourceAsStream("/onboarding/platform-baseline-v1.json")) { bytes = in.readAllBytes(); }

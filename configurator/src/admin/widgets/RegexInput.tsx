@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useInput, type InputProps } from 'ra-core';
+import { useInput, useTranslate, type InputProps } from 'ra-core';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Check, X } from 'lucide-react';
+import { REGEX_MESSAGES, regexCompiles, regexIssue } from './regexCompiles';
 
 interface RegexInputProps extends InputProps {
   label?: string;
@@ -11,20 +12,25 @@ interface RegexInputProps extends InputProps {
 
 /** Regex pattern field with a live sample tester below it.
  *  Form value is the pattern string. Sample text is local-only (not persisted). */
-export function RegexInput({ label, help, ...inputProps }: RegexInputProps) {
-  const { id, field, fieldState, isRequired } = useInput(inputProps);
+export function RegexInput({ label, help, validate, ...inputProps }: RegexInputProps) {
+  const own = validate ? (Array.isArray(validate) ? validate : [validate]) : [];
+  const translate = useTranslate();
+  const { id, field, fieldState, formState, isRequired } = useInput({ ...inputProps, validate: [...own, regexCompiles] });
   const [sample, setSample] = useState('');
   const pattern = typeof field.value === 'string' ? field.value : '';
 
-  let regex: RegExp | null = null;
-  let compileError: string | null = null;
-  try {
-    regex = pattern ? new RegExp(pattern) : null;
-  } catch (e) {
-    compileError = e instanceof Error ? e.message : 'invalid regex';
-  }
+  // The same check Save applies, so a pattern Save refuses always shows why, in the admin's language.
+  const compileError = pattern ? regexIssue(pattern) : null;
+  const reason = compileError
+    ? compileError.key === 'browser'
+      ? compileError.text // the browser's own message
+      : translate(`app.regex.${compileError.key}`, { ...compileError.args, _: REGEX_MESSAGES[compileError.key] })
+    : null;
+  const regex = pattern && !compileError ? new RegExp(pattern) : null;
   const matches = regex && sample ? regex.test(sample) : null;
-  const hasError = fieldState.invalid && fieldState.isTouched;
+  const hasError = fieldState.invalid && (fieldState.isTouched || formState.isSubmitted);
+  // A required pattern left empty: Save is refused, and the field says why.
+  const missing = hasError && isRequired && pattern.trim() === '';
 
   return (
     <div>
@@ -44,7 +50,12 @@ export function RegexInput({ label, help, ...inputProps }: RegexInputProps) {
         className={`font-mono ${hasError || compileError ? 'border-destructive' : ''}`}
       />
       {help && <p className="mt-1 text-xs text-muted-foreground">{help}</p>}
-      {compileError && <p className="mt-1 text-xs text-destructive">Regex error: {compileError}</p>}
+      {missing && <p className="mt-1 text-xs text-destructive">{translate('ra.validation.required')}</p>}
+      {reason && (
+        <p className="mt-1 text-xs text-destructive" data-i18n-key={compileError?.key === 'browser' ? undefined : `app.regex.${compileError?.key}`}>
+          {translate('app.regex.error', { problem: reason, _: REGEX_MESSAGES.error })}
+        </p>
+      )}
       <div className="mt-2 flex items-center gap-2">
         <Input
           type="text"

@@ -71,9 +71,12 @@ async function validPostalCode(page: Page): Promise<string> {
       || [getConfig?.('CORE_POSTAL_CONFIGS'), getConfig?.('CORE_POSTAL_CODE_CONFIGS')].find((c: any) => c?.postalCodePattern)?.postalCodePattern
       || '^[0-9]{5}$';
   });
-  const digits = String(pattern).match(/^\^?\[0-9\]\{\s*(\d+)\s*\}\$?$/)?.[1];
-  if (!digits) throw new Error(`Postal rule ${pattern} is not an N-digit rule; extend validPostalCode for it`);
-  return '1'.padEnd(Number(digits), '0');
+  // A leading single-digit class counts as one more digit (India's ^[1-9][0-9]{5}$ is 6), as in the app.
+  const m = String(pattern).match(/^\^?(\[(?:\d(?:-\d)?)+\])?\[0-9\]\{\s*(\d+)\s*\}\$?$/);
+  const digits = m ? Number(m[2]) + (m[1] ? 1 : 0) : null;
+  if (!m || !digits) throw new Error(`Postal rule ${pattern} is not an N-digit rule; extend validPostalCode for it`);
+  // Start with a digit the leading class allows, e.g. 2 for [2-9].
+  return (m[1] ? m[1].charAt(1) : '1').padEnd(digits, '0');
 }
 
 

@@ -19,7 +19,7 @@ function isDuplicateActiveFlag(key: string, value: unknown): boolean {
   return DUPLICATE_ACTIVE_KEYS.includes(key) && typeof value === 'boolean';
 }
 
-function MdmsEditFields() {
+export function MdmsEditFields() {
   const resource = useResourceContext() ?? '';
   const config = getResourceConfig(resource);
   const idField = config?.idField ?? 'id';
@@ -49,7 +49,9 @@ function MdmsEditFields() {
         const spec = descriptor?.fields.find((f) => f.path === path);
         if (!spec || spec.hidden === 'edit' || spec.hidden === 'always') return null;
         if (spec.widget === 'boolean' && DUPLICATE_ACTIVE_KEYS.includes(path)) return null;
-        return <WidgetForFieldSpec key={path} spec={spec} source={path} />;
+        // The record's key is one of its x-unique fields, and mdms-v2 refuses an update that changes one
+        // (UNIQUE_KEY_UPDATE_ERR, #1252), so it is shown but can't be edited, as in the generic loop below.
+        return <WidgetForFieldSpec key={path} spec={spec} source={path} readOnly={path === idField} />;
       })}
 
       {topLevelKeys.map((key) => {

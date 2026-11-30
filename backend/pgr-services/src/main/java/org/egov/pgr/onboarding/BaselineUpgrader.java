@@ -28,6 +28,8 @@ public class BaselineUpgrader {
     static final int MAX_FAILURES = 30;
     /** Progress key naming the step, schema or record being worked on: where a failure happened. */
     static final String AT = "at";
+    /** Progress key holding the seed version the progress was saved for. */
+    static final String TARGET = "target";
     /** Role-action grants a later seed removed, as role code to action id; the upgrade deactivates them. */
     static final Map<String, Integer> REVOKED_GRANTS = Map.of("CSR", 605);
     static final String ROLE_ACTIONS = "ACCESSCONTROL-ROLEACTIONS.roleactions";
@@ -56,6 +58,16 @@ public class BaselineUpgrader {
         if (claim.isEmpty()) return false;
         String tenant = claim.get().get("tenantId").toString(), from = claim.get().get("seedVersion").toString();
         var progress = (Map<String, Object>) claim.get().get("progress");
+        // Progress outlives a deploy, but a step finished for an older seed didn't write what this one adds (v19's
+        // postal rule and Form Validations grants are in "records"). Progress saved for another seed, or before the
+        // seed version was kept, is dropped and every step runs again; each one only writes what is missing. A cache
+        // bust still owed for messages already written is kept.
+        if (!seed.version().equals(String.valueOf(progress.get(TARGET)))) {
+            boolean bustOwed = Boolean.TRUE.equals(progress.get("localizationChanged"));
+            progress.clear();
+            if (bustOwed) progress.put("localizationChanged", true);
+            progress.put(TARGET, seed.version());
+        }
         progress.put(AT, "start");
         try {
             upgrade(tenant, Integer.parseInt(from), progress, token);
@@ -128,6 +140,13 @@ public class BaselineUpgrader {
         for (JsonNode workflow : seed.workflows()) steps.ensureWorkflow(scope, tenant, workflow);
         steps.ensureIdFormat(scope, signup);
         steps.ensureMobileRule(scope, signup);
+        // v19 (#2787): workspaces made earlier have no postal rule and use the deployment's pattern. A rule the admin
+        // already has is left as it is, and one they switched off stays off.
+        try { steps.ensurePostalRule(scope, signup); }
+        catch (OnboardingFailure failure) {
+            if (!"BASELINE_RECORD_INACTIVE".equals(failure.getCode())) throw failure;
+            kept.add("inactive:" + OnboardingSteps.FORM_VALIDATIONS + ":postalCode");
+        }
         steps.ensureDashboardConfig(scope, signup);
     }
 

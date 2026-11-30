@@ -114,6 +114,36 @@ public class BaselineUpgraderTest {
 
     private void upgrade() { upgrader.upgrade("walkone", 1, new LinkedHashMap<>(), UUID.randomUUID()); }
 
+    private static final String POSTAL = "walkone|common-masters.FormValidations|postalCode";
+    private static final String POSTAL_CREATE = "create:common-masters.FormValidations:postalCode";
+
+    /** v19 (#2787): a workspace made before it uses the deployment's postal pattern until it gets its country's rule. */
+    @Test public void workspaceFromBeforeV18GetsItsCountryPostalRule() {
+        upgrader.upgrade("walkone", 17, new LinkedHashMap<>(), UUID.randomUUID());
+        assertEquals(mapper.valueToTree(Map.of("fieldType", "postalCode", "regex", "^[0-9]{5}$")), rows.get(POSTAL).path("data"));
+        assertTrue(rows.get(POSTAL).path("isActive").asBoolean());
+        assertEquals(List.of(), finished.get("kept")); assertEquals(seed.version(), finished.get("to"));
+    }
+
+    @Test public void aPostalRuleTheAdminChangedIsLeftAsIs() {
+        put("common-masters.FormValidations", "postalCode", Map.of("fieldType", "postalCode", "regex", "^[0-9]{5}(-[0-9]{4})?$"));
+        upgrader.upgrade("walkone", 17, new LinkedHashMap<>(), UUID.randomUUID());
+        assertEquals("^[0-9]{5}(-[0-9]{4})?$", rows.get(POSTAL).path("data").path("regex").asText());
+        assertFalse(writes.toString(), writes.stream().anyMatch(w -> w.contains("common-masters.FormValidations")));
+        verify(workspaces).finishUpgrade(eq("walkone"), any(), eq(seed.version()), any(), anyLong());
+    }
+
+    /** An admin who switched the rule off (back to the deployment's pattern) keeps it off, and the upgrade still finishes. */
+    @Test public void aPostalRuleTheAdminSwitchedOffStaysOffAndTheUpgradeFinishes() {
+        put("common-masters.FormValidations", "postalCode", Map.of("fieldType", "postalCode", "regex", "^[0-9]{5}$"));
+        ((com.fasterxml.jackson.databind.node.ObjectNode) rows.get(POSTAL)).put("isActive", false);
+        upgrader.upgrade("walkone", 17, new LinkedHashMap<>(), UUID.randomUUID());
+        assertFalse(rows.get(POSTAL).path("isActive").asBoolean(true));
+        assertFalse(writes.toString(), writes.stream().anyMatch(w -> w.contains("common-masters.FormValidations")));
+        assertEquals(List.of("inactive:common-masters.FormValidations:postalCode"), finished.get("kept"));
+        verify(workspaces).finishUpgrade(eq("walkone"), any(), eq(seed.version()), any(), anyLong());
+    }
+
     @Test public void v1WorkspaceReceivesTheV2RecordsLanguagesAndNameKeys() {
         upgrade();
         assertTrue(writes.contains("create:ACCESSCONTROL-ACTIONS-TEST.actions-test:4560"));
@@ -124,7 +154,9 @@ public class BaselineUpgraderTest {
         assertEquals("Walk One", messages.get("walkone|en_IN|rainmaker-common|TENANT_TENANTS_WALKONE"));
         assertTrue(writes.contains("localization:/localization/messages/cache-bust"));
         assertFalse("existing pack messages are not rewritten", writes.stream().anyMatch(w -> w.startsWith("upsert:en_IN:") && !w.endsWith("TENANT_TENANTS_WALKONE")));
-        assertFalse("existing records are not rewritten", writes.stream().anyMatch(w -> w.startsWith("create:") && !w.contains("4560")));
+        // v19 adds the workspace's postal rule, the one record besides the 4560 grants a v1 workspace lacks (#2787).
+        assertTrue(writes.contains(POSTAL_CREATE));
+        assertFalse("existing records are not rewritten", writes.stream().anyMatch(w -> w.startsWith("create:") && !w.contains("4560") && !w.equals(POSTAL_CREATE)));
         assertEquals(List.of(), finished.get("kept")); assertEquals("1", finished.get("from")); assertEquals(seed.version(), finished.get("to"));
         verify(workspaces).finishUpgrade(eq("walkone"), any(), eq(seed.version()), any(), anyLong());
     }
@@ -198,9 +230,9 @@ public class BaselineUpgraderTest {
         for (String schema : catalog) assertTrue(schema, writes.contains("schema:" + schema));
         long expected = 0; for (JsonNode row : seed.records()) if (catalog.contains(row.path("schemaCode").asText())) expected++;
         assertEquals(expected, writes.stream().filter(w -> catalog.stream().anyMatch(c -> w.startsWith("create:" + c + ":"))).count());
-        // The fixture's workspace also predates the 4560 grants (v2), which the same pass creates.
+        // The fixture's workspace also predates the 4560 grants (v2) and the postal rule (v19), which the same pass creates.
         assertFalse("existing records are not rewritten", writes.stream().anyMatch(w -> w.startsWith("create:") && !w.contains("4560")
-                && catalog.stream().noneMatch(c -> w.startsWith("create:" + c + ":"))));
+                && !w.equals(POSTAL_CREATE) && catalog.stream().noneMatch(c -> w.startsWith("create:" + c + ":"))));
         assertEquals("15", finished.get("from")); assertEquals(seed.version(), finished.get("to"));
         DashboardCatalogProbe.assertPublicDashboardServed(rows, "walkone", mapper);
     }
@@ -244,12 +276,59 @@ public class BaselineUpgraderTest {
 
     @Test public void lostLeaseStopsBeforeTheNextWrite() {
         when(workspaces.claimUpgrade(anyLong(), any(), anyLong(), anyLong())).thenReturn(Optional.of(new LinkedHashMap<>(Map.of(
-                "tenantId", "walkone", "seedVersion", "1", "progress", new LinkedHashMap<>(Map.of("records", "DONE", "localization-packs", "DONE"))))));
+                "tenantId", "walkone", "seedVersion", "1", "progress", new LinkedHashMap<>(Map.of(BaselineUpgrader.TARGET, seed.version(),
+                        "records", "DONE", "localization-packs", "DONE"))))));
         when(workspaces.upgradeCheckpoint(anyString(), any(), anyMap(), anyLong(), anyLong())).thenReturn(false);
         assertTrue(upgrader.upgradeNext());
         assertEquals("only the StateInfo write before the failed checkpoint", List.of("update:common-masters.StateInfo:walkone"), writes);
         verify(workspaces, never()).retryUpgrade(anyString(), any(), anyString(), anyBoolean(), anyString(), anyInt(), anyLong());
         verify(workspaces, never()).finishUpgrade(anyString(), any(), anyString(), any(), anyLong());
+    }
+
+    private void claimWithProgress(Map<String, Object> progress) {
+        when(workspaces.claimUpgrade(anyLong(), any(), anyLong(), anyLong())).thenReturn(Optional.of(new LinkedHashMap<>(Map.of(
+                "tenantId", "walkone", "seedVersion", "16", "progress", new LinkedHashMap<>(progress)))));
+    }
+
+    /**
+     * #2787 review: an upgrade that finished "records" and then failed resumed on newer code with records=DONE, so a
+     * workspace could be stamped v19 without the postal rule. Progress saved for another seed is dropped.
+     */
+    @Test public void progressSavedForAnOlderSeedIsDroppedSoTheNewRecordsAreWritten() {
+        claimWithProgress(Map.of(BaselineUpgrader.TARGET, "17", "records", "DONE"));
+        assertTrue(upgrader.upgradeNext());
+        assertTrue(writes.toString(), writes.contains(POSTAL_CREATE));
+        verify(workspaces).finishUpgrade(eq("walkone"), any(), eq(seed.version()), any(), anyLong());
+        // The checkpoints record the seed they are for, so a resume on this seed keeps them.
+        verify(workspaces, atLeastOnce()).upgradeCheckpoint(eq("walkone"), any(),
+                argThat(saved -> seed.version().equals(saved.get(BaselineUpgrader.TARGET))), anyLong(), anyLong());
+
+        // Progress from before the seed version was kept counts as another seed.
+        rows.remove(POSTAL); writes.clear(); reset(workspaces);
+        when(workspaces.upgradeCheckpoint(anyString(), any(), anyMap(), anyLong(), anyLong())).thenReturn(true);
+        when(workspaces.holdsUpgrade(anyString(), any(), anyLong())).thenReturn(true);
+        when(workspaces.finishUpgrade(anyString(), any(), anyString(), any(), anyLong())).thenReturn(true);
+        claimWithProgress(Map.of("records", "DONE", "localization-packs", "DONE"));
+        assertTrue(upgrader.upgradeNext());
+        assertTrue(writes.toString(), writes.contains(POSTAL_CREATE));
+    }
+
+    @Test public void progressSavedForThisSeedResumesWhereItStopped() {
+        rows.remove(POSTAL);
+        claimWithProgress(Map.of(BaselineUpgrader.TARGET, seed.version(), "records", "DONE"));
+        assertTrue(upgrader.upgradeNext());
+        assertFalse("records is not run again", writes.stream().anyMatch(w -> w.startsWith("create:") || w.startsWith("schema:")));
+        verify(workspaces).finishUpgrade(eq("walkone"), any(), eq(seed.version()), any(), anyLong());
+    }
+
+    /** Messages written before the progress was dropped still get their cache bust, though nothing is left to write. */
+    @Test public void aCacheBustOwedFromDroppedProgressStillRuns() {
+        // The earlier run already wrote the en_IN name key, so the packs step has nothing left to write.
+        message("walkone", "en_IN", "rainmaker-common", "TENANT_TENANTS_WALKONE", "Walk One");
+        claimWithProgress(Map.of(BaselineUpgrader.TARGET, "17", "records", "DONE", "localization-packs", "DONE", "localizationChanged", true));
+        assertTrue(upgrader.upgradeNext());
+        assertFalse(writes.toString(), writes.stream().anyMatch(w -> w.startsWith("upsert:") || w.startsWith("delete:")));
+        assertTrue(writes.toString(), writes.contains("localization:/localization/messages/cache-bust"));
     }
 
     @Test public void failuresBackOffAndDisabledUpgraderClaimsNothing() {
