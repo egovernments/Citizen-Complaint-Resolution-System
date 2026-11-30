@@ -12,6 +12,7 @@ import org.egov.pgr.util.MDMSUtils;
 import org.egov.pgr.util.PGRUtils;
 import org.egov.pgr.validator.ServiceRequestValidator;
 import org.egov.pgr.web.models.AuditDetails;
+import org.egov.pgr.web.models.ExtendedAttributes;
 import org.egov.pgr.web.models.RequestSearchCriteria;
 import org.egov.pgr.web.models.Service;
 import org.egov.pgr.web.models.ServiceWrapper;
@@ -26,6 +27,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -93,6 +95,37 @@ class PGRServiceTest {
         assertEquals(1, result.size());
         verify(repository).getServiceWrappers(criteria, scope);
         verify(searchAccessPolicyService).enforce(requestInfo, "pg.city", scope, List.of(wrapper));
+    }
+
+    @Test
+    void plainSearchWithoutTenantIdReadsMdmsConfigFromARequestedTenantNotTheHomeTenant() {
+        RequestInfo requestInfo = requestInfo("admin-1", "SUPERUSER", "ke");
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder()
+                .tenantIds(new HashSet<>(List.of("pg.cityb", "pg.citya"))).build();
+        ServiceWrapper wrapper = wrapperWithCategory("GENERAL");
+
+        when(repository.getServiceWrappers(criteria)).thenReturn(new ArrayList<>(List.of(wrapper)));
+        when(workflowService.enrichWorkflow(eq(requestInfo), anyList())).thenAnswer(inv -> inv.getArgument(1));
+
+        pgrService.plainSearch(requestInfo, criteria);
+
+        verify(mdmsUtils).fetchComplaintTemplateTypeConfig(requestInfo, "pg.citya", "GENERAL");
+        verify(mdmsUtils, never()).fetchComplaintTemplateTypeConfig(any(), eq("ke"), any());
+    }
+
+    @Test
+    void plainSearchWithTenantIdReadsMdmsConfigFromThatTenant() {
+        RequestInfo requestInfo = requestInfo("admin-1", "SUPERUSER", "ke");
+        RequestSearchCriteria criteria = RequestSearchCriteria.builder()
+                .tenantId("pg").tenantIds(new HashSet<>(List.of("pg.citya"))).build();
+        ServiceWrapper wrapper = wrapperWithCategory("GENERAL");
+
+        when(repository.getServiceWrappers(criteria)).thenReturn(new ArrayList<>(List.of(wrapper)));
+        when(workflowService.enrichWorkflow(eq(requestInfo), anyList())).thenAnswer(inv -> inv.getArgument(1));
+
+        pgrService.plainSearch(requestInfo, criteria);
+
+        verify(mdmsUtils).fetchComplaintTemplateTypeConfig(requestInfo, "pg", "GENERAL");
     }
 
     @Test
@@ -192,5 +225,13 @@ class PGRServiceTest {
                 .auditDetails(AuditDetails.builder().createdTime(1L).build())
                 .build();
         return ServiceWrapper.builder().service(service).build();
+    }
+
+    private ServiceWrapper wrapperWithCategory(String caseRelatedTo) {
+        ServiceWrapper wrapper = wrapper("citizen-1");
+        ExtendedAttributes extendedAttributes = new ExtendedAttributes();
+        extendedAttributes.setCaseRelatedTo(caseRelatedTo);
+        wrapper.getService().setExtendedAttributes(extendedAttributes);
+        return wrapper;
     }
 }
