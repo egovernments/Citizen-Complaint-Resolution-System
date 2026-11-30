@@ -68,8 +68,19 @@ function staticCalls(): Map<string, string> {
 const RETIRED: Record<string, string> = {
   'employees.signs_in_as': 'They sign in as %{username}.',
   'bulk_employees.got_account': 'User account (username: employee code)',
+  // The employee upload's results list every row to fix by number now (#2799, #2800).
+  'bulk_employees.more_errors': '...and %{smart_count} more errors',
+  'bulk_employees.check_failures': 'Check the failure list below and retry the failed rows.',
+  'bulk_employees.failed_rows': 'Failed rows:',
+  // Its banner counts every row still to fix, refused or failed, as "%{created} created, %{smart_count} still to fix".
+  'bulk_employees.some_created': 'Created %{created}, %{failed} failed',
+  'bulk_employees.none_created': 'No employees created — %{failed} failed',
   // #2775: the reference moved to small print under the message.
   'signup.error_reference': 'Something went wrong on our side. Try again, and if it keeps happening, contact support with reference %{code}.',
+  // Save and continue no longer tries them again: Retry does, and geography.not_saved_retry_* says so (#2795).
+  'geography.save_retry': 'They are still in the list below: Save and continue tries them again.',
+  // A count only; geography.not_saved_retry_* now names each area and the server's reason (#2795).
+  'geography.create_failures': '%{count} boundaries failed to create.',
   // #2802: the rule now says the code must start with a letter or digit (signup.account_code_rule).
   'signup_fields.account_code': 'The account code must be 2 to 32 characters, using A–Z, 0–9 and hyphens.',
   // A department in use can't be removed any more (#2797), so the confirmation says so under a new key.
