@@ -78,7 +78,7 @@ local_resource('remote-health',
 # ======================================================================
 
 # ==================== PGR Services (Java) ====================
-# Requires: JDK 17, Maven
+# Requires: JDK 25, Maven
 #
 # local_resource('pgr-services',
 #     serve_cmd='cd ' + CCRS_PATH + '/backend/pgr-services && mvn spring-boot:run -DskipTests',

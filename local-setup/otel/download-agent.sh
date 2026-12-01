@@ -22,7 +22,11 @@
 
 set -euo pipefail
 
-AGENT_VERSION="${OTEL_AGENT_VERSION:-2.11.0}"
+# 2.33.1, not 2.11.0: on a Java 25 JVM (pgr-services, novu-bridge, user-preferences,
+# config-service, default-data-handler) 2.11.0 loads, logs its version and then emits no
+# spans at all, with no error. 2.33.1 instruments Java 25 and still supports Java 8+.
+# Keep devops/deploy-as-code/charts/common/values.yaml (otel.agentImage) on the same version.
+AGENT_VERSION="${OTEL_AGENT_VERSION:-2.33.1}"
 AGENT_JAR="opentelemetry-javaagent.jar"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEST="$SCRIPT_DIR/$AGENT_JAR"

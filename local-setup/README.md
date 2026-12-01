@@ -58,16 +58,14 @@ For Options A and B:
 | [Tilt](https://docs.tilt.dev/install.html) | [See Tilt install section](#step-1-install-tilt) | Only if using Option B |
 | [Node.js 20+](https://nodejs.org/en/download/) (with npm) | [Download](https://nodejs.org/) | Running Postman tests with Newman (`npx`); the live-reload UI dev server (Tilt `ui-dev`) |
 | [Python 3.8+](https://www.python.org/downloads/) | [Download](https://www.python.org/downloads/) | Running the CI dataloader script |
-| **JDK 17 or 21** | [Temurin 17](https://adoptium.net/temurin/releases/?version=17) | Hot reload for PGR Java code (default `Tiltfile` only) — see note below |
+| **JDK 25** | [Temurin 25](https://adoptium.net/temurin/releases/?version=25) | Hot reload for PGR Java code (default `Tiltfile` only) — see note below |
 | [Maven](https://maven.apache.org/download.cgi) + `unzip` + `rsync` | [Download](https://maven.apache.org/download.cgi) | Hot reload for PGR Java code (default `Tiltfile` only). Validated with Maven 3.8.7 |
 
-> **JDK version matters.** `backend/pgr-services` sets `<java.version>17</java.version>` and builds only on
-> **JDK 17 or 21**. JDK 23 and 25 fail: Lombok 1.18.30 (inherited from the Spring Boot 3.2.2 parent) cannot
-> run on their compiler internals, so every `@Builder`-generated method silently disappears and the build
-> dies with dozens of `cannot find symbol: method builder()` errors. The error never mentions Lombok or
-> your JDK, so it is easy to misread as broken source.
+> **JDK version matters.** `backend/pgr-services` sets `<java.version>25</java.version>` (Spring Boot 4.2)
+> and builds only on **JDK 25** or newer. An older JDK stops at compile time, saying release or target 25
+> is not supported.
 >
-> Ubuntu's `default-jdk` may be newer than 21. Check with `mvn -version` (it reports the JDK Maven actually
+> Ubuntu's `default-jdk` may be older than 25. Check with `mvn -version` (it reports the JDK Maven actually
 > uses, which is what matters — not `java -version`), and switch with
 > `sudo update-alternatives --config java` if needed.
 
@@ -201,7 +199,7 @@ tilt up -f Tiltfile.db-dump
 | File | Use the `-f` flag | What it does |
 |------|-------------------|-------------|
 | `Tiltfile.db-dump` | `tilt up -f Tiltfile.db-dump` | Pre-built images only. No local toolchain needed. Best for getting started. |
-| `Tiltfile` | `tilt up` (default) | Builds PGR from `backend/pgr-services` with hot reload, plus an optional live-reload UI dev server. Needs JDK 17/21, Maven, `unzip` and `rsync`; Node 20 + npm for the UI server. `TILT_CI=1 tilt up` runs it with pre-built images instead (what CI does). |
+| `Tiltfile` | `tilt up` (default) | Builds PGR from `backend/pgr-services` with hot reload, plus an optional live-reload UI dev server. Needs JDK 25, Maven, `unzip` and `rsync`; Node 20 + npm for the UI server. `TILT_CI=1 tilt up` runs it with pre-built images instead (what CI does). |
 
 ### Step 3: Open the Tilt dashboard
 
@@ -245,7 +243,7 @@ tilt up    # uses the default Tiltfile with hot reload
 
 The first `tilt up` runs a full `mvn package` of PGR before anything starts, which takes a few minutes.
 
-**PGR Services (Java)**: needs JDK 17/21, Maven, `unzip` and `rsync`.
+**PGR Services (Java)**: needs JDK 25, Maven, `unzip` and `rsync`.
 - Edit files in `backend/pgr-services/src/main/java/...`
 - The `pgr-compile` resource rebuilds the jar. Tilt then copies the changed files into the running
   `pgr-services` container and restarts it, with no image rebuild. Expect about 30 seconds from save

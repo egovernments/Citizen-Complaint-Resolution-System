@@ -19,3 +19,8 @@
 #   sha256sum opentelemetry-javaagent.jar     # record it here only if the
 #                                             # signature verified
 4cff4ab46179260a61fc0d884f3f170cfbd9d2962dd260be2cff31262d0c7618  2.11.0
+# 2.33.1: .asc verified (VALIDSIG 3F05DDA9F317301E927136D417A27CE7A60FF5F0, signed
+# 2026-10-26); the digest also matches Maven Central's published .sha256 for
+# io.opentelemetry.javaagent:opentelemetry-javaagent:2.33.1 and the /javaagent.jar in
+# ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.33.1.
+e43a270df53c6f423e0ab157be9c27ccc01d5dc3232e162fe54777573db2f149  2.33.1

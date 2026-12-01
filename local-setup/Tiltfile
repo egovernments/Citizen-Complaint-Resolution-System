@@ -33,9 +33,10 @@ else:
     for tool in ['mvn', 'unzip', 'rsync']:
         if 'not_found' in str(local('which ' + tool + ' || echo "not_found"', quiet=True)):
             fail('''
-''' + tool + ''' not found! Local development with PGR hot reload needs Maven (JDK 17 or 21), unzip and rsync:
+''' + tool + ''' not found! Local development with PGR hot reload needs Maven on a JDK 25, unzip and rsync:
   - macOS: brew install maven (unzip and rsync ship with macOS)
   - Ubuntu: sudo apt install maven unzip rsync
+  pgr-services compiles for Java 25 (Spring Boot 4.2); check `mvn -v` reports Java 25.
 
 Or run without hot reload (pre-built images only):
   tilt up -f Tiltfile.db-dump
@@ -73,7 +74,7 @@ Or run without hot reload (pre-built images only):
         # registry image's start.sh. A bare `java` ENTRYPOINT ignored it and sized the heap
         # off the container limit instead.
         dockerfile_contents='''
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 WORKDIR /app
 COPY . /app
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -cp .:BOOT-INF/lib/*:BOOT-INF/classes org.egov.pgr.PGRApp"]

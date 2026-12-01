@@ -139,7 +139,8 @@ else:
     maven_check = str(local('which mvn || echo "not_found"', quiet=True))
     if 'not_found' in maven_check:
         fail('''
-Maven not found! For local development with hot reload, install Maven:
+Maven not found! For local development with hot reload, install Maven on a JDK 25
+(pgr-services compiles for Java 25; check `mvn -v` reports Java 25):
   - macOS: brew install maven
   - Ubuntu: sudo apt install maven
 
@@ -165,7 +166,7 @@ Or run in CI mode without hot reload:
         'pgr-services-dev',
         context=PGR_PATH + '/target/extracted',
         dockerfile_contents='''
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 WORKDIR /app
 COPY . /app
 ENTRYPOINT ["java", "-cp", ".:BOOT-INF/lib/*:BOOT-INF/classes", "org.egov.pgr.PGRApp"]
