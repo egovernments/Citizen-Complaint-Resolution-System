@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/mdms-v2/schema/v1/_create"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "ResponseInfo": null,
+      "SchemaDefinitions": []
+    }
+  }
+}

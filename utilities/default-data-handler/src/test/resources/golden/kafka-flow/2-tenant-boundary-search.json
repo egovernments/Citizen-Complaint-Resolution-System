@@ -1,0 +1,35 @@
+{
+  "RequestInfo" : {
+    "apiId" : "Rainmaker",
+    "ver" : null,
+    "ts" : 1700000000000,
+    "action" : null,
+    "did" : null,
+    "key" : null,
+    "msgId" : "k-1",
+    "authToken" : null,
+    "correlationId" : null,
+    "plainAccessRequest" : null,
+    "userInfo" : {
+      "id" : null,
+      "userName" : null,
+      "name" : null,
+      "type" : null,
+      "mobileNumber" : null,
+      "emailId" : null,
+      "roles" : null,
+      "tenantId" : null,
+      "uuid" : "40dceade-992d-4a8f-8243-19dda76a4171"
+    }
+  },
+  "MdmsCriteria" : {
+    "tenantId" : "ddhsched",
+    "ids" : null,
+    "uniqueIdentifiers" : null,
+    "schemaCode" : "egov-location.TenantBoundary",
+    "filters" : null,
+    "isActive" : null,
+    "offset" : 0,
+    "limit" : 100
+  }
+}

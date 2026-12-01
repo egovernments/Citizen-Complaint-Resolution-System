@@ -21,6 +21,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Service
@@ -97,7 +98,8 @@ public class ElasticsearchUtil {
             log.debug("Record being indexed: {}", request);
 
             final HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON_UTF8);
+            // MediaType.APPLICATION_JSON_UTF8 is gone in Spring 7; same header value.
+            headers.setContentType(new MediaType(MediaType.APPLICATION_JSON, StandardCharsets.UTF_8));
             headers.add("Authorization", getESEncodedCredentials());
             final HttpEntity<String> entity = new HttpEntity<>(request, headers);
 

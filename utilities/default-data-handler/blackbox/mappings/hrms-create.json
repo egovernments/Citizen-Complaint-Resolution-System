@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/egov-hrms/employees/_create"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "ResponseInfo": null,
+      "Employees": [
+        {
+          "code": "EMP",
+          "user": {
+            "userName": "EMP-USER",
+            "name": "Stub Employee",
+            "tenantId": "stub",
+            "roles": []
+          }
+        }
+      ]
+    }
+  }
+}

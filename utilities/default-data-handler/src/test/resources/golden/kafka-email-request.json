@@ -1,0 +1,23 @@
+{
+  "requestInfo" : {
+    "apiId" : "Rainmaker",
+    "ver" : null,
+    "ts" : null,
+    "action" : null,
+    "did" : null,
+    "key" : null,
+    "msgId" : "e-1",
+    "authToken" : null,
+    "correlationId" : null,
+    "plainAccessRequest" : null,
+    "userInfo" : null
+  },
+  "email" : {
+    "emailTo" : [ "a@b.org" ],
+    "subject" : "Welcome",
+    "body" : "<b>hi</b>",
+    "fileStoreId" : null,
+    "tenantId" : "ddhmail",
+    "isHTML" : true
+  }
+}

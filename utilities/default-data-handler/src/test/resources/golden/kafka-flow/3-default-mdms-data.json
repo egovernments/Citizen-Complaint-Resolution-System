@@ -1,0 +1,29 @@
+{
+  "RequestInfo" : {
+    "apiId" : "Rainmaker",
+    "ver" : null,
+    "ts" : 1700000000000,
+    "action" : null,
+    "did" : null,
+    "key" : null,
+    "msgId" : "k-1",
+    "authToken" : null,
+    "correlationId" : null,
+    "plainAccessRequest" : null,
+    "userInfo" : {
+      "id" : null,
+      "userName" : null,
+      "name" : null,
+      "type" : null,
+      "mobileNumber" : null,
+      "emailId" : null,
+      "roles" : null,
+      "tenantId" : null,
+      "uuid" : "40dceade-992d-4a8f-8243-19dda76a4171"
+    }
+  },
+  "targetTenantId" : "ddhkafka",
+  "schemaCodes" : [ "RAINMAKER-PGR.ComplaintHierarchyDefinition", "RAINMAKER-PGR.ComplaintHierarchy", "RAINMAKER-PGR.EscalationConfig", "common-masters.Department", "common-masters.IdFormat", "common-masters.Designation", "egov-hrms.EmployeeDepartment", "egov-hrms.CommonFieldsConfig", "egov-hrms.CampaignAssignmentFieldsConfig", "egov-hrms.Degree", "egov-hrms.DeactivationReason", "egov-hrms.EmployeeStatus", "egov-hrms.EmployeeType", "egov-hrms.EmploymentTest", "egov-hrms.Specalization", "commonUiConfig.PrivacyPolicy", "sandbox-ui.ModuleMasterConfig", "common-masters.uiHomePage", "tenant.citymodule", "DIGIT-UI.ApiCachingSettings", "tenant.tenants", "common-masters.GenderType", "ACCESSCONTROL-ACTIONS-TEST.actions-test", "ACCESSCONTROL-ROLES.roles", "ACCESSCONTROL-ROLEACTIONS.roleactions", "DataSecurity.DecryptionABAC", "DataSecurity.EncryptionPolicy", "DataSecurity.MaskingPatterns", "DataSecurity.SecurityPolicy", "common-masters.FormValidations", "common-masters.AnalyticsProvider" ],
+  "onlySchemas" : false,
+  "defaultTenantId" : "ddhsched"
+}

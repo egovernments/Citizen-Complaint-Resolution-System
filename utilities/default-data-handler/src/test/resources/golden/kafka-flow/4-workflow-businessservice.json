@@ -1,0 +1,290 @@
+{
+  "RequestInfo" : {
+    "apiId" : "Rainmaker",
+    "ver" : ".01",
+    "ts" : 1513579888683,
+    "action" : "",
+    "did" : "1",
+    "key" : "",
+    "msgId" : "20170310130900|en_IN",
+    "authToken" : null,
+    "correlationId" : null,
+    "plainAccessRequest" : null,
+    "userInfo" : {
+      "id" : 73,
+      "userName" : null,
+      "name" : null,
+      "type" : "EMPLOYEE",
+      "mobileNumber" : null,
+      "emailId" : null,
+      "roles" : [ {
+        "id" : 2,
+        "name" : "Customer Support Representative",
+        "code" : null,
+        "tenantId" : null
+      } ],
+      "tenantId" : null,
+      "uuid" : "uuid"
+    }
+  },
+  "BusinessServices" : [ {
+    "tenantId" : "ddhkafka",
+    "businessService" : "PGR",
+    "business" : "pgr-services",
+    "businessServiceSla" : 432000000,
+    "states" : [ {
+      "auditDetails" : null,
+      "uuid" : null,
+      "tenantId" : "{tenantid}",
+      "businessServiceId" : null,
+      "sla" : null,
+      "state" : null,
+      "applicationStatus" : null,
+      "docUploadRequired" : false,
+      "isStartState" : true,
+      "isTerminateState" : false,
+      "isStateUpdatable" : true,
+      "actions" : [ {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "ce08d758-1788-4b56-b1ec-91db449d41a4",
+        "action" : "APPLY",
+        "nextState" : "PENDINGFORASSIGNMENT",
+        "roles" : [ "CITIZEN", "CSR" ]
+      } ]
+    }, {
+      "auditDetails" : null,
+      "uuid" : null,
+      "tenantId" : "{tenantid}",
+      "businessServiceId" : null,
+      "sla" : null,
+      "state" : "PENDINGFORASSIGNMENT",
+      "applicationStatus" : "PENDINGFORASSIGNMENT",
+      "docUploadRequired" : false,
+      "isStartState" : false,
+      "isTerminateState" : false,
+      "isStateUpdatable" : false,
+      "actions" : [ {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGFORASSIGNMENT",
+        "action" : "COMMENT",
+        "nextState" : "PENDINGFORASSIGNMENT",
+        "roles" : [ "CITIZEN" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGFORASSIGNMENT",
+        "action" : "ASSIGN",
+        "nextState" : "PENDINGATLME",
+        "roles" : [ "GRO", "PGR_VIEWER" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGFORASSIGNMENT",
+        "action" : "REJECT",
+        "nextState" : "REJECTED",
+        "roles" : [ "GRO", "PGR_VIEWER" ]
+      } ]
+    }, {
+      "auditDetails" : null,
+      "uuid" : null,
+      "tenantId" : "{tenantid}",
+      "businessServiceId" : null,
+      "sla" : 300000,
+      "state" : "PENDINGFORREASSIGNMENT",
+      "applicationStatus" : "PENDINGFORREASSIGNMENT",
+      "docUploadRequired" : false,
+      "isStartState" : false,
+      "isTerminateState" : false,
+      "isStateUpdatable" : false,
+      "actions" : [ {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGFORREASSIGNMENT",
+        "action" : "COMMENT",
+        "nextState" : "PENDINGFORREASSIGNMENT",
+        "roles" : [ "CITIZEN" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGFORREASSIGNMENT",
+        "action" : "REJECT",
+        "nextState" : "REJECTED",
+        "roles" : [ "GRO", "PGR_VIEWER" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGFORREASSIGNMENT",
+        "action" : "ASSIGN",
+        "nextState" : "PENDINGATLME",
+        "roles" : [ "GRO", "PGR_VIEWER" ]
+      } ]
+    }, {
+      "auditDetails" : null,
+      "uuid" : null,
+      "tenantId" : "{tenantid}",
+      "businessServiceId" : null,
+      "sla" : 300000,
+      "state" : "PENDINGATLME",
+      "applicationStatus" : "PENDINGATLME",
+      "docUploadRequired" : false,
+      "isStartState" : false,
+      "isTerminateState" : false,
+      "isStateUpdatable" : false,
+      "actions" : [ {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGATLME",
+        "action" : "REASSIGN",
+        "nextState" : "PENDINGFORREASSIGNMENT",
+        "roles" : [ "PGR_LME", "PGR_VIEWER" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGATLME",
+        "action" : "COMMENT",
+        "nextState" : "PENDINGATLME",
+        "roles" : [ "CITIZEN" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGATLME",
+        "action" : "RESOLVE",
+        "nextState" : "RESOLVED",
+        "roles" : [ "PGR_LME", "PGR_VIEWER" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "PENDINGATLME",
+        "action" : "ESCALATE",
+        "nextState" : "PENDINGATLME",
+        "roles" : [ "PGR_LME", "PGR_VIEWER", "SYSTEM" ]
+      } ]
+    }, {
+      "auditDetails" : null,
+      "uuid" : null,
+      "tenantId" : "{tenantid}",
+      "businessServiceId" : null,
+      "sla" : 300000,
+      "state" : "REJECTED",
+      "applicationStatus" : "REJECTED",
+      "docUploadRequired" : false,
+      "isStartState" : false,
+      "isTerminateState" : true,
+      "isStateUpdatable" : false,
+      "actions" : [ {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "REJECTED",
+        "action" : "COMMENT",
+        "nextState" : "REJECTED",
+        "roles" : [ "CITIZEN" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "REJECTED",
+        "action" : "REOPEN",
+        "nextState" : "PENDINGFORASSIGNMENT",
+        "roles" : [ "CFC", "CITIZEN", "CSR", "PGR_VIEWER" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "REJECTED",
+        "action" : "RATE",
+        "nextState" : "CLOSEDAFTERREJECTION",
+        "roles" : [ "CFC", "CITIZEN" ]
+      } ]
+    }, {
+      "auditDetails" : null,
+      "uuid" : null,
+      "tenantId" : "{tenantid}",
+      "businessServiceId" : null,
+      "sla" : 300000,
+      "state" : "RESOLVED",
+      "applicationStatus" : "RESOLVED",
+      "docUploadRequired" : false,
+      "isStartState" : false,
+      "isTerminateState" : true,
+      "isStateUpdatable" : false,
+      "actions" : [ {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "RESOLVED",
+        "action" : "RATE",
+        "nextState" : "CLOSEDAFTERRESOLUTION",
+        "roles" : [ "CFC", "CITIZEN" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "RESOLVED",
+        "action" : "REOPEN",
+        "nextState" : "PENDINGFORASSIGNMENT",
+        "roles" : [ "CFC", "CITIZEN", "CSR", "PGR_VIEWER" ]
+      }, {
+        "auditDetails" : null,
+        "uuid" : null,
+        "tenantId" : "{tenantid}",
+        "currentState" : "RESOLVED",
+        "action" : "COMMENT",
+        "nextState" : "RESOLVED",
+        "roles" : [ "CITIZEN" ]
+      } ]
+    }, {
+      "auditDetails" : null,
+      "uuid" : null,
+      "tenantId" : "{tenantid}",
+      "businessServiceId" : null,
+      "sla" : null,
+      "state" : "CLOSEDAFTERREJECTION",
+      "applicationStatus" : "CLOSEDAFTERREJECTION",
+      "docUploadRequired" : false,
+      "isStartState" : false,
+      "isTerminateState" : true,
+      "isStateUpdatable" : false,
+      "actions" : null
+    }, {
+      "auditDetails" : null,
+      "uuid" : null,
+      "tenantId" : "{tenantid}",
+      "businessServiceId" : null,
+      "sla" : null,
+      "state" : "CLOSEDAFTERRESOLUTION",
+      "applicationStatus" : "CLOSEDAFTERRESOLUTION",
+      "docUploadRequired" : false,
+      "isStartState" : false,
+      "isTerminateState" : true,
+      "isStateUpdatable" : false,
+      "actions" : null
+    }, {
+      "auditDetails" : null,
+      "uuid" : null,
+      "tenantId" : "{tenantid}",
+      "businessServiceId" : null,
+      "sla" : null,
+      "state" : "CANCELLED",
+      "applicationStatus" : "CANCELLED",
+      "docUploadRequired" : false,
+      "isStartState" : false,
+      "isTerminateState" : true,
+      "isStateUpdatable" : false,
+      "actions" : null
+    } ]
+  } ]
+}

@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/user/users/_createnovalidate"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "responseInfo": null,
+      "user": [
+        {
+          "id": 1,
+          "uuid": "stub-user-uuid",
+          "userName": "stub-user",
+          "name": "Stub User",
+          "type": "EMPLOYEE",
+          "tenantId": "stub",
+          "createdDate": "01-01-2024 10:00:00",
+          "roles": [
+            {
+              "code": "SUPERUSER",
+              "name": "Super User",
+              "tenantId": "stub"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
