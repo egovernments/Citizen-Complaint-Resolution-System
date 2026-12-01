@@ -77,7 +77,7 @@ public class PreferenceValidator {
      * mapper is: {@code encoding/json} matched keys that way, so Go validated
      * a {@code "sms"} consent block just as it did {@code "SMS"}. This mapper
      * is built by hand and would not otherwise pick up
-     * {@code spring.jackson.mapper.accept-case-insensitive-properties}, which
+     * {@code spring.jackson2.mapper.accept-case-insensitive-properties}, which
      * would let a lower-cased channel carry an invalid status past validation
      * and into the table.
      */

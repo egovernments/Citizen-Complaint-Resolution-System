@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class RequestDeserializationTest {
 
-    /** Mirrors the application mapper: see spring.jackson.* in application.properties. */
+    /** Mirrors the application mapper: see spring.jackson2.* in application.properties. */
     private final ObjectMapper applicationMapper = JsonMapper.builder()
             .enable(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)

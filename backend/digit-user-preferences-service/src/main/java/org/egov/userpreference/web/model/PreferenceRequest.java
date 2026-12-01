@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
  * <p>The wrapper key is {@code RequestInfo} per the DIGIT standard, but
  * novu-bridge's {@code PreferenceServiceClient} posts {@code requestInfo} and
  * the Go service accepted it because {@code encoding/json} matches keys
- * case-insensitively. {@code spring.jackson.mapper.accept-case-insensitive-properties}
+ * case-insensitively. {@code spring.jackson2.mapper.accept-case-insensitive-properties}
  * restores that tolerance service-wide; the explicit {@link JsonAlias} keeps
  * this specific, in-production spelling working even for a mapper built
  * without that flag (as in a plain unit test).

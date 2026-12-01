@@ -14,7 +14,7 @@ A Spring Boot microservice that manages per-user notification preferences and co
 
 Before you proceed with the configuration, make sure the following prerequisites are met:
 
-- Java 17
+- Java 25 (Spring Boot 4.2)
 - PostgreSQL 12+
 
 ## Key Functionalities
@@ -225,6 +225,9 @@ mvn test
 
 # End-to-end acceptance run against a live instance; exits non-zero on failure
 BASE_URL=http://localhost:8080 ./test_apis.sh
+
+# Black-box run of a built jar against a throwaway PostgreSQL (Docker); see blackbox/README.md
+blackbox/run.sh eclipse-temurin:25-jre target/digit-user-preferences-service-2.0.0.jar /tmp/bb-out
 ```
 
 `mvn test` covers the API surface in-process against H2. `test_apis.sh` is the same contract asserted over real HTTP, and is what to run against a deployment — it also exercises paths H2 cannot, notably the `jsonb` and `uuid` column casts.

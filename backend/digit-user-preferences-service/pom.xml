@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -18,15 +18,26 @@
     <description>DIGIT User Preferences Service for per-user notification consent and language preferences</description>
 
     <properties>
-        <java.version>17</java.version>
-        <lombok.version>1.18.30</lombok.version>
+        <java.version>25</java.version>
+        <!-- lombok.version is no longer pinned here: Spring Boot 4.2.0 manages
+             1.18.48, the first line of Lombok releases that supports JDK 25.
+             The old pin (1.18.30) fails on it. -->
     </properties>
 
     <dependencies>
         <!-- Spring Boot Starters -->
+        <!-- spring-boot-starter-web is deprecated in Boot 4 in favour of this. Boot's Jackson 3
+             auto-configuration (spring-boot-starter-jackson) is excluded: the service stays on
+             Jackson 2, see spring-boot-jackson2 below. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-jackson</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -55,13 +66,31 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Flyway for DB migrations -->
+        <!-- Flyway for DB migrations. Boot 4 moved Flyway's auto-configuration
+             out of spring-boot-autoconfigure into its own module, so flyway-core
+             alone no longer makes the application migrate on startup; the
+             starter brings that module. Flyway 10+ also keeps PostgreSQL support
+             in a separate artifact. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <scope>runtime</scope>
         </dependency>
 
-        <!-- Jackson -->
+        <!-- Jackson 2. Boot 4 defaults to Jackson 3 (tools.jackson); the models,
+             the payload JsonNode and every DIGIT contract here are Jackson 2, so
+             spring-boot-jackson2 keeps the Jackson 2 ObjectMapper auto-configured
+             (from spring.jackson2.*) and spring.http.converters.preferred-json-mapper
+             in application.properties points Spring MVC at it. Moving to Jackson 3
+             is a separate step. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson2</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
@@ -75,16 +104,61 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- Test -->
+        <!-- Test. Boot 4 split test auto-configuration per module; MockMvc's
+             lives in spring-boot-webmvc-test. (Not spring-boot-starter-webmvc-test:
+             that starter brings Jackson 3's starter back through starter-webmvc.) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
 
     <build>
         <plugins>
+            <!-- From JDK 23 javac no longer runs annotation processors it merely
+                 finds on the classpath, so Lombok is named explicitly. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <!-- Mockito's inline mock maker otherwise attaches itself as an agent
+                 at runtime, which JDK 21+ warns about and a later JDK will refuse.
+                 The agent is handed to the test JVM up front instead, as Mockito's
+                 documentation describes: dependency:properties exposes the jar's
+                 path as ${org.mockito:mockito-core:jar}. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
