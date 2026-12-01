@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { BoundaryHierarchy } from '@/api/types';
+import type { BoundaryExcelRow, BoundaryHierarchy } from '@/api/types';
 import type { TenantHierarchies } from '@/api/services/tenantHierarchy';
 import { boundaryService } from '@/api';
 import type { ImportResume, NewSelection } from './boundaryDraft';
@@ -26,8 +26,6 @@ vi.mock('@/utils/excelParser', () => ({
 }));
 
 import BoundaryImport from './BoundaryImport';
-import { boundaryService } from '@/api';
-import type { BoundaryExcelRow } from '@/api/types';
 
 const hierarchy = (hierarchyType: string): BoundaryHierarchy => ({
   tenantId: 'ke',
