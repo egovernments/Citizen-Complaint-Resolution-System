@@ -1,0 +1,24 @@
+{
+  "mappings": [
+    {
+      "name": "egov-user: an employee who administers state ke",
+      "request": {"method": "POST", "urlPath": "/user/_details",
+        "queryParameters": {"access_token": {"equalTo": "bb-employee-token"}}},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"type": "EMPLOYEE", "tenantId": "ke.bomet", "uuid": "emp-1",
+          "roles": [{"code": "EMPLOYEE", "tenantId": "ke.bomet"}, {"code": "SUPERUSER", "tenantId": "ke"}]}}
+    },
+    {
+      "name": "egov-user: any other token is refused",
+      "priority": 10,
+      "request": {"method": "POST", "urlPath": "/user/_details"},
+      "response": {"status": 401, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"error": "invalid_token"}}
+    },
+    {
+      "name": "egov-user: search finds nobody",
+      "request": {"method": "POST", "url": "/user/_search"},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"}, "jsonBody": {"user": []}}
+    }
+  ]
+}

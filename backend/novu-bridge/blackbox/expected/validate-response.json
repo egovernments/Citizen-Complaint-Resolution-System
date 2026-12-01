@@ -1,0 +1,26 @@
+{
+  "responseInfo": {"apiId": "nb-test", "ver": "1.0", "ts": 0, "resMsgId": "msg-1", "msgId": null, "status": "successful"},
+  "result": {
+    "valid": true,
+    "preferenceAllowed": true,
+    "derivedContext": {
+      "channel": "SMS",
+      "audience": "CITIZEN",
+      "workflowState": null,
+      "locale": "en_IN",
+      "recipientMobile": "+254712345678",
+      "recipientUserId": "9a1f2e77-0c3b-4c2a-9f3e-5a1d2c3b4e5f",
+      "subscriberId": "ke.bomet:9a1f2e77-0c3b-4c2a-9f3e-5a1d2c3b4e5f",
+      "renderedBody": "Dear Jane, your complaint PGR-2026-000123 has been assigned to a field officer.",
+      "renderedSubject": null,
+      "email": null,
+      "name": "Jane Doe",
+      "transactionId": "PGR-2026-000123:ASSIGN:PENDINGATLME:ke.bomet:9a1f2e77-0c3b-4c2a-9f3e-5a1d2c3b4e5f:SMS",
+      "sourcePath": null
+    },
+    "novuTriggered": false,
+    "novuStatusCode": null,
+    "novuResponse": null,
+    "diagnostics": ["Validation only mode"]
+  }
+}

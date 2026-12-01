@@ -1,0 +1,27 @@
+{
+  "event": {
+    "schemaVersion": "1",
+    "eventId": "evt-dlq-1",
+    "eventType": "COMPLAINTS_WORKFLOW_TRANSITIONED",
+    "eventTime": null,
+    "producer": null,
+    "module": "Complaints",
+    "eventName": "COMPLAINTS.WORKFLOW.ASSIGN",
+    "entityType": null,
+    "entityId": null,
+    "tenantId": "ke.bomet",
+    "channel": "SMS",
+    "subscriberId": "ke.bomet:u1",
+    "contact": null,
+    "renderedBody": null,
+    "subject": null,
+    "transactionId": null,
+    "templateKey": null,
+    "templateId": null,
+    "contentVariables": null,
+    "data": {"complaintNo": "PGR-1"}
+  },
+  "sourceTopic": "complaints.domain.events",
+  "errorCode": "NB_INVALID_EVENT",
+  "errorMessage": "renderedBody is required"
+}

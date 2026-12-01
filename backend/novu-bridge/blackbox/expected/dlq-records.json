@@ -1,0 +1,94 @@
+[
+  {
+    "headers": {
+      "__ContentTypeId__": "java.lang.Object",
+      "__KeyTypeId__": "java.lang.Object",
+      "__TypeId__": "java.util.HashMap"
+    },
+    "value": {
+      "errorCode": "NB_INVALID_EVENT",
+      "errorMessage": "renderedBody is required",
+      "event": {
+        "channel": "SMS",
+        "contact": {
+          "email": null,
+          "locale": "en_IN",
+          "name": "Jane Doe",
+          "phone": "+254712345678",
+          "type": "CITIZEN",
+          "userId": "u1"
+        },
+        "contentVariables": null,
+        "data": {
+          "action": "ASSIGN",
+          "complaintNo": "BB-PGR-0001",
+          "status": "PENDINGATLME",
+          "toState": "PENDINGATLME"
+        },
+        "entityId": "BB-PGR-0001",
+        "entityType": "COMPLAINT",
+        "eventId": "bb-env-bad-1",
+        "eventName": "COMPLAINTS.WORKFLOW.ASSIGN",
+        "eventTime": "2026-09-21T07:35:02.631Z",
+        "eventType": "COMPLAINTS_WORKFLOW_TRANSITIONED",
+        "module": "Complaints",
+        "producer": "complaints-service",
+        "renderedBody": null,
+        "schemaVersion": "1",
+        "subject": null,
+        "subscriberId": "ke.bomet:u1",
+        "templateId": null,
+        "templateKey": "CITIZEN.ASSIGN.PENDINGATLME.SMS.en_IN",
+        "tenantId": "ke.bomet",
+        "transactionId": "BB-BAD-1:SMS"
+      },
+      "sourceTopic": "complaints.domain.events"
+    }
+  },
+  {
+    "headers": {
+      "__ContentTypeId__": "java.lang.Object",
+      "__KeyTypeId__": "java.lang.Object",
+      "__TypeId__": "java.util.HashMap"
+    },
+    "value": {
+      "errorCode": "NB_UNSUPPORTED_EVENT_TYPE",
+      "errorMessage": "eventType SOMETHING_ELSE is not one of [COMPLAINTS_WORKFLOW_TRANSITIONED, CORE_SMS, WORKSPACE_TRIAL]",
+      "event": {
+        "channel": "SMS",
+        "contact": {
+          "email": null,
+          "locale": "en_IN",
+          "name": "Jane Doe",
+          "phone": "+254712345678",
+          "type": "CITIZEN",
+          "userId": "u1"
+        },
+        "contentVariables": null,
+        "data": {
+          "action": "ASSIGN",
+          "complaintNo": "BB-PGR-0001",
+          "status": "PENDINGATLME",
+          "toState": "PENDINGATLME"
+        },
+        "entityId": "BB-PGR-0001",
+        "entityType": "COMPLAINT",
+        "eventId": "bb-env-bad-2",
+        "eventName": "COMPLAINTS.WORKFLOW.ASSIGN",
+        "eventTime": "2026-09-21T07:35:02.631Z",
+        "eventType": "SOMETHING_ELSE",
+        "module": "Complaints",
+        "producer": "complaints-service",
+        "renderedBody": "Dear Jane, your complaint BB-PGR-0001 has been assigned to a field officer.",
+        "schemaVersion": "1",
+        "subject": null,
+        "subscriberId": "ke.bomet:u1",
+        "templateId": null,
+        "templateKey": "CITIZEN.ASSIGN.PENDINGATLME.SMS.en_IN",
+        "tenantId": "ke.bomet",
+        "transactionId": "BB-BAD-2:SMS"
+      },
+      "sourceTopic": "notifications.events"
+    }
+  }
+]

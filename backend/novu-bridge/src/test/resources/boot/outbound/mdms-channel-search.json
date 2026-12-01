@@ -1,0 +1,2 @@
+{"RequestInfo": {"apiId": "novu-bridge"},
+ "MdmsCriteria": {"tenantId": "mdmsstate", "schemaCode": "NOTIFICATIONS.Channel", "isActive": true, "limit": 100, "offset": 0}}

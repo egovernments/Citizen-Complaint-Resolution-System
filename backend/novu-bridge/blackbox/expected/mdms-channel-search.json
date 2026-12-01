@@ -1,0 +1,12 @@
+{
+  "MdmsCriteria": {
+    "isActive": true,
+    "limit": 100,
+    "offset": 0,
+    "schemaCode": "NOTIFICATIONS.Channel",
+    "tenantId": "ke"
+  },
+  "RequestInfo": {
+    "apiId": "novu-bridge"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "mappings": [
+    {
+      "name": "novu: the API key's environment",
+      "request": {"method": "GET", "url": "/novu/v1/environments/me"},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"data": {"_id": "env-1", "name": "Development"}}}
+    },
+    {
+      "name": "novu: integrations (an SMS and an email provider, both active)",
+      "request": {"method": "GET", "url": "/novu/v1/integrations"},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"data": [
+          {"_id": "int-sms-1", "_environmentId": "env-1", "identifier": "bb-twilio-sms", "providerId": "twilio",
+           "channel": "sms", "active": true, "primary": true},
+          {"_id": "int-email-1", "_environmentId": "env-1", "identifier": "bb-sendgrid", "providerId": "sendgrid",
+           "channel": "email", "active": true, "primary": true}]}}
+    },
+    {
+      "name": "novu: subscriber upsert",
+      "request": {"method": "POST", "url": "/novu/v1/subscribers"},
+      "response": {"status": 201, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"data": {"_id": "sub-1"}}}
+    },
+    {
+      "name": "novu: trigger, echoing the transactionId",
+      "request": {"method": "POST", "url": "/novu/v1/events/trigger"},
+      "response": {"status": 201, "headers": {"Content-Type": "application/json"},
+        "body": "{\"data\":{\"acknowledged\":true,\"status\":\"processed\",\"transactionId\":\"{{jsonPath request.body '$.transactionId'}}\"}}",
+        "transformers": ["response-template"]}
+    }
+  ]
+}

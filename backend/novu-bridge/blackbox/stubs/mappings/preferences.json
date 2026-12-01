@@ -1,0 +1,27 @@
+{
+  "mappings": [
+    {
+      "name": "preferences: u-denied has revoked SMS",
+      "priority": 1,
+      "request": {"method": "POST", "url": "/user-preference/v1/_search",
+        "bodyPatterns": [{"matchesJsonPath": "$.criteria[?(@.userId == 'u-denied')]"}]},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"preferences": [{"payload": {"consent": {"SMS": {"status": "REVOKED", "scope": "GLOBAL"}}}}]}}
+    },
+    {
+      "name": "preferences: everyone else consents to every channel",
+      "priority": 5,
+      "request": {"method": "POST", "url": "/user-preference/v1/_search"},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"preferences": [{"payload": {"consent": {
+          "SMS": {"status": "GRANTED", "scope": "GLOBAL"},
+          "EMAIL": {"status": "GRANTED", "scope": "GLOBAL"},
+          "WHATSAPP": {"status": "GRANTED", "scope": "GLOBAL"}}}}]}}
+    },
+    {
+      "name": "preferences: the locale listing (search path) has nothing",
+      "request": {"method": "POST", "url": "/user-preference/user-preference/v1/_search"},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"}, "jsonBody": {"preferences": []}}
+    }
+  ]
+}

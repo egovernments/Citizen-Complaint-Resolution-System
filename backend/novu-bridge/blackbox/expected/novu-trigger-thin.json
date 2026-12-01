@@ -1,0 +1,21 @@
+{
+  "name": "complaints-sms",
+  "overrides": {
+    "sms": {
+      "integrationIdentifier": "bb-twilio-sms"
+    }
+  },
+  "payload": {
+    "action": "APPLY",
+    "body": "Dear Amina Chebet, complaint BB-PGR-0003 (Street light, Bomet County) is pending assignment. Track: https://s.gov/x1",
+    "complaintNo": "BB-PGR-0003",
+    "status": "PENDINGFORASSIGNMENT",
+    "toState": "PENDINGFORASSIGNMENT"
+  },
+  "to": {
+    "email": "amina@example.com",
+    "phone": "+254712345678",
+    "subscriberId": "ke.bomet:9a1f2e77-0c3b-4c2a-9f3e-5a1d2c3b4e5f:SMS"
+  },
+  "transactionId": "BB-PGR-0003:APPLY:PENDINGFORASSIGNMENT:seed:ke.bomet:9a1f2e77-0c3b-4c2a-9f3e-5a1d2c3b4e5f:SMS"
+}

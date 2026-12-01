@@ -1,0 +1,11 @@
+{
+  "data": {
+    "role": "CITIZEN",
+    "userId": "u1"
+  },
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "locale": "en_IN",
+  "phone": "+254712345678",
+  "subscriberId": "ke.bomet:u1:SMS"
+}

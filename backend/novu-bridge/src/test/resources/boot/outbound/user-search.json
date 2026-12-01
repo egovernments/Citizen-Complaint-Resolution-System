@@ -1,0 +1,37 @@
+{
+  "uuid": [
+    "u1"
+  ],
+  "userType": "CITIZEN",
+  "RequestInfo": {
+    "apiId": "novu-bridge",
+    "ver": "1.0",
+    "ts": null,
+    "action": null,
+    "did": null,
+    "key": null,
+    "msgId": null,
+    "authToken": null,
+    "correlationId": null,
+    "plainAccessRequest": null,
+    "userInfo": {
+      "id": 0,
+      "userName": null,
+      "name": null,
+      "type": "SYSTEM",
+      "mobileNumber": null,
+      "emailId": null,
+      "roles": [
+        {
+          "id": null,
+          "name": "Internal Microservice Role",
+          "code": "INTERNAL_MICROSERVICE_ROLE",
+          "tenantId": "ke.bomet"
+        }
+      ],
+      "tenantId": null,
+      "uuid": "internal-user-uuid"
+    }
+  },
+  "tenantId": "ke.bomet"
+}

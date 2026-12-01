@@ -1,0 +1,3 @@
+{"ResponseInfo": null, "Errors": [{"id": "HttpRequestMethodNotSupportedException", "parentId": null,
+  "code": "An unhandled exception occurred on the server", "message": "Request method 'GET' is not supported",
+  "description": null, "params": null}]}

@@ -1,0 +1,20 @@
+{
+  "name": "complaints-sms",
+  "overrides": {
+    "sms": {
+      "integrationIdentifier": "bb-twilio-sms"
+    }
+  },
+  "payload": {
+    "action": "ASSIGN",
+    "body": "Dear Jane, your complaint BB-PGR-0001 has been assigned to a field officer.",
+    "complaintNo": "BB-PGR-0001",
+    "status": "PENDINGATLME",
+    "toState": "PENDINGATLME"
+  },
+  "to": {
+    "phone": "+254712345678",
+    "subscriberId": "ke.bomet:u1:SMS"
+  },
+  "transactionId": "BB-PGR-0001:ASSIGN:PENDINGATLME:u1:SMS"
+}

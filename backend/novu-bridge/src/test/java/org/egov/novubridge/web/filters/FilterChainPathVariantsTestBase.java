@@ -24,13 +24,13 @@ import org.mockito.Mockito;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.context.PropertyPlaceholderAutoConfiguration;
-import org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
-import org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration;
-import org.springframework.boot.autoconfigure.web.servlet.ServletWebServerFactoryAutoConfiguration;
-import org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration;
-import org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
+import org.springframework.boot.jackson2.autoconfigure.Jackson2AutoConfiguration;
+import org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration;
+import org.springframework.boot.tomcat.autoconfigure.servlet.TomcatServletWebServerAutoConfiguration;
+import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
+import org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -83,9 +83,9 @@ abstract class FilterChainPathVariantsTestBase {
 
     /** Just the web layer: no Kafka, no database, no tracer. */
     @SpringBootConfiguration
-    @ImportAutoConfiguration({PropertyPlaceholderAutoConfiguration.class, ServletWebServerFactoryAutoConfiguration.class,
+    @ImportAutoConfiguration({PropertyPlaceholderAutoConfiguration.class, TomcatServletWebServerAutoConfiguration.class,
             DispatcherServletAutoConfiguration.class, WebMvcAutoConfiguration.class,
-            HttpMessageConvertersAutoConfiguration.class, JacksonAutoConfiguration.class, ErrorMvcAutoConfiguration.class})
+            HttpMessageConvertersAutoConfiguration.class, Jackson2AutoConfiguration.class, ErrorMvcAutoConfiguration.class})
     @Import({MainConfiguration.class, TenantAccountsConfiguration.class, TenantAccountController.class,
             MessageController.class, ProviderController.class, ContractController.class})
     static class WebLayer {
@@ -100,32 +100,32 @@ abstract class FilterChainPathVariantsTestBase {
     int port;
 
     // The controllers' collaborators: an invocation on any of them means a request got through.
-    @MockBean
+    @MockitoBean
     TenantAccountService accounts;
-    @MockBean
+    @MockitoBean
     ChannelReadiness readiness;
-    @MockBean
+    @MockitoBean
     MessageSendService sender;
-    @MockBean
+    @MockitoBean
     NovuClient novuClient;
-    @MockBean
+    @MockitoBean
     DeliveryProviderRegistry providerRegistry;
-    @MockBean
+    @MockitoBean
     DispatchLogRepository dispatchLogRepository;
-    @MockBean
+    @MockitoBean
     DispatchPipelineService pipeline;
-    @MockBean
+    @MockitoBean
     TwilioTemplateSyncService twilioTemplateSyncService;
-    @MockBean
+    @MockitoBean
     ProviderCatalog catalog;
-    @MockBean
+    @MockitoBean
     ChannelPolicyClient channelPolicy;
-    @MockBean
+    @MockitoBean
     ProviderAvailability providerAvailability;
-    @MockBean
+    @MockitoBean
     ProviderAvailabilities availabilities;
     /** egov-user introspection, for ProxyAuthFilter. */
-    @MockBean
+    @MockitoBean
     RestTemplate restTemplate;
 
     /** Whether {@link RequestFirewallFilter} is in this context. */

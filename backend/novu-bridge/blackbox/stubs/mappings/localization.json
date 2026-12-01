@@ -1,0 +1,28 @@
+{
+  "mappings": [
+    {
+      "name": "localization: rainmaker-pgr en_IN at ke",
+      "priority": 1,
+      "request": {"method": "POST", "urlPath": "/localization/messages/v1/_search",
+        "queryParameters": {"locale": {"equalTo": "en_IN"}, "tenantId": {"equalTo": "ke"}, "module": {"equalTo": "rainmaker-pgr"}}},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"messages": [
+          {"code": "COMPLAINT_HIERARCHY.StreetLight", "message": "Street light", "module": "rainmaker-pgr", "locale": "en_IN"},
+          {"code": "CS_COMMON_PENDINGFORASSIGNMENT", "message": "pending assignment", "module": "rainmaker-pgr", "locale": "en_IN"}]}}
+    },
+    {
+      "name": "localization: rainmaker-common en_IN at ke",
+      "priority": 1,
+      "request": {"method": "POST", "urlPath": "/localization/messages/v1/_search",
+        "queryParameters": {"locale": {"equalTo": "en_IN"}, "tenantId": {"equalTo": "ke"}, "module": {"equalTo": "rainmaker-common"}}},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"messages": [{"code": "BOMET", "message": "Bomet County", "module": "rainmaker-common", "locale": "en_IN"}]}}
+    },
+    {
+      "name": "localization: anything else is empty",
+      "priority": 9,
+      "request": {"method": "POST", "urlPath": "/localization/messages/v1/_search"},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"}, "jsonBody": {"messages": []}}
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "complaints-sms",
+  "overrides": {
+    "sms": {
+      "integrationIdentifier": "bb-twilio-sms"
+    }
+  },
+  "payload": {
+    "body": "4321 is your OTP for login.",
+    "category": "OTP",
+    "expiryTime": "<expiry>"
+  },
+  "to": {
+    "phone": "+254712345678",
+    "subscriberId": "ke:+254712345678:SMS"
+  },
+  "transactionId": "<core-txn>"
+}

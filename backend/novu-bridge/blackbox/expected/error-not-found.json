@@ -1,0 +1,3 @@
+{"ResponseInfo": null, "Errors": [{"id": "NoResourceFoundException", "parentId": null,
+  "code": "An unhandled exception occurred on the server",
+  "message": "No static resource novu-adapter/v1/no-such-endpoint for request '/novu-bridge/novu-adapter/v1/no-such-endpoint'.", "description": null, "params": null}]}

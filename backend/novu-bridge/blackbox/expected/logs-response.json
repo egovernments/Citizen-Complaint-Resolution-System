@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "attemptCount": 1,
+      "channel": "SMS",
+      "createdTime": 0,
+      "deliveredTime": 1,
+      "eventId": "bb-env-1",
+      "eventName": "COMPLAINTS.WORKFLOW.ASSIGN",
+      "id": "<uuid>",
+      "isTest": false,
+      "lastErrorCode": null,
+      "lastErrorMessage": "delivered",
+      "lastModifiedTime": 0,
+      "module": "Complaints",
+      "providerRef": "BB-PGR-0001:ASSIGN:PENDINGATLME:u1:SMS",
+      "providerResponse": {
+        "status": "delivered",
+        "transactionId": "BB-PGR-0001:ASSIGN:PENDINGATLME:u1:SMS"
+      },
+      "recipientValue": "ke.bomet:u1",
+      "referenceNumber": "BB-PGR-0001",
+      "sourcePath": "PRERENDERED",
+      "status": "DELIVERED",
+      "templateKey": "CITIZEN.ASSIGN.PENDINGATLME.SMS.en_IN",
+      "templateVersion": null,
+      "tenantId": "ke.bomet",
+      "transactionId": "BB-PGR-0001:ASSIGN:PENDINGATLME:u1:SMS"
+    }
+  ],
+  "total": 1
+}

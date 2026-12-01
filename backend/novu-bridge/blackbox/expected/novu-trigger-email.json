@@ -1,0 +1,17 @@
+{
+  "name": "complaints-email",
+  "payload": {
+    "action": "RESOLVE",
+    "body": "Dear Jane,\n\nYour complaint PGR-2026-000123 has been resolved. If the issue persists you can reopen it within 5 days.\n\nCity Grievance Desk",
+    "complaintNo": "BB-PGR-0002",
+    "status": "RESOLVED",
+    "subject": "Your complaint PGR-2026-000123 has been resolved",
+    "toState": "RESOLVED"
+  },
+  "to": {
+    "email": "jane.doe@example.org",
+    "phone": "+254712345678",
+    "subscriberId": "ke.bomet:u2:EMAIL"
+  },
+  "transactionId": "BB-PGR-0002:RESOLVE:RESOLVED:u2:EMAIL"
+}

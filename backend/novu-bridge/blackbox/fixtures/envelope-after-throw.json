@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1",
+  "eventId": "bb-env-after-throw",
+  "eventType": "COMPLAINTS_WORKFLOW_TRANSITIONED",
+  "eventTime": "2026-09-21T07:35:02.631Z",
+  "producer": "complaints-service",
+  "module": "Complaints",
+  "eventName": "COMPLAINTS.WORKFLOW.ASSIGN",
+  "entityType": "COMPLAINT",
+  "entityId": "BB-PGR-0001",
+  "tenantId": "ke.bomet",
+  "channel": "SMS",
+  "subscriberId": "ke.bomet:u3",
+  "contact": {
+    "userId": "u3",
+    "type": "CITIZEN",
+    "name": "Jane Doe",
+    "phone": "+254712345678",
+    "email": null,
+    "locale": "en_IN"
+  },
+  "renderedBody": "Dear Jane, your complaint BB-PGR-0001 has been assigned to a field officer.",
+  "subject": null,
+  "transactionId": "BB-AFTER-THROW:SMS",
+  "templateKey": "CITIZEN.ASSIGN.PENDINGATLME.SMS.en_IN",
+  "data": {
+    "complaintNo": "BB-PGR-0001",
+    "status": "PENDINGATLME",
+    "action": "ASSIGN",
+    "toState": "PENDINGATLME"
+  },
+  "extraFieldFromANewerProducer": {
+    "x": [
+      1,
+      2
+    ]
+  }
+}

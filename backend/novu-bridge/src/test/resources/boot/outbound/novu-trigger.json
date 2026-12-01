@@ -1,0 +1,4 @@
+{"name": "complaints-sms",
+ "to": {"subscriberId": "ke.bomet:u1:SMS", "phone": "+254712345678"},
+ "payload": {"complaintNo": "PGR-1", "attempt": 2, "closedAt": null, "body": "Hello Jane"},
+ "transactionId": "txn-1"}

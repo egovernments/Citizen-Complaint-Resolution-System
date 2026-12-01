@@ -1,0 +1,245 @@
+{
+  "data": [
+    {
+      "type": "twilio-sms",
+      "label": "Twilio SMS",
+      "channel": "SMS",
+      "transport": "novu",
+      "novuProviderId": "twilio",
+      "credentialFields": [
+        {
+          "key": "accountSid",
+          "label": "Account SID",
+          "type": "text",
+          "required": true,
+          "placeholder": "ACxxxxxxxx"
+        },
+        {
+          "key": "token",
+          "label": "Auth token",
+          "type": "password",
+          "required": true
+        },
+        {
+          "key": "from",
+          "label": "From number",
+          "type": "text",
+          "required": true,
+          "placeholder": "+14155238886",
+          "help": "The Twilio number in E.164, SMS-enabled for the destination country"
+        }
+      ],
+      "supportsVerify": true,
+      "supportsTestSend": true
+    },
+    {
+      "type": "twilio-whatsapp",
+      "label": "Twilio WhatsApp",
+      "channel": "WHATSAPP",
+      "transport": "novu",
+      "novuProviderId": "twilio",
+      "credentialFields": [
+        {
+          "key": "accountSid",
+          "label": "Account SID",
+          "type": "text",
+          "required": true,
+          "placeholder": "ACxxxxxxxx"
+        },
+        {
+          "key": "token",
+          "label": "Auth token",
+          "type": "password",
+          "required": true
+        },
+        {
+          "key": "from",
+          "label": "WhatsApp sender",
+          "type": "text",
+          "required": true,
+          "placeholder": "whatsapp:+14155238886",
+          "help": "The WhatsApp-registered Twilio sender, prefixed whatsapp:"
+        }
+      ],
+      "supportsVerify": true,
+      "supportsTestSend": true
+    },
+    {
+      "type": "smtp",
+      "label": "Email (SMTP)",
+      "channel": "EMAIL",
+      "transport": "novu",
+      "novuProviderId": "nodemailer",
+      "credentialFields": [
+        {
+          "key": "host",
+          "label": "SMTP host",
+          "type": "text",
+          "required": true,
+          "placeholder": "smtp.example.org"
+        },
+        {
+          "key": "port",
+          "label": "SMTP port",
+          "type": "text",
+          "required": true,
+          "placeholder": "587",
+          "help": "Sent as text, not a number"
+        },
+        {
+          "key": "user",
+          "label": "Username",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "password",
+          "label": "Password",
+          "type": "password",
+          "required": true
+        },
+        {
+          "key": "from",
+          "label": "From address",
+          "type": "text",
+          "required": true,
+          "placeholder": "no-reply@example.org"
+        },
+        {
+          "key": "senderName",
+          "label": "From name",
+          "type": "text",
+          "required": true,
+          "placeholder": "City Grievance Desk"
+        },
+        {
+          "key": "secure",
+          "label": "Use TLS on connect (port 465)",
+          "type": "checkbox",
+          "required": false,
+          "help": "Leave off for STARTTLS on port 587"
+        }
+      ],
+      "supportsVerify": true,
+      "supportsTestSend": true
+    },
+    {
+      "type": "smscountry",
+      "label": "SMSCountry",
+      "channel": "SMS",
+      "transport": "novu",
+      "novuProviderId": "smscountry",
+      "credentialFields": [
+        {
+          "key": "user",
+          "label": "Panel username",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "password",
+          "label": "Panel password",
+          "type": "password",
+          "required": true,
+          "help": "The panel account type issues no API key"
+        },
+        {
+          "key": "from",
+          "label": "Registered sender id",
+          "type": "text",
+          "required": true,
+          "placeholder": "KE-GOV",
+          "help": "The sender id the messages are registered against"
+        },
+        {
+          "key": "baseUrl",
+          "label": "Gateway URL",
+          "type": "text",
+          "required": false,
+          "placeholder": "http://api.smscountry.com/SMSCwebservice_bulk.aspx",
+          "help": "Leave blank to use the standard SMSCountry bulk endpoint. Legacy bulk API only: success is a reply starting OK:, whatever the HTTP status"
+        }
+      ],
+      "supportsVerify": true,
+      "supportsTestSend": true
+    },
+    {
+      "type": "ozeki",
+      "label": "Ozeki SMS Gateway",
+      "channel": "SMS",
+      "transport": "novu",
+      "novuProviderId": "ozeki",
+      "credentialFields": [
+        {
+          "key": "baseUrl",
+          "label": "HTTP API URL",
+          "type": "text",
+          "required": true,
+          "placeholder": "http://ozeki.example.org:9509/api?action=sendmsg",
+          "help": "The gateway's JSON send endpoint (HTTPS is usually port 9508)"
+        },
+        {
+          "key": "user",
+          "label": "Username",
+          "type": "text",
+          "required": true,
+          "help": "The gateway's HTTP API user"
+        },
+        {
+          "key": "password",
+          "label": "Password",
+          "type": "password",
+          "required": true
+        },
+        {
+          "key": "from",
+          "label": "Sender id",
+          "type": "text",
+          "required": false,
+          "help": "Optional; the gateway's own default sender is used when blank"
+        }
+      ],
+      "supportsVerify": true,
+      "supportsTestSend": true
+    },
+    {
+      "type": "jasmin",
+      "label": "Jasmin SMS Gateway",
+      "channel": "SMS",
+      "transport": "novu",
+      "novuProviderId": "jasmin",
+      "credentialFields": [
+        {
+          "key": "baseUrl",
+          "label": "Send URL",
+          "type": "text",
+          "required": true,
+          "placeholder": "http://jasmin.example.org:1401/send",
+          "help": "Jasmin's HTTP API send endpoint. Text outside the GSM alphabet (Amharic, emoji) is sent as UCS-2: 70 characters per SMS segment, not 160, so the same message can cost two or three times as many segments"
+        },
+        {
+          "key": "user",
+          "label": "Username",
+          "type": "text",
+          "required": true,
+          "help": "The Jasmin HTTP API username"
+        },
+        {
+          "key": "password",
+          "label": "Password",
+          "type": "password",
+          "required": true
+        },
+        {
+          "key": "from",
+          "label": "Sender id",
+          "type": "text",
+          "required": false,
+          "help": "Optional; the route's default source address is used when blank"
+        }
+      ],
+      "supportsVerify": true,
+      "supportsTestSend": true
+    }
+  ]
+}

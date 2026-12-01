@@ -1,0 +1,13 @@
+{
+  "ResponseInfo": null,
+  "Errors": [
+    {
+      "id": null,
+      "parentId": null,
+      "code": "JsonMappingException",
+      "message": "Failed to deserialize certain JSON fields",
+      "description": null,
+      "params": null
+    }
+  ]
+}

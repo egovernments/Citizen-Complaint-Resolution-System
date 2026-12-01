@@ -22,7 +22,7 @@ public class MainConfiguration {
         SimpleClientHttpRequestFactory f = new SimpleClientHttpRequestFactory();
         f.setConnectTimeout(connectTimeoutMs);
         f.setReadTimeout(readTimeoutMs);
-        return new RestTemplate(f);
+        return Spring7Compatibility.withJackson2Json(new RestTemplate(f));
     }
 
     /**

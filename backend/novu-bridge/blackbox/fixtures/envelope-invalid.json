@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1",
+  "eventId": "bb-env-bad-1",
+  "eventType": "COMPLAINTS_WORKFLOW_TRANSITIONED",
+  "eventTime": "2026-09-21T07:35:02.631Z",
+  "producer": "complaints-service",
+  "module": "Complaints",
+  "eventName": "COMPLAINTS.WORKFLOW.ASSIGN",
+  "entityType": "COMPLAINT",
+  "entityId": "BB-PGR-0001",
+  "tenantId": "ke.bomet",
+  "channel": "SMS",
+  "subscriberId": "ke.bomet:u1",
+  "contact": {
+    "userId": "u1",
+    "type": "CITIZEN",
+    "name": "Jane Doe",
+    "phone": "+254712345678",
+    "email": null,
+    "locale": "en_IN"
+  },
+  "subject": null,
+  "transactionId": "BB-BAD-1:SMS",
+  "templateKey": "CITIZEN.ASSIGN.PENDINGATLME.SMS.en_IN",
+  "data": {
+    "complaintNo": "BB-PGR-0001",
+    "status": "PENDINGATLME",
+    "action": "ASSIGN",
+    "toState": "PENDINGATLME"
+  },
+  "extraFieldFromANewerProducer": {
+    "x": [
+      1,
+      2
+    ]
+  }
+}

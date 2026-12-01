@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "limit": 1,
+    "offset": 0,
+    "preferenceCode": "USER_NOTIFICATION_PREFERENCES",
+    "tenantId": "ke.bomet",
+    "userId": "u1"
+  },
+  "requestInfo": {}
+}

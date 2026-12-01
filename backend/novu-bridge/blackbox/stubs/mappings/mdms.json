@@ -1,0 +1,50 @@
+{
+  "mappings": [
+    {
+      "name": "mdms: channel policy at state ke (SMS pinned to bb-twilio-sms, EMAIL unpinned)",
+      "priority": 1,
+      "request": {"method": "POST", "url": "/mdms-v2/v2/_search",
+        "bodyPatterns": [{"matchesJsonPath": "$.MdmsCriteria[?(@.schemaCode == 'NOTIFICATIONS.Channel')]"}]},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"mdms": [
+          {"isActive": true, "data": {"code": "SMS", "enabled": true, "provider": "bb-twilio-sms"}},
+          {"isActive": true, "data": {"code": "EMAIL", "enabled": true}}]}}
+    },
+    {
+      "name": "mdms: event catalogue",
+      "priority": 1,
+      "request": {"method": "POST", "url": "/mdms-v2/v2/_search",
+        "bodyPatterns": [{"matchesJsonPath": "$.MdmsCriteria[?(@.schemaCode == 'NOTIFICATIONS.EventCatalogue')]"}]},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"mdms": [
+          {"isActive": true, "data": {"eventName": "COMPLAINTS.WORKFLOW.APPLY.PENDINGFORASSIGNMENT", "active": true}}]}}
+    },
+    {
+      "name": "mdms: routing (APPLY to the citizen by SMS)",
+      "priority": 1,
+      "request": {"method": "POST", "url": "/mdms-v2/v2/_search",
+        "bodyPatterns": [{"matchesJsonPath": "$.MdmsCriteria[?(@.schemaCode == 'NOTIFICATIONS.Routing')]"}]},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"mdms": [
+          {"isActive": true, "data": {"module": "Complaints", "eventName": "COMPLAINTS.WORKFLOW.APPLY.PENDINGFORASSIGNMENT",
+            "audience": "CITIZEN", "channel": "SMS", "active": true}}]}}
+    },
+    {
+      "name": "mdms: template",
+      "priority": 1,
+      "request": {"method": "POST", "url": "/mdms-v2/v2/_search",
+        "bodyPatterns": [{"matchesJsonPath": "$.MdmsCriteria[?(@.schemaCode == 'NOTIFICATIONS.Template')]"}]},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"},
+        "jsonBody": {"mdms": [
+          {"isActive": true, "data": {"module": "Complaints", "eventName": "COMPLAINTS.WORKFLOW.APPLY.PENDINGFORASSIGNMENT",
+            "audience": "CITIZEN", "channel": "SMS", "locale": "en_IN", "active": true,
+            "body": "Dear {citizen_name}, complaint {id} ({complaint_type}, {ulb}) is {status}. Track: {download_link}"}}]}}
+    },
+    {
+      "name": "mdms: anything else has no rows",
+      "priority": 9,
+      "request": {"method": "POST", "url": "/mdms-v2/v2/_search"},
+      "response": {"status": 200, "headers": {"Content-Type": "application/json"}, "jsonBody": {"mdms": []}}
+    }
+  ]
+}

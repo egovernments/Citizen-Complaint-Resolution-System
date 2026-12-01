@@ -1,0 +1,4 @@
+{"ResponseInfo": null, "Errors": [{"id": "NullPointerException", "parentId": null,
+  "code": "An unhandled exception occurred on the server",
+  "message": "Cannot invoke \"org.egov.novubridge.web.models.NotificationEvent.getEventId()\" because \"event\" is null",
+  "description": null, "params": null}]}
