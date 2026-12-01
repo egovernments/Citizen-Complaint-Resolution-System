@@ -112,8 +112,10 @@
             removed:  {{ (deploy_state_check.stdout | from_json).removed | join(', ') or 'none' }}
           To keep these changes, make them local overrides with the upgrade workflow:
             docs/setup/local/UPGRADE.md
-          To discard them and redeploy from this checkout, rerun with:
+          To overwrite hand edits in files rendered by this checkout, rerun with:
             ./deploy.sh {{ inventory_hostname }} -e allow_local_drift=true
+          Added files are retained and recorded as part of the next baseline.
+          Remove unwanted added files explicitly before rerunning.
       tags: ['always']
       when:
         - not (upgrade_safe_mode | default(false) | bool)

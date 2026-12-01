@@ -1,4 +1,5 @@
 import json
+import io
 import os
 import subprocess
 import sys
@@ -211,6 +212,88 @@ class PrepareTests(TempDirCase):
 
 
 class RenderHelperTests(TempDirCase):
+    def test_tag_grafting_handles_yaml_tag_forms(self):
+        import yaml
+
+        for tags, expected in (
+            ("      tags:\n        - always\n", ["always", "render"]),
+            ("      tags:\n      - always\n", ["always", "render"]),
+            ("      tags: ['always']  # why\n", ["always", "render"]),
+            ("      tags: always # why\n", ["always", "render"]),
+            ("      tags: ['render']\n", ["render"]),
+            ("      tags: # empty\n", ["render"]),
+        ):
+            with self.subTest(tags=tags):
+                playbook = ("- hosts: digit\n  tasks:\n    - name: Copy\n" + tags
+                            + "      copy: {src: a, dest: b}\n    - name: Other\n      tags: untouched\n")
+                out = render.tag_tasks(playbook, {"Copy"})
+                tasks = yaml.safe_load(out)[0]["tasks"]
+                self.assertEqual(expected, tasks[0]["tags"])
+                self.assertEqual({"src": "a", "dest": "b"}, tasks[0]["copy"])
+                self.assertEqual("untouched", tasks[1]["tags"])
+
+    def archive(self, members):
+        archive = self.tmp / "test.tar"
+        with tarfile.open(archive, "w") as bundle:
+            for name, kind, value in members:
+                info = tarfile.TarInfo(name)
+                info.type = kind
+                if kind == tarfile.REGTYPE:
+                    data = value.encode()
+                    info.size = len(data)
+                    bundle.addfile(info, io.BytesIO(data))
+                else:
+                    info.linkname = value
+                    bundle.addfile(info)
+        return archive
+
+    def test_archive_links_cannot_escape_on_either_python_path(self):
+        cases = (
+            [("e", tarfile.SYMTYPE, "d/.."), ("d", tarfile.SYMTYPE, ".")],
+            [("d", tarfile.SYMTYPE, "e"), ("e", tarfile.SYMTYPE, "d")],
+            [("x", tarfile.LNKTYPE, "a/../../outside"), ("x", tarfile.REGTYPE, "changed")],
+            [("d", tarfile.SYMTYPE, "."), ("e", tarfile.SYMTYPE, "d/.."),
+             ("e/outside", tarfile.REGTYPE, "changed")],
+            [("d", tarfile.SYMTYPE, "."), ("e", tarfile.SYMTYPE, "d"),
+             ("d", tarfile.SYMTYPE, ".."), ("e/outside", tarfile.REGTYPE, "changed")],
+        )
+        for version in ((3, 10), (3, 12)):
+            for index, members in enumerate(cases):
+                with self.subTest(version=version, case=index):
+                    outside = write(self.tmp, "outside", "original")
+                    archive = self.archive(members)
+                    with mock.patch.object(render.sys, "version_info", version):
+                        with self.assertRaises(UpgradeError):
+                            render.extract_tar(archive, self.tmp / f"out-{version}-{index}")
+                    self.assertEqual("original", outside.read_text())
+
+    def test_unsafe_forward_links_are_skipped_for_git_exports(self):
+        archive = self.archive([("e", tarfile.SYMTYPE, "d/.."), ("d", tarfile.SYMTYPE, ".")])
+        out = self.tmp / "out"
+        render.extract_tar(archive, out, skip_unsafe_links=True)
+        self.assertFalse((out / "e").is_symlink())
+        self.assertEqual(out, (out / "d").resolve())
+
+    def test_archive_preserves_safe_links_and_duplicate_members(self):
+        archive = self.archive([
+            ("file", tarfile.REGTYPE, "first"), ("file", tarfile.REGTYPE, "second"),
+            ("hard", tarfile.LNKTYPE, "nested/../file"), ("sym", tarfile.SYMTYPE, "file"),
+            ("dir", tarfile.SYMTYPE, "."), ("dir/other", tarfile.REGTYPE, "inside"),
+        ])
+        for version in ((3, 10), (3, 12)):
+            out = self.tmp / f"safe-{version}"
+            with mock.patch.object(render.sys, "version_info", version):
+                render.extract_tar(archive, out)
+            self.assertEqual("second", (out / "sym").read_text())
+            self.assertEqual((out / "file").stat().st_ino, (out / "hard").stat().st_ino)
+            self.assertEqual("inside", (out / "other").read_text())
+
+    def test_forward_hardlink_is_refused_without_extracting_its_target(self):
+        archive = self.archive([("hard", tarfile.LNKTYPE, "later"), ("later", tarfile.REGTYPE, "data")])
+        with self.assertRaisesRegex(UpgradeError, "already extracted"):
+            render.extract_tar(archive, self.tmp / "out")
+        self.assertFalse((self.tmp / "out/later").exists())
+
     def test_tag_grafting_merges_existing_tags(self):
         playbook = (
             "- hosts: digit\n  tasks:\n"
@@ -301,6 +384,55 @@ class FakeDocker(deploy.Docker):
 
 
 class DeployPreflightTests(TempDirCase):
+    def test_launcher_does_not_create_checkout_bytecode(self):
+        import shutil
+
+        scripts = self.tmp / "scripts"
+        shutil.copytree(ROOT / "local-setup/scripts/digit_upgrade", scripts / "digit_upgrade",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        for name in ("digit-upgrade", "deploy_state.py"):
+            shutil.copyfile(ROOT / "local-setup/scripts" / name, scripts / name)
+        result = subprocess.run([sys.executable, str(scripts / "digit-upgrade"), "--help"],
+                                capture_output=True, text=True,
+                                env={key: value for key, value in os.environ.items() if key != "PYTHONDONTWRITEBYTECODE"})
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual([], list(scripts.rglob("*.pyc")))
+
+    def test_checkout_rejects_untracked_and_ignored_inputs_but_allows_tenant_vars(self):
+        repo = self.tmp / "repo"
+        repo.mkdir()
+        run(["git", "init", "-q"], cwd=repo)
+        write(repo, ".gitignore", "*.ignored\nlocal-setup/ansible/inventory/host_vars/t.yml\n")
+        run(["git", "add", ".gitignore"], cwd=repo)
+        run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "fixture"], cwd=repo)
+        tenant = write(repo, "local-setup/ansible/inventory/host_vars/t.yml", "tenant: t\n")
+        deployment = deploy.Deployment.__new__(deploy.Deployment)
+        deployment.tool_root, deployment.tenant_vars = repo, tenant
+        deployment.manifest = {"tenant": "t", "tenant_vars_sha256": deploy.sha256_file(tenant),
+                               "target_commit": run(["git", "rev-parse", "HEAD"], cwd=repo).stdout.strip()}
+        write(repo, "notes.txt", "not deployed")
+        deployment._check_checkout()
+        for rel in ("local-setup/configs/extra.yml", "local-setup/configs/extra.ignored",
+                    "local-setup/docker-compose.t.yml", "local-setup/ansible/configs/extra.yml",
+                    "local-setup/ansible/files/extra.ignored", "local-setup/kong/new route.yml",
+                    "backend/novu-bridge/novu-worker-providers/extra.js"):
+            with self.subTest(rel=rel):
+                path = write(repo, rel, "unanalysed")
+                with self.assertRaisesRegex(UpgradeError, "absent from analysis") as error:
+                    deployment._check_checkout()
+                self.assertIn(rel, str(error.exception))
+                path.unlink()
+
+    def test_missing_image_and_fallback_container_reports_service(self):
+        deployment = self.deployment(FakeDocker({}))
+        deployment.docker.run = mock.Mock(return_value=subprocess.CompletedProcess([], 1, "", "missing image"))
+        deployment.docker.project_containers = mock.Mock(return_value=[])
+        stack = self.stack()
+        stack.images = {"digit-mcp": {"id": "sha256:gone", "ref": "digit-mcp:local"}}
+        with self.assertRaisesRegex(UpgradeError, "digit-mcp:local.*service digit-mcp.*no fallback"):
+            deployment._keep_images(stack, "b1")
+        self.assertNotIn("keep", stack.images["digit-mcp"])
+
     def deployment(self, docker):
         run_dir = self.tmp / "run"
         run_dir.mkdir(exist_ok=True)

@@ -18,17 +18,23 @@ The configuration a deploy renders deterministically from the repository and
 the tenant's host_vars: `configs/`, `kong/`, `nginx/`, `otel/`, `gatus/`,
 `seeds/`, `db/`, `docker/`, `scripts/`, `dataloader/`,
 `postman/`, `opensre/`, `configurator-runtime/`, `novu-worker-providers/`,
-`sherlog/` repository configuration, the top-level `docker-compose.*.yml` files,
+`sherlog/sherlog.yaml`, the top-level `docker-compose.*.yml` files,
 `identity-keycloak-realm.json`, `configure-identity-keycloak.sh` and `core-sms-handoff.sh`.
 
 Not analysed: `.env` and `.openbao/` (secrets, rebuilt every deploy from
-host_vars and OpenBao), Sherlog runtime settings and generated output,
+host_vars and OpenBao), Sherlog's downloaded bundle, runtime settings and generated output,
 `nginx/globalConfigs.js` (chosen at runtime), `notification-seed/` (seeder
 input copied from the repository), `otel/targets/`, logs, caches and
 `db/full-dump.sql`. Change those through host_vars, not by hand.
 
 The list lives in `local-setup/scripts/deploy_state.py`; the guard and the
 upgrade tool share it.
+
+Guarded deployment requires a checkout of the analysed target commit with no
+uncommitted changes or untracked/ignored files in deployment input paths.
+The tenant's analysed `host_vars/<tenant>.yml` is the sole exception. Remove
+generated caches or other extra inputs from those paths before deploying;
+the `digit-upgrade` launcher does not write Python bytecode into the checkout.
 
 ## Every deploy: the guard and local overrides
 
@@ -39,9 +45,12 @@ next deploy writes anything, it compares:
 - **No hand edits:** the deploy proceeds.
 - **Hand edits found:** the deploy stops and lists them. Keep them by running
   the upgrade workflow below (the target can be the version already deployed);
-  that turns them into local overrides. Or discard them with a full deploy:
+  that turns them into local overrides. Or overwrite hand edits in files
+  rendered by this checkout with a full deploy:
   `./deploy.sh <tenant> -e allow_local_drift=true` (a run limited by `--tags`
-  does not re-render the files, so it refuses to).
+  does not re-render the files, so it refuses to). Added files are retained
+  and recorded as part of the next baseline; remove unwanted added files
+  explicitly before rerunning.
 
 **Local overrides** are edits adopted through `digit-upgrade deploy`. Every
 later `./deploy.sh` re-applies them on top of its render, before any container

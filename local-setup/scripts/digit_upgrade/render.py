@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import sys
 import tarfile
@@ -65,8 +64,6 @@ LEGACY_RENDER_TASKS = (
     "post-bootstrap — point hrms-prereq-gate at state_root in compose",
     "notif-seed — stage schema + data + seeder on target",
 )
-_TASK_NAME = re.compile(r'    - name: "?(?P<name>.*?)"?\n')
-_TASK_KEY = re.compile(r"      (?P<key>[A-Za-z_.]+):(?P<rest>.*)\n")
 
 
 def resolve_commit(repo: Path, ref: str) -> str:
@@ -96,7 +93,7 @@ def extract_tar(archive: Path, destination: Path, *, skip_unsafe_links: bool = F
     destination.mkdir(parents=True, exist_ok=True)
     root = destination.resolve()
     with tarfile.open(archive, "r:*") as bundle:
-        members = []
+        links: set[Path] = set()
         for member in bundle.getmembers():
             name = PurePosixPath(member.name)
             if name.is_absolute() or ".." in name.parts:
@@ -105,19 +102,57 @@ def extract_tar(archive: Path, destination: Path, *, skip_unsafe_links: bool = F
                 continue  # devices, FIFOs
             if member.issym() or member.islnk():
                 link = PurePosixPath(member.linkname)
-                joined = PurePosixPath(os.path.normpath(name.parent / link)) if member.issym() else link
-                if link.is_absolute() or joined.parts[:1] == ("..",):
+                joined = name.parent / link if member.issym() else link
+                # Resolve against files already extracted, not just the lexical
+                # path: d -> . followed by e -> d/.. escapes through d.
+                link_target = (root / Path(*joined.parts)).resolve()
+                if link.is_absolute() or (link_target != root and root not in link_target.parents):
                     if skip_unsafe_links:
                         continue
                     raise UpgradeError(f"archive link escapes its root: {member.name} -> {member.linkname}")
             target = (root / Path(*name.parts)).resolve()
             if target != root and root not in target.parents:
                 raise UpgradeError(f"archive member escapes destination: {member.name}")
-            members.append(member)
-        if sys.version_info >= (3, 12):
-            bundle.extractall(destination, members=members, filter="data")
-        else:
-            bundle.extractall(destination, members=members)  # validated above
+            # Extract in order and recheck each destination after earlier links
+            # exist. Create links ourselves: tarfile's compatibility fallback
+            # can extract another archive member when a link cannot be made.
+            if member.issym() or member.islnk():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if member.islnk() and not link_target.is_file():
+                    raise UpgradeError(f"archive hardlink must name an already extracted file: {member.name}")
+                # Unlink the named entry, not the destination it resolves to.
+                entry = root / Path(*name.parts)
+                if entry.is_symlink() or entry.is_file():
+                    entry.unlink()
+                if member.issym():
+                    entry.symlink_to(member.linkname)
+                    links.add(entry.parent.resolve() / entry.name)
+                else:
+                    os.link(link_target, entry)
+            elif sys.version_info >= (3, 12):
+                bundle.extract(member, destination, filter="data")
+            else:
+                bundle.extract(member, destination)  # destination validated above
+        # A later link can change where an earlier forward link resolves even
+        # without a subsequent write. Do not return an escaping link to callers.
+        while True:
+            unsafe = []
+            for entry in links:
+                if not entry.is_symlink():
+                    continue
+                try:
+                    target = entry.resolve()
+                    outside = target != root and root not in target.parents
+                except (OSError, RuntimeError):
+                    outside = True  # includes symlink cycles
+                if outside:
+                    unsafe.append(entry)
+            if not unsafe:
+                break
+            if not skip_unsafe_links:
+                raise UpgradeError(f"archive link escapes its root or forms a cycle: {unsafe[0]}")
+            for entry in unsafe:
+                entry.unlink()
 
 
 # Directories and Compose files a deploy copies verbatim from local-setup/:
@@ -221,31 +256,47 @@ def tag_tasks(playbook: str, names: Iterable[str], *, strip_ownership: bool = Fa
     strip_ownership drops `owner:`/`group:` from those tasks: a render runs
     unprivileged, and ownership is not part of what is compared.
     """
+    import yaml
+
     wanted = set(names)
-    out: list[str] = []
-    in_task = False
-    for line in playbook.splitlines(keepends=True):
-        name = _TASK_NAME.fullmatch(line)
-        if name:
-            in_task = name.group("name") in wanted
-            out.append(line)
-            if in_task:
-                out.append("      tags: ['render']\n")
-            continue
-        key = _TASK_KEY.fullmatch(line)
-        if in_task and key and key.group("key") == "tags":
-            # Merge into the tag line inserted above instead of a duplicate key.
-            existing = key.group("rest").strip()
-            merged = existing[:-1] + ", 'render']" if existing.startswith("[") else f"[{existing}, 'render']"
-            index = max(i for i, text in enumerate(out) if text == "      tags: ['render']\n")
-            out[index] = f"      tags: {merged}\n"
-            continue
-        if line.startswith("    - "):
-            in_task = False
-        if in_task and strip_ownership and re.match(r"\s{8}(owner|group):", line):
-            continue
-        out.append(line)
-    return "".join(out)
+    edits = []
+    # Use YAML node spans so block lists and comments cannot be mistaken for
+    # scalar tags. Edit only the selected fields, preserving the rest verbatim.
+    for play in yaml.compose(playbook).value:
+        for section, tasks in play.value:
+            if section.value not in {"pre_tasks", "tasks", "post_tasks", "handlers"}:
+                continue
+            for task in tasks.value:
+                fields = {key.value: (key, value) for key, value in task.value}
+                if "name" not in fields or fields["name"][1].value not in wanted:
+                    continue
+                if "tags" in fields:
+                    key, value = fields["tags"]
+                    tags = ([item.value for item in value.value] if isinstance(value, yaml.SequenceNode)
+                            else [] if value.tag.endswith(":null") else [value.value])
+                    if "render" not in tags:
+                        tags.append("render")
+                    end = value.end_mark.index
+                    # A block sequence's end includes the next key's indentation.
+                    end -= len(playbook[key.start_mark.index:end]) - len(playbook[key.start_mark.index:end].rstrip())
+                    edits.append((key.start_mark.index, end, "tags: " + json.dumps(tags)))
+                else:
+                    key, value = fields["name"]
+                    end = playbook.find("\n", value.end_mark.index) + 1
+                    edits.append((end, end, " " * key.start_mark.column + "tags: ['render']\n"))
+                if strip_ownership:
+                    for key, module in task.value:
+                        if isinstance(module, yaml.MappingNode):
+                            for prop, value in module.value:
+                                if prop.value in {"owner", "group"}:
+                                    start = playbook.rfind("\n", 0, prop.start_mark.index) + 1
+                                    if playbook[start:prop.start_mark.index].strip():
+                                        continue  # flow-style module options are not whole lines
+                                    end = playbook.find("\n", value.end_mark.index) + 1
+                                    edits.append((start, end, ""))
+    for start, end, replacement in sorted(edits, reverse=True):
+        playbook = playbook[:start] + replacement + playbook[end:]
+    return playbook
 
 
 def render_task_names(playbook: Path) -> set[str]:

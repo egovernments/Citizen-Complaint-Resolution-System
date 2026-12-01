@@ -53,6 +53,8 @@ class AnalysedSetTests(unittest.TestCase):
                     "configure-identity-keycloak.sh", "core-sms-handoff.sh"):
             self.assertTrue(state.is_analysed(rel), rel)
         for rel in (".env", ".openbao/init.json", "sherlog/rendered/rules.yml", "sherlog/textfile/stats.prom", "sherlog/override.yaml", "nginx/globalConfigs.js",
+                    "sherlog/sherlog.sh", "sherlog/sherlog-deploy-mark", "sherlog/compose.yaml",
+                    "sherlog/config/new-bundle-file.yml",
                     "otel/targets/x.json", "db/full-dump.sql", "opensre/logs/a.log", "configs/x/__pycache__/m.pyc",
                     "docker-compose.upgrade-safe.yml", "README.md", "kong/.kong.yml.pinned"):
             self.assertFalse(state.is_analysed(rel), rel)
@@ -60,6 +62,30 @@ class AnalysedSetTests(unittest.TestCase):
 
 
 class CheckTests(StateTestCase):
+    def test_sherlog_bundle_updates_do_not_affect_baseline(self):
+        self.write("sherlog/sherlog.yaml", "rules: []\n")
+        state.record(str(self.digit), "abc123")
+        self.write("sherlog/sherlog.sh", "new bundle\n")
+        self.write("sherlog/config/bundle.yaml", "new config\n")
+        # A baseline written by the previous tool may cover the old bundle.
+        manifest_path = self.digit / state.STATE_DIR / state.MANIFEST
+        manifest = json.loads(manifest_path.read_text())
+        manifest["files"]["sherlog/sherlog.sh"] = "old-bundle-fingerprint"
+        manifest_path.write_text(json.dumps(manifest))
+        self.assertEqual("CLEAN", state.check(str(self.digit))[1]["status"])
+        self.write("sherlog/sherlog.yaml", "rules: [changed]\n")
+        self.assertEqual(["sherlog/sherlog.yaml"], state.check(str(self.digit))[1]["modified"])
+
+    def test_record_retains_added_files_in_next_baseline(self):
+        state.record(str(self.digit), "abc123")
+        added = self.write("configs/persister/hand.yml", "hand-added\n")
+        self.assertEqual(["configs/persister/hand.yml"], state.check(str(self.digit))[1]["added"])
+        state.begin(str(self.digit))
+        self.write("kong/kong.yml", "rendered\n")
+        state.record(str(self.digit), "next")
+        self.assertEqual("hand-added\n", added.read_text())
+        self.assertEqual("CLEAN", state.check(str(self.digit))[1]["status"])
+
     def test_missing_directory_and_record_do_not_block(self):
         self.assertEqual((0, "NO_DEPLOYMENT"), (state.check(str(self.digit / "absent"))[0], "NO_DEPLOYMENT"))
         self.assertEqual("NO_BASELINE", state.check(str(self.digit))[1]["status"])

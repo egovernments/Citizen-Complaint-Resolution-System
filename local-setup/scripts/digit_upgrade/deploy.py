@@ -310,6 +310,23 @@ class Deployment:
             )
         if run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=self.tool_root).stdout.strip():
             raise UpgradeError("the checkout has uncommitted changes; deploy needs exactly the analysed commit")
+        # Ansible copies from the working tree, whereas analysis uses git archive.
+        # Include ignored files and Ansible's higher-priority source paths so
+        # local inputs cannot silently replace or extend the analysed render.
+        roots = [*(f"local-setup/{name}" for name in deploy_state.ANALYSED_ROOTS),
+                 "local-setup/docker-compose.*", "local-setup/notification-seed", "local-setup/ansible",
+                 "local-setup/keycloak", "local-setup/backend/novu-bridge/novu-worker-providers",
+                 "keycloak", "backend/novu-bridge/novu-worker-providers"]
+        extra = run(["git", "ls-files", "--others", "-z", "--", *roots], cwd=self.tool_root).stdout
+        tenant_file = f"local-setup/ansible/inventory/host_vars/{self.manifest['tenant']}.yml"
+        unexpected = sorted(path for path in extra.split("\0") if path and path != tenant_file)
+        if unexpected:
+            raise UpgradeError(
+                "the checkout has untracked or ignored deployment inputs absent from analysis: "
+                + ", ".join(unexpected[:20])
+                + (" …" if len(unexpected) > 20 else "")
+                + "; remove them or commit them and re-run analysis"
+            )
         if not self.tenant_vars.is_file() or sha256_file(self.tenant_vars) != self.manifest["tenant_vars_sha256"]:
             raise UpgradeError(f"{self.tenant_vars} must exist and be byte-identical to the analysed tenant vars")
 
@@ -535,8 +552,13 @@ class Deployment:
         for service, image in stack.images.items():
             keep = f"digit-upgrade-keep/{service}:{label}"
             if self.docker.run(["docker", "tag", image["id"], keep], check=False).returncode:
-                container = next(c for c in self.docker.project_containers(stack.project, running_only=False)
-                                 if self.docker.inspect(c)[0]["Config"]["Labels"].get("com.docker.compose.service") == service)
+                container = next((c for c in self.docker.project_containers(stack.project, running_only=False)
+                                  if self.docker.inspect(c)[0]["Config"]["Labels"].get("com.docker.compose.service") == service), None)
+                if container is None:
+                    raise UpgradeError(
+                        f"cannot preserve image {image['ref']} ({image['id']}) for service {service}: "
+                        "tagging failed and no fallback container exists"
+                    )
                 self.docker.run(["docker", "commit", container, keep])
                 self.log(f"{service}: its image ({image['ref']}) has no record left; kept by committing its container")
             image["keep"] = keep

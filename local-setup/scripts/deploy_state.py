@@ -81,12 +81,6 @@ ANALYSED_TOP_LEVEL = (
 )
 # Inside the analysed set, but written at runtime, downloaded, or transient.
 NOT_ANALYSED = (
-    "sherlog/.env",
-    "sherlog/.bundle-version",
-    "sherlog/override.yaml",
-    "sherlog/textfile/*",
-    "sherlog/rendered/*",
-    "sherlog/logs/*",
     "db/full-dump.sql",
     "docker-compose.upgrade-safe.yml",
     "kong/.kong.yml.pinned",
@@ -105,6 +99,10 @@ NOT_ANALYSED = (
 
 def is_analysed(rel, extra_excludes=()):
     """True when the POSIX relative path is part of the analysed configuration."""
+    # Only this file comes from the repository. Everything else in sherlog/
+    # is downloaded from its image bundle or generated at runtime.
+    if rel.startswith("sherlog/") and rel != "sherlog/sherlog.yaml":
+        return False
     if any(fnmatch.fnmatchcase(rel, pattern) for pattern in NOT_ANALYSED + tuple(extra_excludes)):
         return False
     top = rel.split("/", 1)[0]
@@ -217,7 +215,10 @@ def check(digit_dir):
         return 0, {"status": "NO_BASELINE"}
     if manifest.get("status") != "complete":
         return 0, {"status": "INCOMPLETE_PREVIOUS", "started_at": manifest.get("started_at")}
-    recorded, current = manifest["files"], analysed_files(digit_dir)
+    # Older manifests may include downloaded Sherlog bundle files. Retiring
+    # those paths from the analysed set must not report them as removed edits.
+    recorded = {p: v for p, v in manifest["files"].items() if is_analysed(p)}
+    current = analysed_files(digit_dir)
     if manifest.get("version") == 2:
         # Version 2 never covered Sherlog or the two top-level helper scripts.
         current = {p: v for p, v in current.items() if p.split("/", 1)[0] != "sherlog"

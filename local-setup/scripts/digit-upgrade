@@ -4,6 +4,9 @@
 import sys
 from pathlib import Path
 
+# The guarded deploy rejects files absent from the analysed commit, including
+# ignored files in scripts/. Do not create such inputs while loading the tool.
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from digit_upgrade.cli import main  # noqa: E402
