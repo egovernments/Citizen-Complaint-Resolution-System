@@ -91,7 +91,7 @@ public class BoundaryHierarchyExpander {
 
     @SuppressWarnings("unchecked")
     private Set<String> fetch(RequestInfo requestInfo, String tenantId, String hierarchyType, String code) {
-        String url = UriComponentsBuilder.fromHttpUrl(joinUrl(
+        String url = UriComponentsBuilder.fromUriString(joinUrl(
                         config.getBoundaryHost(), config.getBoundaryRelationshipSearchEndpoint()))
                 .queryParam("tenantId", tenantId)
                 .queryParam("hierarchyType", hierarchyType)

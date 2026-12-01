@@ -1,0 +1,20 @@
+{
+  "request": { "method": "POST", "urlPath": "/egov-workflow-v2/egov-wf/businessservice/_search" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "ResponseInfo": { "apiId": "Rainmaker", "status": "successful" },
+      "BusinessServices": [ {
+        "tenantId": "pg.citya", "uuid": "bs-1", "businessService": "PGR", "business": "pgr-services",
+        "businessServiceSla": 432000000,
+        "states": [
+          { "uuid": "st-0", "state": null, "applicationStatus": null, "isStartState": true, "isTerminateState": false,
+            "actions": [ { "uuid": "a-1", "action": "APPLY", "nextState": "st-1", "roles": [ "CITIZEN", "CSR" ] } ] },
+          { "uuid": "st-1", "state": "PENDINGFORASSIGNMENT", "applicationStatus": "PENDINGFORASSIGNMENT",
+            "isStartState": false, "isTerminateState": false, "actions": [] }
+        ]
+      } ]
+    }
+  }
+}

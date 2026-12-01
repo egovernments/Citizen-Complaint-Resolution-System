@@ -1,0 +1,62 @@
+{
+  "priority": 3,
+  "request": {
+    "method": "POST",
+    "urlPath": "/egov-workflow-v2/egov-wf/process/_search",
+    "queryParameters": {
+      "businessIds": {
+        "matches": ".*,.*"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "ResponseInfo": {
+        "apiId": "Rainmaker",
+        "status": "successful"
+      },
+      "ProcessInstances": [
+        {
+          "id": "pi-PG-PGR-BB-0001",
+          "tenantId": "pg.citya",
+          "businessService": "PGR",
+          "businessId": "PG-PGR-BB-0001",
+          "action": "APPLY",
+          "moduleName": "rainmaker-pgr",
+          "state": {
+            "uuid": "st-PENDINGFORASSIGNMENT",
+            "state": "PENDINGFORASSIGNMENT",
+            "applicationStatus": "PENDINGFORASSIGNMENT"
+          },
+          "assignes": [],
+          "auditDetails": {
+            "createdBy": "11111111-1111-4111-8111-111111111111",
+            "createdTime": 1764560000000
+          }
+        },
+        {
+          "id": "pi-PG-PGR-BB-0002",
+          "tenantId": "pg.citya",
+          "businessService": "PGR",
+          "businessId": "PG-PGR-BB-0002",
+          "action": "APPLY",
+          "moduleName": "rainmaker-pgr",
+          "state": {
+            "uuid": "st-RESOLVED",
+            "state": "RESOLVED",
+            "applicationStatus": "RESOLVED"
+          },
+          "assignes": [],
+          "auditDetails": {
+            "createdBy": "11111111-1111-4111-8111-111111111111",
+            "createdTime": 1764560000000
+          }
+        }
+      ]
+    }
+  }
+}

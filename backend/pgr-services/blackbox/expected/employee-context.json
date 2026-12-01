@@ -1,0 +1,44 @@
+{
+  "ResponseInfo": {
+    "apiId": "Rainmaker",
+    "msgId": "1764560000001|en_IN",
+    "resMsgId": "uief87324",
+    "status": "successful",
+    "ts": 1764560000000,
+    "ver": "1.0"
+  },
+  "WorkingContext": {
+    "available": true,
+    "departments": [
+      {
+        "code": "DEPT_1"
+      }
+    ],
+    "hasReportingTo": true,
+    "jurisdictions": [
+      {
+        "boundary": "pg.citya",
+        "boundaryType": "City",
+        "hierarchy": "ADMIN"
+      }
+    ],
+    "roleContexts": [
+      "RESOLVER"
+    ],
+    "roles": [
+      {
+        "code": "GRO",
+        "name": "Grievance Routing Officer"
+      },
+      {
+        "code": "PGR_LME",
+        "name": "PGR Last Mile Employee"
+      },
+      {
+        "code": "EMPLOYEE",
+        "name": "Employee"
+      }
+    ],
+    "tenantId": "pg.citya"
+  }
+}

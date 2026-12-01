@@ -1,0 +1,53 @@
+{
+  "RequestInfo": {
+    "apiId": "Rainmaker", "ver": "1.0", "ts": 1764560000000, "msgId": "m-1|en_IN", "authToken": "token-1",
+    "plainAccessRequest": {},
+    "userInfo": {
+      "id": 7, "uuid": "emp-1", "userName": "EMP-1", "name": "Employee One", "type": "EMPLOYEE", "tenantId": "pg.citya",
+      "roles": [ { "code": "GRO", "name": "Grievance Routing Officer", "tenantId": "pg.citya" } ]
+    }
+  },
+  "Service": {
+    "active": false,
+    "TenantId": "pg.citya",
+    "serviceCode": "StreetLightNotWorking",
+    "serviceRequestId": "PG-PGR-2026-0001",
+    "id": "svc-1",
+    "description": "Light is out — near the \"market\" gate",
+    "accountId": "cit-1",
+    "rating": 4,
+    "source": "web",
+    "additionalDetail": { "department": "DEPT_1", "nested": { "a": 1, "b": [ "x", "y" ] }, "nullValue": null },
+    "citizen": {
+      "id": 101, "uuid": "cit-1", "userName": "9999009999", "name": "Citizen One", "mobileNumber": "9999009999",
+      "type": "CITIZEN", "tenantId": "pg", "active": true, "countryCode": "+254",
+      "roles": [ { "code": "CITIZEN", "name": "Citizen", "tenantId": "pg" } ],
+      "fieldFromANewerUserService": "ignored"
+    },
+    "address": {
+      "id": "addr-1", "tenantId": "pg.citya", "landmark": "Market gate", "city": "City A", "pincode": "00100",
+      "locality": { "code": "LOC1", "name": "Locality One", "children": [] },
+      "geoLocation": { "latitude": 12.5, "longitude": 77.123456789, "additionalDetails": { "accuracy": 5 } },
+      "additionDetails": null
+    },
+    "documents": [ { "id": "doc-1", "documentType": "PHOTO", "fileStoreId": "fs-1", "documentUid": "u-1",
+                     "additionalDetails": { "mime": "image/png" } } ],
+    "auditDetails": { "createdBy": "cit-1", "lastModifiedBy": "emp-1", "createdTime": 1764560000000, "lastModifiedTime": 1764570000000 },
+    "processInstance": {
+      "id": "pi-1", "tenantId": "pg.citya", "businessService": "PGR", "businessId": "PG-PGR-2026-0001", "action": "ASSIGN",
+      "moduleName": "rainmaker-pgr",
+      "state": { "uuid": "st-1", "state": "PENDINGFORASSIGNMENT", "applicationStatus": "PENDINGFORASSIGNMENT",
+                 "isStartState": false, "isTerminateState": false, "sla": 432000000 },
+      "assignes": [ { "uuid": "emp-1", "name": "Employee One", "type": "EMPLOYEE" } ],
+      "auditDetails": { "createdBy": "cit-1", "createdTime": 1764560000000 }
+    },
+    "aFieldNoModelHas": { "deep": [ 1, 2 ] }
+  },
+  "Workflow": {
+    "action": "ASSIGN",
+    "assignes": [ "emp-1", "emp-2" ],
+    "comments": "please fix",
+    "verificationDocuments": [ { "documentType": "PHOTO", "fileStoreId": "fs-2" } ]
+  },
+  "unknownTopLevel": 1
+}

@@ -1,0 +1,75 @@
+{
+  "service": {
+    "tenantId": "pg.citya",
+    "serviceCode": "StreetLightNotWorking",
+    "description": "Second complaint, new citizen",
+    "additionalDetail": {
+      "channel": "bb"
+    },
+    "source": "web",
+    "address": {
+      "landmark": "Market gate",
+      "city": "City A",
+      "pincode": "",
+      "locality": {
+        "code": "LOC1",
+        "name": "Locality One"
+      },
+      "geoLocation": {
+        "latitude": 12.5,
+        "longitude": 77.25
+      }
+    },
+    "citizen": {
+      "name": "Bb New Citizen",
+      "type": "CITIZEN",
+      "mobileNumber": "8888008888",
+      "roles": [
+        {
+          "name": "Citizen",
+          "code": "CITIZEN",
+          "tenantId": "pg"
+        }
+      ],
+      "tenantId": "pg"
+    },
+    "someUnknownField": "ignored by the server"
+  },
+  "workflow": {
+    "action": "APPLY"
+  },
+  "RequestInfo": {
+    "apiId": "Rainmaker",
+    "ver": "1.0",
+    "ts": 1764560000000,
+    "authToken": "bb-emp-token",
+    "msgId": "1764560000001|en_IN",
+    "plainAccessRequest": {},
+    "userInfo": {
+      "id": 7,
+      "uuid": "33333333-3333-4333-8333-333333333333",
+      "userName": "EMP-7",
+      "name": "Bb Employee",
+      "mobileNumber": "9999009999",
+      "type": "EMPLOYEE",
+      "tenantId": "pg.citya",
+      "roles": [
+        {
+          "name": "Grievance Routing Officer",
+          "code": "GRO",
+          "tenantId": "pg.citya"
+        },
+        {
+          "name": "PGR Last Mile Employee",
+          "code": "PGR_LME",
+          "tenantId": "pg.citya"
+        },
+        {
+          "name": "Employee",
+          "code": "EMPLOYEE",
+          "tenantId": "pg.citya"
+        }
+      ]
+    }
+  }
+}

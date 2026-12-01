@@ -1,0 +1,9 @@
+{
+  "priority": 100,
+  "request": { "method": "ANY", "urlPattern": ".*" },
+  "response": {
+    "status": 404,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "Errors": [ { "code": "BB_UNSTUBBED", "message": "no black-box stub for this call" } ] }
+  }
+}

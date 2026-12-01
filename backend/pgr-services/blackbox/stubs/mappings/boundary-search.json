@@ -1,0 +1,17 @@
+{
+  "request": { "method": "POST", "urlPathPattern": "/+boundary-service/boundary/_search" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "ResponseInfo": { "apiId": "Rainmaker", "status": "successful" },
+      "Boundary": [
+        { "id": "b-1", "tenantId": "pg.citya", "code": "LOC1",
+          "geometry": { "type": "Point", "coordinates": [77.25, 12.5] },
+          "additionalDetails": { "source": "bb" },
+          "auditDetails": { "createdBy": "x", "createdTime": 1700000000000 } }
+      ],
+      "TotalCount": 1
+    }
+  }
+}

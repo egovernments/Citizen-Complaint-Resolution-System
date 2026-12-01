@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.egov.pgr.config.TracerRestTemplateAdapter;
 import org.springframework.web.client.RestTemplate;
 import java.util.*;
 import java.net.URLEncoder;
@@ -37,7 +38,7 @@ public class OnboardingProvisionerClient {
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);
         factory.setReadTimeout(10000);
-        this.http = new RestTemplate(shared.getMessageConverters());
+        this.http = TracerRestTemplateAdapter.jackson2(new RestTemplate(shared.getMessageConverters()));
         this.http.setRequestFactory(factory);
         this.mapper = mapper;
         this.env = env;

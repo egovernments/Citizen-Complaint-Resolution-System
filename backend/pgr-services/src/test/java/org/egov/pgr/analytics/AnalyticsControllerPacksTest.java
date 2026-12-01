@@ -54,7 +54,7 @@ public class AnalyticsControllerPacksTest {
         body.put("tenantId", "ke.othercity");
         ResponseEntity<Map<String,Object>> resp = controller.getPacks(body);
 
-        assertEquals(200, resp.getStatusCodeValue());
+        assertEquals(200, resp.getStatusCode().value());
         assertNull(resp.getBody().get("recordCount"),
                 "recordCount must not leak to a caller no pack matched for");
         // the count query (and its cache) must not even run for unmatched callers
@@ -75,7 +75,7 @@ public class AnalyticsControllerPacksTest {
         body.put("tenantId", "ke.bomet");
         ResponseEntity<Map<String,Object>> resp = controller.getPacks(body);
 
-        assertEquals(200, resp.getStatusCodeValue());
+        assertEquals(200, resp.getStatusCode().value());
         assertEquals(1234L, resp.getBody().get("recordCount"));
         assertEquals("supervisor-pack", resp.getBody().get("packId"));
         // persona is an OTEL tag: the capability that selected the pack, short name not full URL.

@@ -1,0 +1,14 @@
+{
+  "RequestInfo": {
+    "apiId": "Rainmaker", "ver": "1.0", "ts": 1764560000000, "authToken": "bb-emp-token", "msgId": "1764560000001|en_IN",
+    "userInfo": {
+      "id": 7, "uuid": "33333333-3333-4333-8333-333333333333", "userName": "EMP-7", "name": "Bb Employee",
+      "type": "EMPLOYEE", "tenantId": "pg.citya",
+      "roles": [
+        { "name": "Grievance Routing Officer", "code": "GRO", "tenantId": "pg.citya" },
+        { "name": "PGR Last Mile Employee", "code": "PGR_LME", "tenantId": "pg.citya" },
+        { "name": "Employee", "code": "EMPLOYEE", "tenantId": "pg.citya" }
+      ]
+    }
+  }
+}

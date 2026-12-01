@@ -1,0 +1,15 @@
+{
+  "request": { "method": "POST", "urlPath": "/user/users/_createnovalidate" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "user": [ {
+        "id": 202, "uuid": "22222222-2222-4222-8222-222222222222", "userName": "8888008888",
+        "name": "Bb New Citizen", "mobileNumber": "8888008888", "type": "CITIZEN", "active": true, "tenantId": "pg",
+        "createdDate": "03-01-2024 09:15:00", "dob": "20/02/1985",
+        "roles": [ { "code": "CITIZEN", "name": "Citizen", "tenantId": "pg" } ]
+      } ]
+    }
+  }
+}

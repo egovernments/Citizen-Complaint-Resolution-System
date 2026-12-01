@@ -1,0 +1,4 @@
+{
+  "request": { "method": "POST", "urlPath": "/egov-hrms/employees/_search" },
+  "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": { "Employees": [] } }
+}

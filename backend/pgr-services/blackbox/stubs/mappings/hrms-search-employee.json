@@ -1,0 +1,26 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST", "urlPath": "/egov-hrms/employees/_search",
+    "queryParameters": { "uuids": { "equalTo": "33333333-3333-4333-8333-333333333333" } }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "ResponseInfo": { "status": "successful" },
+      "Employees": [ {
+        "id": 7, "uuid": "33333333-3333-4333-8333-333333333333", "code": "EMP-7", "tenantId": "pg.citya",
+        "isActive": true,
+        "user": { "uuid": "33333333-3333-4333-8333-333333333333", "name": "Bb Employee", "active": true },
+        "assignments": [
+          { "department": "DEPT_1", "designation": "AO", "isCurrentAssignment": true,
+            "reportingTo": "44444444-4444-4444-8444-444444444444", "fromDate": 1700000000000 },
+          { "department": "DEPT_OLD", "designation": "JE", "isCurrentAssignment": false, "fromDate": 1600000000000 }
+        ],
+        "jurisdictions": [ { "hierarchy": "ADMIN", "boundaryType": "City", "boundary": "pg.citya", "isActive": true } ],
+        "unknownHrmsField": { "nested": [1, 2] }
+      } ]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "departments": [
+    {
+      "avg_resolution_days": "<days-from-created-to-resolved>",
+      "closed": 1,
+      "completion_rate": 50.00,
+      "department": "Unknown",
+      "open_count": 1,
+      "total": 2
+    }
+  ],
+  "dimensions": [
+    {
+      "avg_resolution_days": "<days-from-created-to-resolved>",
+      "closed": 1,
+      "completion_rate": 50.00,
+      "dim_value": "LOC1",
+      "dimension": "boundary",
+      "open_count": 1,
+      "total": 2
+    },
+    {
+      "avg_resolution_days": "<days-from-created-to-resolved>",
+      "closed": 1,
+      "completion_rate": 100.00,
+      "dim_value": "mobile",
+      "dimension": "source",
+      "open_count": 0,
+      "total": 1
+    },
+    {
+      "avg_resolution_days": null,
+      "closed": 0,
+      "completion_rate": 0.00,
+      "dim_value": "web",
+      "dimension": "source",
+      "open_count": 1,
+      "total": 1
+    },
+    {
+      "avg_resolution_days": null,
+      "closed": 0,
+      "completion_rate": 0.00,
+      "dim_value": "PENDINGFORASSIGNMENT",
+      "dimension": "status",
+      "open_count": 1,
+      "total": 1
+    },
+    {
+      "avg_resolution_days": "<days-from-created-to-resolved>",
+      "closed": 1,
+      "completion_rate": 100.00,
+      "dim_value": "RESOLVED",
+      "dimension": "status",
+      "open_count": 0,
+      "total": 1
+    },
+    {
+      "avg_resolution_days": "<days-from-created-to-resolved>",
+      "closed": 1,
+      "completion_rate": 50.00,
+      "dim_value": "StreetLightNotWorking",
+      "dimension": "type",
+      "open_count": 1,
+      "total": 2
+    }
+  ],
+  "kpi": {
+    "avg_resolution_days": "<days-from-created-to-resolved>",
+    "closed": 1,
+    "completion_rate": 50.00,
+    "total": 2,
+    "unique_citizens": 1
+  },
+  "monthly": [
+    {
+      "closed": 1,
+      "month_date": "2025-12-01",
+      "month_label": "Dec-2025",
+      "open_count": 1,
+      "total": 2,
+      "unique_citizens": 1
+    }
+  ],
+  "monthly_source": [
+    {
+      "month_date": "2025-12-01",
+      "month_label": "Dec-2025",
+      "source": "mobile",
+      "total": 1
+    },
+    {
+      "month_date": "2025-12-01",
+      "month_label": "Dec-2025",
+      "source": "web",
+      "total": 1
+    }
+  ],
+  "refreshed_at": "<clock-iso>"
+}

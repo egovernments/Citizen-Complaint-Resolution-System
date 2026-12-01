@@ -1,0 +1,13 @@
+{
+  "Errors": [
+    {
+      "code": "An unhandled exception occurred on the server",
+      "description": null,
+      "id": "NoResourceFoundException",
+      "message": "No static resource v2/no-such-endpoint for request '/pgr-services/v2/no-such-endpoint'.",
+      "params": null,
+      "parentId": null
+    }
+  ],
+  "ResponseInfo": null
+}

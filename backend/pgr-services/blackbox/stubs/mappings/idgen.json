@@ -1,0 +1,12 @@
+{
+  "request": { "method": "POST", "urlPathPattern": "/+egov-idgen/id/_generate" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "ResponseInfo": { "apiId": "Rainmaker", "status": "successful" },
+      "idResponses": [ { "id": "PG-PGR-BB-IDGEN-0777" } ],
+      "unknownIdgenField": 1
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "actors": {
+    "citizen": {
+      "name": "Bb Citizen",
+      "phone": "9999009999",
+      "type": "CITIZEN",
+      "userId": "11111111-1111-4111-8111-111111111111"
+    }
+  },
+  "data": {
+    "citizen_name": "Bb Citizen",
+    "complaint_type": "StreetLightNotWorking",
+    "date": "<clock-date>",
+    "download_link": "https://s.bb/abc123",
+    "id": "PG-PGR-BB-IDGEN-0777",
+    "status": "PENDINGFORASSIGNMENT"
+  },
+  "entityId": "PG-PGR-BB-IDGEN-0777",
+  "entityType": "COMPLAINT",
+  "eventId": "<uuid>",
+  "eventName": "COMPLAINTS.WORKFLOW.APPLY.PENDINGFORASSIGNMENT",
+  "eventTime": "<clock-iso>",
+  "eventType": "COMPLAINTS_WORKFLOW_TRANSITIONED",
+  "kind": "THIN",
+  "ledgerEventName": "COMPLAINTS.WORKFLOW.APPLY",
+  "localizationLocale": "en_IN",
+  "localizationModules": [
+    "rainmaker-pgr",
+    "rainmaker-common"
+  ],
+  "localized": {
+    "ao_designation": [
+      "COMMON_MASTERS_DESIGNATION_AO"
+    ],
+    "complaint_type": [
+      "COMPLAINT_HIERARCHY.StreetLightNotWorking",
+      "pgr.complaint.category.StreetLightNotWorking"
+    ],
+    "status": [
+      "CS_COMMON_PENDINGFORASSIGNMENT"
+    ]
+  },
+  "module": "Complaints",
+  "payload": {
+    "action": "APPLY",
+    "complaintNo": "PG-PGR-BB-IDGEN-0777",
+    "status": "PENDINGFORASSIGNMENT",
+    "toState": "PENDINGFORASSIGNMENT"
+  },
+  "producer": "complaints-service",
+  "schemaVersion": "1",
+  "tenantId": "pg.citya",
+  "transactionSeed": "PG-PGR-BB-IDGEN-0777:APPLY:PENDINGFORASSIGNMENT:pi-1"
+}

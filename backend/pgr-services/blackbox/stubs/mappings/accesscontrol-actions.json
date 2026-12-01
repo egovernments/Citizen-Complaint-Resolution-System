@@ -1,0 +1,11 @@
+{
+  "request": { "method": "POST", "urlPath": "/access/v1/actions/mdms/_get" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "responseInfo": { "status": "successful" },
+      "actions": [ { "id": 1, "url": "/some-other-module/_search", "name": "unrelated", "enabled": true } ]
+    }
+  }
+}

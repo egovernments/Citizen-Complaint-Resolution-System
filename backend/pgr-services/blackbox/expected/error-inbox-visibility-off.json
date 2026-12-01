@@ -1,0 +1,13 @@
+{
+  "Errors": [
+    {
+      "code": "PGR_VISIBILITY_DISABLED",
+      "description": null,
+      "id": null,
+      "message": "Inbox visibility is not enabled for tenant pg.citya (RAINMAKER-PGR.InboxVisibilityConfig)",
+      "params": null,
+      "parentId": null
+    }
+  ],
+  "ResponseInfo": null
+}

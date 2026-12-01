@@ -1,0 +1,18 @@
+{
+  "priority": 2,
+  "request": {
+    "method": "POST", "urlPath": "/user/_search",
+    "bodyPatterns": [ { "matchesJsonPath": "$.uuid[?(@ == '11111111-1111-4111-8111-111111111111')]" } ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "user": [ {
+        "id": 101, "uuid": "11111111-1111-4111-8111-111111111111", "userName": "9999009999",
+        "name": "Bb Citizen", "mobileNumber": "9999009999", "type": "CITIZEN", "active": true, "tenantId": "pg",
+        "createdDate": "01-01-2024 10:00:00", "roles": [ { "code": "CITIZEN", "name": "Citizen", "tenantId": "pg" } ]
+      } ]
+    }
+  }
+}

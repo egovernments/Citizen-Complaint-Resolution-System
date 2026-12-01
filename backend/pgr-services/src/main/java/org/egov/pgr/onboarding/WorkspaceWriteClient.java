@@ -5,6 +5,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.egov.pgr.config.TracerRestTemplateAdapter;
 import org.springframework.web.client.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.net.URI;
@@ -17,7 +18,7 @@ public class WorkspaceWriteClient {
     private final Environment env;
 
     public WorkspaceWriteClient(RestTemplate shared,Environment env) {
-        this.http=new RestTemplate(shared.getMessageConverters());
+        this.http=TracerRestTemplateAdapter.jackson2(new RestTemplate(shared.getMessageConverters()));
         var factory=new SimpleClientHttpRequestFactory();factory.setConnectTimeout(2000);factory.setReadTimeout(10000);
         http.setRequestFactory(factory);this.env=env;
     }

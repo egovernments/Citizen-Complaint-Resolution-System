@@ -98,7 +98,7 @@ public class EmployeeContextService {
 
     private JsonNode searchEmployee(RequestInfo requestInfo, String tenantId, String uuid) {
         String url = UriComponentsBuilder
-                .fromHttpUrl(config.getHrmsHost() + config.getHrmsEndPoint())
+                .fromUriString(config.getHrmsHost() + config.getHrmsEndPoint())
                 .queryParam("tenantId", tenantId)
                 .queryParam("uuids", uuid)
                 .queryParam("offset", 0)

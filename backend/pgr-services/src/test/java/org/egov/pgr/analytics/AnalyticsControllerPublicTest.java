@@ -90,7 +90,7 @@ public class AnalyticsControllerPublicTest {
 
         ResponseEntity<Map<String,Object>> response = controller.getPublicPack(body);
 
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals("public-default", response.getBody().get("packId"));
         assertEquals(true, response.getBody().get("enabled"));
         assertEquals(1, ((List<?>) response.getBody().get("tiles")).size());
@@ -108,7 +108,7 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> response =
                 controller.getPublicPack(Map.of("tenantId", "ke"));
 
-        assertEquals(500, response.getStatusCodeValue());
+        assertEquals(500, response.getStatusCode().value());
         assertEquals(Map.of("error", "query_failed",
                         "message", "public dashboard is unavailable"), response.getBody());
         assertFalse(response.getBody().toString().contains("internal-host"));
@@ -121,7 +121,7 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> response =
                 controller.getPublicPack(Map.of("tenantId", "ke"));
 
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals(false, response.getBody().get("enabled"));
         assertEquals(Collections.emptyList(), response.getBody().get("tiles"));
         assertEquals(Collections.emptyList(), response.getBody().get("defaultLayout"));
@@ -140,7 +140,7 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> response = controller.publicQuery(mapper.readTree(
                 "{\"tenantId\":\"ke\",\"queries\":{\"tile\":{\"kpiId\":\"cl_public\"}}}"), null);
 
-        assertEquals(404, response.getStatusCodeValue());
+        assertEquals(404, response.getStatusCode().value());
         assertEquals("public_dashboard_disabled", response.getBody().get("error"));
         verify(kpiCatalogService, never()).getVisibleDefs(anyString(), any(AnalyticsCapabilities.class));
         verify(kpiCatalogService, never()).getBestPack(anyString(), any(AnalyticsCapabilities.class), anyList());
@@ -156,7 +156,7 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> response =
                 controller.refreshDashboardConfig(refreshBody("ke"));
 
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals(true, response.getBody().get("publicDashboardEnabled"));
         verify(kpiCatalogService).refreshPublicDashboardConfig("ke");
     }
@@ -170,7 +170,7 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> response = controller.refreshDashboardConfig(
                 refreshBody("ke.bomet"));
 
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals(false, response.getBody().get("publicDashboardEnabled"));
         verify(kpiCatalogService).refreshPublicDashboardConfig("ke.bomet");
     }
@@ -185,7 +185,7 @@ public class AnalyticsControllerPublicTest {
                 () -> controller.refreshDashboardConfig(refreshBody("ke")));
 
         assertEquals(AnalyticsCapabilities.CONFIG_REFRESH, denied.getAction());
-        assertEquals(403, controller.onAccessDenied(denied).getStatusCodeValue());
+        assertEquals(403, controller.onAccessDenied(denied).getStatusCode().value());
         verify(kpiCatalogService, never()).refreshPublicDashboardConfig(anyString());
     }
 
@@ -197,7 +197,7 @@ public class AnalyticsControllerPublicTest {
         AccessControlUnavailableException e = assertThrows(AccessControlUnavailableException.class,
                 () -> controller.refreshDashboardConfig(refreshBody("ke")));
 
-        assertEquals(503, controller.onAccessControlUnavailable(e).getStatusCodeValue());
+        assertEquals(503, controller.onAccessControlUnavailable(e).getStatusCode().value());
         verify(kpiCatalogService, never()).refreshPublicDashboardConfig(anyString());
     }
 
@@ -207,12 +207,12 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> publicQuery = controller.publicQuery(null, null);
         ResponseEntity<Map<String,Object>> refresh = controller.refreshDashboardConfig(null);
 
-        assertEquals(400, publicPack.getStatusCodeValue());
+        assertEquals(400, publicPack.getStatusCode().value());
         assertEquals("invalid_param", publicPack.getBody().get("error"));
         assertEquals("invalid_param: tenantId is required", publicPack.getBody().get("message"));
-        assertEquals(400, publicQuery.getStatusCodeValue());
+        assertEquals(400, publicQuery.getStatusCode().value());
         assertEquals(publicPack.getBody(), publicQuery.getBody());
-        assertEquals(400, refresh.getStatusCodeValue());
+        assertEquals(400, refresh.getStatusCode().value());
         assertEquals(publicPack.getBody(), refresh.getBody());
         verifyNoInteractions(kpiCatalogService, service);
     }
@@ -227,7 +227,7 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> response =
                 controller.getPublicPack(Map.of("tenantId", "ke"));
 
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals(Collections.emptyList(), response.getBody().get("tiles"));
         assertEquals(Collections.emptyList(), response.getBody().get("defaultLayout"));
         assertNull(response.getBody().get("packId"));
@@ -251,7 +251,7 @@ public class AnalyticsControllerPublicTest {
 
         ResponseEntity<Map<String,Object>> response = controller.publicQuery(body, "trace-1");
 
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         ArgumentCaptor<JsonNode> sanitized = ArgumentCaptor.forClass(JsonNode.class);
         verify(service).query(sanitized.capture(), isNull(), any(AnalyticsCapabilities.class), eq("ke"), eq(1), eq("trace-1"));
         assertFalse(sanitized.getValue().has("RequestInfo"));
@@ -273,7 +273,7 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> response = controller.publicQuery(mapper.readTree(
                 "{\"tenantId\":\"ke\",\"queries\":{\"tile\":{\"kpiId\":\"cl_public\"}}}"), null);
 
-        assertEquals(500, response.getStatusCodeValue());
+        assertEquals(500, response.getStatusCode().value());
         assertEquals(Map.of("error", "query_failed",
                         "message", "public dashboard is unavailable"), response.getBody());
         assertFalse(response.getBody().toString().contains("private_table"));
@@ -297,7 +297,7 @@ public class AnalyticsControllerPublicTest {
                         "\"ward\":\" W1 \",\"serviceCode\":\"Pothole\",\"complaintPath\":\"Roads\"}}}}"),
                 null);
 
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         ArgumentCaptor<JsonNode> sanitized = ArgumentCaptor.forClass(JsonNode.class);
         verify(service).query(sanitized.capture(), isNull(), any(AnalyticsCapabilities.class),
                 eq("ke"), eq(1), isNull());
@@ -321,8 +321,8 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> notPublic = controller.publicQuery(mapper.readTree(
                 "{\"tenantId\":\"ke\",\"queries\":{\"tile\":{\"kpiId\":\"cl_officer_pii\"}}}"), null);
 
-        assertEquals(200, added.getStatusCodeValue());
-        assertEquals(400, notPublic.getStatusCodeValue());
+        assertEquals(200, added.getStatusCode().value());
+        assertEquals(400, notPublic.getStatusCode().value());
         assertEquals("kpi_forbidden", notPublic.getBody().get("error"));
         verify(service, times(1)).query(any(JsonNode.class), isNull(), any(AnalyticsCapabilities.class),
                 eq("ke"), eq(1), isNull());
@@ -352,14 +352,14 @@ public class AnalyticsControllerPublicTest {
             ResponseEntity<Map<String,Object>> response = controller.publicQuery(mapper.readTree(
                     "{\"tenantId\":\"ke\",\"queries\":{\"tile\":{" +
                             "\"kpiId\":\"cl_public\",\"params\":" + params + "}}}"), null);
-            assertEquals(400, response.getStatusCodeValue(), params);
+            assertEquals(400, response.getStatusCode().value(), params);
             assertEquals("invalid_param", response.getBody().get("error"), params);
         }
         // A foreign top-level field on the ref is rejected too (nothing but kpiId/params).
         ResponseEntity<Map<String,Object>> foreign = controller.publicQuery(mapper.readTree(
                 "{\"tenantId\":\"ke\",\"queries\":{\"tile\":{" +
                         "\"kpiId\":\"cl_public\",\"query\":{\"grain\":\"facts\"}}}}"), null);
-        assertEquals(400, foreign.getStatusCodeValue());
+        assertEquals(400, foreign.getStatusCode().value());
         assertEquals("invalid_param", foreign.getBody().get("error"));
         verifyNoInteractions(service);
     }
@@ -375,7 +375,7 @@ public class AnalyticsControllerPublicTest {
                 "tenantId", "ke",
                 "RequestInfo", Map.of("userInfo", Map.of("roles", List.of(Map.of("code", "SUPERUSER"))))));
 
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertEquals(2, response.getBody().get("total"));
         @SuppressWarnings("unchecked")
         List<Map<String,Object>> tiles = (List<Map<String,Object>>) response.getBody().get("tiles");
@@ -398,9 +398,9 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> catalog = controller.searchPublicCatalog(Map.of("tenantId", "ke"));
         ResponseEntity<Map<String,Object>> options = controller.publicFilterOptions(Map.of("tenantId", "ke"), null);
 
-        assertEquals(404, catalog.getStatusCodeValue());
+        assertEquals(404, catalog.getStatusCode().value());
         assertEquals("public_dashboard_disabled", catalog.getBody().get("error"));
-        assertEquals(404, options.getStatusCodeValue());
+        assertEquals(404, options.getStatusCode().value());
         assertEquals("public_dashboard_disabled", options.getBody().get("error"));
         verifyNoInteractions(service);
         verify(kpiCatalogService, never()).getVisibleDefs(anyString(), any());
@@ -417,9 +417,9 @@ public class AnalyticsControllerPublicTest {
         ResponseEntity<Map<String,Object>> options = controller.publicFilterOptions(Map.of("tenantId", "ke"), null);
 
         // Same gate as /public/_query: enabled-but-unconfigured exposes neither descriptors nor codes.
-        assertEquals(400, catalog.getStatusCodeValue());
+        assertEquals(400, catalog.getStatusCode().value());
         assertEquals("public_pack_not_found", catalog.getBody().get("error"));
-        assertEquals(400, options.getStatusCodeValue());
+        assertEquals(400, options.getStatusCode().value());
         assertEquals("public_pack_not_found", options.getBody().get("error"));
         verifyNoInteractions(service);
     }
@@ -437,14 +437,14 @@ public class AnalyticsControllerPublicTest {
                 "tenantId", "ke",
                 "RequestInfo", Map.of("authToken", "stolen")), "trace-9");
 
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
         assertTrue(response.getBody().containsKey("results"));
         verify(service).publicFilterOptions("ke", 1, "trace-9");
 
         when(service.publicFilterOptions("ke", 1, null))
                 .thenThrow(new RuntimeException("select password from private_table"));
         ResponseEntity<Map<String,Object>> failure = controller.publicFilterOptions(Map.of("tenantId", "ke"), null);
-        assertEquals(500, failure.getStatusCodeValue());
+        assertEquals(500, failure.getStatusCode().value());
         assertFalse(failure.getBody().toString().contains("private_table"));
     }
 }

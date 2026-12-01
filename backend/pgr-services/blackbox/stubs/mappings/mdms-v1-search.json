@@ -1,0 +1,25 @@
+{
+  "request": { "method": "POST", "urlPath": "/egov-mdms-service/v1/_search" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "ResponseInfo": { "apiId": "Rainmaker", "status": "successful" },
+      "MdmsRes": {
+        "RAINMAKER-PGR": {
+          "ComplaintHierarchy": [
+            { "code": "StreetLightNotWorking", "name": "Street light not working", "department": "DEPT_1",
+              "slaHours": 48, "active": true, "menuPath": "StreetLights", "keywords": "light,street" }
+          ],
+          "UIConstants": [ { "REOPENSLA": 259200000 } ],
+          "InboxVisibilityConfig": [],
+          "EscalationConfig": []
+        },
+        "common-masters": {
+          "Department": [ { "code": "DEPT_1", "name": "Electrical", "active": true } ]
+        }
+      },
+      "unknownTopLevelField": { "nested": true }
+    }
+  }
+}

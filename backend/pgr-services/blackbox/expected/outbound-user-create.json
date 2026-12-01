@@ -1,0 +1,72 @@
+{
+  "body": {
+    "requestInfo": {
+      "action": null,
+      "apiId": "Rainmaker",
+      "authToken": "bb-emp-token",
+      "correlationId": null,
+      "did": null,
+      "key": null,
+      "msgId": "1764560000001|en_IN",
+      "plainAccessRequest": {
+        "plainRequestFields": null,
+        "recordId": null
+      },
+      "ts": 1764560000000,
+      "userInfo": {
+        "emailId": null,
+        "id": 7,
+        "mobileNumber": "9999009999",
+        "name": "Bb Employee",
+        "roles": [
+          {
+            "code": "GRO",
+            "id": null,
+            "name": "Grievance Routing Officer",
+            "tenantId": "pg.citya"
+          },
+          {
+            "code": "PGR_LME",
+            "id": null,
+            "name": "PGR Last Mile Employee",
+            "tenantId": "pg.citya"
+          },
+          {
+            "code": "EMPLOYEE",
+            "id": null,
+            "name": "Employee",
+            "tenantId": "pg.citya"
+          }
+        ],
+        "tenantId": "pg.citya",
+        "type": "EMPLOYEE",
+        "userName": "EMP-7",
+        "uuid": "33333333-3333-4333-8333-333333333333"
+      },
+      "ver": "1.0"
+    },
+    "user": {
+      "active": true,
+      "correspondenceAddress": null,
+      "countryCode": null,
+      "emailId": null,
+      "id": null,
+      "identificationMark": null,
+      "mobileNumber": "8888008888",
+      "name": "Bb New Citizen",
+      "roles": [
+        {
+          "code": "CITIZEN",
+          "id": null,
+          "name": "Citizen",
+          "tenantId": "pg"
+        }
+      ],
+      "tenantId": "pg",
+      "type": "CITIZEN",
+      "userName": "8888008888",
+      "uuid": null
+    }
+  },
+  "url": "/user/users/_createnovalidate"
+}

@@ -1,0 +1,193 @@
+{
+  "RequestInfo": {
+    "apiId": "Rainmaker",
+    "ver": "1.0",
+    "ts": 1764560000000,
+    "action": null,
+    "did": null,
+    "key": null,
+    "msgId": "m-1|en_IN",
+    "authToken": "token-1",
+    "correlationId": null,
+    "plainAccessRequest": {
+      "recordId": null,
+      "plainRequestFields": null
+    },
+    "userInfo": {
+      "id": 7,
+      "userName": "EMP-1",
+      "name": "Employee One",
+      "type": "EMPLOYEE",
+      "mobileNumber": null,
+      "emailId": null,
+      "roles": [
+        {
+          "id": null,
+          "name": "Grievance Routing Officer",
+          "code": "GRO",
+          "tenantId": "pg.citya"
+        }
+      ],
+      "tenantId": "pg.citya",
+      "uuid": "emp-1"
+    }
+  },
+  "service": {
+    "active": false,
+    "citizen": {
+      "id": 101,
+      "userName": "9999009999",
+      "name": "Citizen One",
+      "type": "CITIZEN",
+      "mobileNumber": "9999009999",
+      "countryCode": "+254",
+      "emailId": null,
+      "correspondenceAddress": null,
+      "roles": [
+        {
+          "id": null,
+          "name": "Citizen",
+          "code": "CITIZEN",
+          "tenantId": "pg"
+        }
+      ],
+      "tenantId": "pg",
+      "uuid": "cit-1",
+      "active": true,
+      "identificationMark": null
+    },
+    "id": "svc-1",
+    "tenantId": "pg.citya",
+    "serviceCode": "StreetLightNotWorking",
+    "serviceRequestId": "PG-PGR-2026-0001",
+    "description": "Light is out — near the \"market\" gate",
+    "accountId": "cit-1",
+    "rating": 4,
+    "additionalDetail": {
+      "department": "DEPT_1",
+      "nested": {
+        "a": 1,
+        "b": [
+          "x",
+          "y"
+        ]
+      },
+      "nullValue": null
+    },
+    "applicationStatus": null,
+    "source": "web",
+    "address": {
+      "tenantId": "pg.citya",
+      "doorNo": null,
+      "plotNo": null,
+      "id": "addr-1",
+      "landmark": "Market gate",
+      "city": "City A",
+      "district": null,
+      "region": null,
+      "state": null,
+      "country": null,
+      "pincode": "00100",
+      "additionDetails": null,
+      "buildingName": null,
+      "street": null,
+      "locality": {
+        "code": "LOC1",
+        "name": "Locality One",
+        "label": null,
+        "latitude": null,
+        "longitude": null,
+        "children": [],
+        "materializedPath": null
+      },
+      "geoLocation": {
+        "latitude": 12.5,
+        "longitude": 77.123456789,
+        "additionalDetails": {
+          "accuracy": 5
+        }
+      }
+    },
+    "documents": [
+      {
+        "id": "doc-1",
+        "documentType": "PHOTO",
+        "fileStoreId": "fs-1",
+        "documentUid": "u-1",
+        "additionalDetails": {
+          "mime": "image/png"
+        }
+      }
+    ],
+    "auditDetails": {
+      "createdBy": "cit-1",
+      "lastModifiedBy": "emp-1",
+      "createdTime": 1764560000000,
+      "lastModifiedTime": 1764570000000
+    },
+    "processInstance": {
+      "notificationAction": null,
+      "id": "pi-1",
+      "tenantId": "pg.citya",
+      "businessService": "PGR",
+      "businessId": "PG-PGR-2026-0001",
+      "action": "ASSIGN",
+      "moduleName": "rainmaker-pgr",
+      "state": {
+        "auditDetails": null,
+        "uuid": "st-1",
+        "tenantId": null,
+        "businessServiceId": null,
+        "sla": 432000000,
+        "state": "PENDINGFORASSIGNMENT",
+        "applicationStatus": "PENDINGFORASSIGNMENT",
+        "docUploadRequired": null,
+        "isStartState": false,
+        "isTerminateState": false,
+        "isStateUpdatable": null,
+        "actions": null
+      },
+      "comment": null,
+      "documents": null,
+      "assignes": [
+        {
+          "id": null,
+          "userName": null,
+          "name": "Employee One",
+          "type": "EMPLOYEE",
+          "mobileNumber": null,
+          "emailId": null,
+          "roles": null,
+          "tenantId": null,
+          "uuid": "emp-1"
+        }
+      ],
+      "assigner": null,
+      "auditDetails": {
+        "createdBy": "cit-1",
+        "lastModifiedBy": null,
+        "createdTime": 1764560000000,
+        "lastModifiedTime": null
+      },
+      "businesssServiceSla": null
+    },
+    "extendedAttributes": null
+  },
+  "workflow": {
+    "action": "ASSIGN",
+    "assignes": [
+      "emp-1",
+      "emp-2"
+    ],
+    "comments": "please fix",
+    "verificationDocuments": [
+      {
+        "id": null,
+        "documentType": "PHOTO",
+        "fileStoreId": "fs-2",
+        "documentUid": null,
+        "additionalDetails": null
+      }
+    ]
+  }
+}

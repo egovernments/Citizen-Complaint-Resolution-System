@@ -1,0 +1,186 @@
+{
+  "ServiceWrappers": [
+    {
+      "service": {
+        "accountId": "11111111-1111-4111-8111-111111111111",
+        "active": true,
+        "additionalDetail": {
+          "department": "DEPT_1",
+          "serviceName": "Street light not working"
+        },
+        "address": {
+          "additionDetails": {
+            "note": "seeded"
+          },
+          "buildingName": null,
+          "city": "City A",
+          "country": null,
+          "district": null,
+          "doorNo": null,
+          "geoLocation": {
+            "additionalDetails": null,
+            "latitude": 12.5,
+            "longitude": 77.25
+          },
+          "id": "bb-addr-1",
+          "landmark": "Market gate",
+          "locality": {
+            "children": null,
+            "code": "LOC1",
+            "label": null,
+            "latitude": null,
+            "longitude": null,
+            "materializedPath": null,
+            "name": null
+          },
+          "pincode": "00100",
+          "plotNo": null,
+          "region": null,
+          "state": null,
+          "street": null,
+          "tenantId": "pg.citya"
+        },
+        "applicationStatus": "PENDINGFORASSIGNMENT",
+        "auditDetails": {
+          "createdBy": "11111111-1111-4111-8111-111111111111",
+          "createdTime": 1764560000000,
+          "lastModifiedBy": "11111111-1111-4111-8111-111111111111",
+          "lastModifiedTime": 1764560000000
+        },
+        "citizen": {
+          "active": true,
+          "correspondenceAddress": null,
+          "countryCode": null,
+          "emailId": null,
+          "id": 101,
+          "identificationMark": null,
+          "mobileNumber": "9999009999",
+          "name": "Bb Citizen",
+          "roles": [
+            {
+              "code": "CITIZEN",
+              "id": null,
+              "name": "Citizen",
+              "tenantId": "pg"
+            }
+          ],
+          "tenantId": "pg",
+          "type": "CITIZEN",
+          "userName": "9999009999",
+          "uuid": "11111111-1111-4111-8111-111111111111"
+        },
+        "description": "Seeded open complaint",
+        "documents": null,
+        "extendedAttributes": null,
+        "id": "bb-svc-1",
+        "processInstance": null,
+        "rating": null,
+        "serviceCode": "StreetLightNotWorking",
+        "serviceRequestId": "PG-PGR-BB-0001",
+        "source": "web",
+        "tenantId": "pg.citya"
+      },
+      "workflow": {
+        "action": "APPLY",
+        "assignes": null,
+        "comments": null,
+        "verificationDocuments": null
+      }
+    },
+    {
+      "service": {
+        "accountId": "11111111-1111-4111-8111-111111111111",
+        "active": true,
+        "additionalDetail": {
+          "department": "DEPT_1"
+        },
+        "address": {
+          "additionDetails": null,
+          "buildingName": null,
+          "city": "City A",
+          "country": null,
+          "district": null,
+          "doorNo": null,
+          "geoLocation": {
+            "additionalDetails": null,
+            "latitude": null,
+            "longitude": null
+          },
+          "id": "bb-addr-2",
+          "landmark": "Bus stop",
+          "locality": {
+            "children": null,
+            "code": "LOC1",
+            "label": null,
+            "latitude": null,
+            "longitude": null,
+            "materializedPath": null,
+            "name": null
+          },
+          "pincode": "00100",
+          "plotNo": null,
+          "region": null,
+          "state": null,
+          "street": null,
+          "tenantId": "pg.citya"
+        },
+        "applicationStatus": "RESOLVED",
+        "auditDetails": {
+          "createdBy": "11111111-1111-4111-8111-111111111111",
+          "createdTime": 1764570000000,
+          "lastModifiedBy": "11111111-1111-4111-8111-111111111111",
+          "lastModifiedTime": "<clock-ms>"
+        },
+        "citizen": {
+          "active": true,
+          "correspondenceAddress": null,
+          "countryCode": null,
+          "emailId": null,
+          "id": 101,
+          "identificationMark": null,
+          "mobileNumber": "9999009999",
+          "name": "Bb Citizen",
+          "roles": [
+            {
+              "code": "CITIZEN",
+              "id": null,
+              "name": "Citizen",
+              "tenantId": "pg"
+            }
+          ],
+          "tenantId": "pg",
+          "type": "CITIZEN",
+          "userName": "9999009999",
+          "uuid": "11111111-1111-4111-8111-111111111111"
+        },
+        "description": "Seeded resolved complaint",
+        "documents": null,
+        "extendedAttributes": null,
+        "id": "bb-svc-2",
+        "processInstance": null,
+        "rating": 4,
+        "serviceCode": "StreetLightNotWorking",
+        "serviceRequestId": "PG-PGR-BB-0002",
+        "source": "mobile",
+        "tenantId": "pg.citya"
+      },
+      "workflow": {
+        "action": "APPLY",
+        "assignes": null,
+        "comments": null,
+        "verificationDocuments": null
+      }
+    }
+  ],
+  "averageResolutionTime": 0,
+  "complaintTypes": 13,
+  "complaintsResolved": 0,
+  "responseInfo": {
+    "apiId": "Rainmaker",
+    "msgId": "1764560000001|en_IN",
+    "resMsgId": "uief87324",
+    "status": "successful",
+    "ts": 1764560000000,
+    "ver": "1.0"
+  }
+}

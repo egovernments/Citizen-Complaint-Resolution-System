@@ -1,0 +1,44 @@
+{
+  "idRequests": [
+    {
+      "idName": "pgr.servicerequestid",
+      "tenantId": "pg.citya",
+      "format": "PB-PGR-[cy:yyyy-MM-dd]-[SEQ_EG_PGR_ID]"
+    },
+    {
+      "idName": "pgr.servicerequestid",
+      "tenantId": "pg.citya",
+      "format": "PB-PGR-[cy:yyyy-MM-dd]-[SEQ_EG_PGR_ID]"
+    }
+  ],
+  "RequestInfo": {
+    "apiId": "Rainmaker",
+    "ver": "1.0",
+    "ts": 1764560000000,
+    "action": null,
+    "did": null,
+    "key": null,
+    "msgId": "m-1|en_IN",
+    "authToken": "token-1",
+    "correlationId": null,
+    "plainAccessRequest": null,
+    "userInfo": {
+      "id": 7,
+      "userName": "EMP-1",
+      "name": "Employee One",
+      "type": "EMPLOYEE",
+      "mobileNumber": null,
+      "emailId": null,
+      "roles": [
+        {
+          "id": null,
+          "name": "Last Mile Employee",
+          "code": "PGR_LME",
+          "tenantId": "pg.citya"
+        }
+      ],
+      "tenantId": "pg.citya",
+      "uuid": "emp-1"
+    }
+  }
+}

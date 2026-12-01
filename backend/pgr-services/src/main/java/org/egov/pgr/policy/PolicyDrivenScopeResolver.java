@@ -272,7 +272,7 @@ public class PolicyDrivenScopeResolver {
         // HRMS-linked username containing '&', '=', '%', or '#' (plausible for email-based/SSO
         // usernames) would otherwise corrupt the query string and resolve the wrong employee — the
         // exact record this resolver's department/jurisdiction scope values come from.
-        String url = UriComponentsBuilder.fromHttpUrl(config.getHrmsHost() + config.getHrmsEndPoint())
+        String url = UriComponentsBuilder.fromUriString(config.getHrmsHost() + config.getHrmsEndPoint())
                 .queryParam("tenantId", tenantId)
                 .queryParam("codes", userName)
                 .encode()

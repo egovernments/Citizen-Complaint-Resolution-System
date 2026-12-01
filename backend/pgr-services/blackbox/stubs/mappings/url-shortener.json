@@ -1,0 +1,4 @@
+{
+  "request": { "method": "POST", "urlPath": "/egov-url-shortening/shortener" },
+  "response": { "status": 200, "headers": { "Content-Type": "text/plain" }, "body": "https://s.bb/abc123" }
+}

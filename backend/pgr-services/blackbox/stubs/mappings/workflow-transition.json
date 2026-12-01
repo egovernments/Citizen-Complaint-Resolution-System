@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/egov-workflow-v2/egov-wf/process/_transition"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": "{\"ResponseInfo\": {\"apiId\": \"Rainmaker\", \"status\": \"successful\"}, \"ProcessInstances\": [{\"id\": \"pi-1\", \"tenantId\": \"pg.citya\", \"businessService\": \"PGR\", \"businessId\": \"{{jsonPath request.body '$.ProcessInstances[0].businessId'}}\", \"action\": \"{{jsonPath request.body '$.ProcessInstances[0].action'}}\", \"moduleName\": \"rainmaker-pgr\", \"state\": {\"uuid\": \"st-1\", \"state\": \"PENDINGFORASSIGNMENT\", \"applicationStatus\": \"PENDINGFORASSIGNMENT\", \"isStartState\": false, \"isTerminateState\": false}, \"auditDetails\": {\"createdBy\": \"x\", \"createdTime\": 1764560000000}}]}"
+  }
+}

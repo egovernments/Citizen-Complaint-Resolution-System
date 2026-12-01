@@ -6,8 +6,12 @@
     <name>pgr-services</name>
     <version>3.0.0</version>
     <properties>
-        <log4j2.version>2.17.1</log4j2.version>
-        <java.version>17</java.version>
+        <java.version>25</java.version>
+        <!-- One OpenTelemetry version for every otel artifact (API, SDK, sdk-testing), the API
+             version pinned below. Boot 4.2's BOM would otherwise pull SDK 1.68.0 under the pinned
+             1.45.0 API (NoClassDefFoundError
+             io/opentelemetry/api/incubator/metrics/BoundDoubleHistogram in the metrics tests). -->
+        <opentelemetry.version>1.45.0</opentelemetry.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
 <!--        <logback.version>1.2.0</logback.version>-->
@@ -15,11 +19,47 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.2</version>
+        <version>4.2.0</version>
     </parent>
     <build>
         <sourceDirectory>src/main/java</sourceDirectory>
         <plugins>
+            <!-- Since JDK 23 javac no longer runs annotation processors it merely finds on the
+                 classpath, so Lombok is named here explicitly (version from the Boot BOM). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <!-- Mockito's inline mock maker is loaded as a -javaagent instead of attaching itself at run
+                 time, which JDK 21+ warns about and a later JDK will refuse. The properties goal sets
+                 ${org.mockito:mockito-core:jar} to the jar's path. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
@@ -34,9 +74,34 @@
         </plugins>
     </build>
     <dependencies>
+        <!-- Boot 4: spring-boot-starter-web is deprecated in favour of spring-boot-starter-webmvc.
+             This service stays on Jackson 2 (com.fasterxml): the egov libraries, the DIGIT JSON
+             contracts and pgr's own ObjectMapper/JsonNode code are Jackson 2. So Boot's Jackson 3
+             auto-configuration (spring-boot-starter-jackson) is excluded and spring-boot-jackson2
+             supplies the Jackson 2 one. Jackson 3 classes still arrive with Flyway 12, and Spring
+             Framework 7 prefers them for default converters, so MVC is pinned to Jackson 2 with
+             spring.http.converters.preferred-json-mapper=jackson2 and the RestTemplates get Jackson 2
+             converters explicitly (config/TracerRestTemplateAdapter). -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-jackson</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson2</artifactId>
+        </dependency>
+        <!-- Boot 4 moved the Kafka auto-configuration (the KafkaTemplate tracer's
+             CustomKafkaTemplate wraps, @EnableKafka for the @KafkaListener consumers) out of
+             spring-boot-autoconfigure; tracer itself only brings plain spring-kafka. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
         </dependency>
 <!--        <dependency>
             <groupId>org.springframework</groupId>
@@ -64,6 +129,12 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Boot 4: @WebMvcTest/MockMvc auto-configuration moved to its own test module. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>io.swagger</groupId>
             <artifactId>swagger-core</artifactId>
@@ -88,15 +159,30 @@
             <artifactId>jsoup</artifactId>
             <version>1.23.2</version>
         </dependency>
+        <!-- tracer and mdms-client depend on spring-boot-starter-web, which in Boot 4 brings
+             Jackson 3 auto-configuration; excluded for the reason given on the webmvc starter. -->
         <dependency>
             <groupId>org.egov.services</groupId>
             <artifactId>tracer</artifactId>
             <version>2.9.0-SNAPSHOT</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-jackson</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Boot 4 moved the Flyway auto-configuration into spring-boot-flyway; a bare
+             flyway-core no longer self-migrates when SPRING_FLYWAY_ENABLED=true
+             (docker-compose.db-migrations.yml / registry.yml rely on that). Flyway 10+ ships
+             PostgreSQL support as a separate module. Versions come from the Boot BOM. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
-            <version>9.22.3</version>
+            <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -115,10 +201,10 @@
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
         </dependency>
+        <!-- Version from the Boot BOM: Hibernate Validator 9 implements Jakarta Validation 3.1. -->
         <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
-            <version>3.0.2</version>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
@@ -130,12 +216,19 @@
             <artifactId>mdms-client</artifactId>
             <version>2.9.0-SNAPSHOT</version>
             <scope>compile</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-jackson</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
-        <!-- #1110: analytics query metrics. API-only — the OTEL javaagent (v2.11.0, see
+        <!-- #1110: analytics query metrics. API-only — the OTEL javaagent (see
              otel/download-agent.sh) bridges GlobalOpenTelemetry to its SDK at runtime;
-             without the agent every call is a no-op (tests/CI safe). Version pinned to
-             the SDK bundled by javaagent 2.11.0. Boot 3.2.2 manages an older otel BOM,
-             so the explicit version here is required. -->
+             without the agent every call is a no-op (tests/CI safe). 1.45.0 is the SDK
+             javaagent 2.11.0 bundled; the agent bridges this and older API versions, so
+             the 2.33.1 agent needs no change here. Boot manages a different otel BOM
+             (4.2.0: 1.68.0), so the explicit version here is required. -->
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-api</artifactId>

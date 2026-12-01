@@ -1,0 +1,13 @@
+{
+  "Errors": [
+    {
+      "code": "An unsupported media Type was used - text/plain",
+      "description": null,
+      "id": "UnsupportedMediaType",
+      "message": null,
+      "params": null,
+      "parentId": null
+    }
+  ],
+  "ResponseInfo": null
+}

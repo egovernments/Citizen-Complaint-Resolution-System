@@ -6,6 +6,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.egov.pgr.config.TracerRestTemplateAdapter;
 import org.springframework.web.client.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.net.URLEncoder;
@@ -21,7 +22,7 @@ public class WorkspaceGateway {
     private final ObjectMapper mapper;
     private final WorkspaceWriteClient writes;
     public WorkspaceGateway(RestTemplate shared,Environment env,OnboardingProvisionerClient client,OnboardingSteps mdms,ObjectMapper mapper,WorkspaceWriteClient writes) {
-        this.http=new RestTemplate(shared.getMessageConverters()); var factory=new SimpleClientHttpRequestFactory();
+        this.http=TracerRestTemplateAdapter.jackson2(new RestTemplate(shared.getMessageConverters())); var factory=new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000); factory.setReadTimeout(10000); http.setRequestFactory(factory);
         this.env=env;this.client=client;this.mdms=mdms;this.mapper=mapper;this.writes=writes;
     }

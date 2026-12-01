@@ -1,0 +1,36 @@
+{
+  "ResponseInfo": {
+    "apiId": "Rainmaker",
+    "ver": "1.0",
+    "ts": 1764560000000,
+    "resMsgId": "uief87324",
+    "msgId": "m-1|en_IN",
+    "status": "successful"
+  },
+  "WorkingContext": {
+    "available": true,
+    "tenantId": "pg.citya",
+    "departments": [
+      {
+        "code": "DEPT_1"
+      }
+    ],
+    "roles": [
+      {
+        "code": "PGR_LME",
+        "name": "Last Mile Employee"
+      }
+    ],
+    "roleContexts": [
+      "RESOLVER"
+    ],
+    "jurisdictions": [
+      {
+        "hierarchy": "ADMIN",
+        "boundaryType": "City",
+        "boundary": "pg.citya"
+      }
+    ],
+    "hasReportingTo": true
+  }
+}

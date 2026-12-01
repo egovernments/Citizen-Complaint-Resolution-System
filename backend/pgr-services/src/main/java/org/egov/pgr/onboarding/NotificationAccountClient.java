@@ -12,6 +12,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.egov.pgr.config.TracerRestTemplateAdapter;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
@@ -50,7 +51,7 @@ public class NotificationAccountClient {
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(connectTimeoutMs);
         factory.setReadTimeout(readTimeoutMs);
-        this.http = new RestTemplate(factory);
+        this.http = TracerRestTemplateAdapter.jackson2(new RestTemplate(factory));
         this.mapper = mapper;
     }
 

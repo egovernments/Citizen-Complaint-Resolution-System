@@ -10,6 +10,7 @@ import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.client.HttpClientErrorException;
+import org.egov.pgr.config.TracerRestTemplateAdapter;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.Duration;
@@ -47,7 +48,7 @@ public class ServiceRequestRepository {
 		SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
 		factory.setConnectTimeout(Duration.ofMillis(connectTimeoutMs));
 		factory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
-		RestTemplate scoped = new RestTemplate(shared.getMessageConverters());
+		RestTemplate scoped = TracerRestTemplateAdapter.jackson2(new RestTemplate(shared.getMessageConverters()));
 		scoped.setInterceptors(shared.getInterceptors());
 		scoped.setErrorHandler(shared.getErrorHandler());
 		scoped.setRequestFactory(new BufferingClientHttpRequestFactory(factory));
