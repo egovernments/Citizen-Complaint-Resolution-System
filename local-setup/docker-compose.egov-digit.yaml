@@ -163,10 +163,14 @@ services:
     # retention, is the driver — ~380 MB to replay 13,364 compacted blocks
     # from a 6.3 GB store, before any query workload runs. 768M gives
     # headroom over that rather than sitting right at the edge of it.
+    #
+    # 768M OOM-looped on bomet again from 2026-11-15 (#2571): compaction of large traces (10k+ spans) peaked at
+    # 744 MiB+, and each kill came before retention ran, so blocks piled up. Steady state after cleanup: ~555 MiB
+    # peak. 1G gives headroom over the compaction spikes.
     deploy:
       resources:
         limits:
-          memory: 768M
+          memory: 1G
     networks:
       - egov-network
 
