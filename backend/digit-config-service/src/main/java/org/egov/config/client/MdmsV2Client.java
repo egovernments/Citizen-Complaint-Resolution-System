@@ -6,9 +6,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.egov.config.utils.CustomException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.log.LogFormatUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 @Component
@@ -69,7 +73,26 @@ public class MdmsV2Client {
         } catch (Exception e) {
             log.error("Failed to fetch schema from MDMS v2: {}", e.getMessage());
             throw new CustomException("MDMS_VALIDATION_FAILED",
-                    "Could not fetch config schema from MDMS v2: " + e.getMessage());
+                    "Could not fetch config schema from MDMS v2: " + describe(e));
         }
+    }
+
+    /**
+     * The cause as callers saw it under Spring Framework 6. For an HTTP error reply that is
+     * {@code <status> <reason>: "<body>"}. Spring 7 inserts {@code on POST request for "<url>"}
+     * into that exception message, which would hand the internal MDMS URL to API clients, so
+     * the text is rebuilt from the reply itself, the way Spring 6's DefaultResponseErrorHandler
+     * built it. The log line above keeps the full exception message.
+     */
+    static String describe(Exception e) {
+        if (e instanceof RestClientResponseException reply) {
+            String preface = reply.getStatusCode().value() + " " + reply.getStatusText() + ": ";
+            if (ObjectUtils.isEmpty(reply.getResponseBodyAsByteArray())) {
+                return preface + "[no body]";
+            }
+            return preface + LogFormatUtils.formatValue(
+                    reply.getResponseBodyAsString(StandardCharsets.UTF_8), -1, true);
+        }
+        return e.getMessage();
     }
 }

@@ -1,0 +1,131 @@
+{
+  "mappings": [
+    {
+      "name": "MDMS v2 schema: TemplateBinding",
+      "request": {
+        "method": "POST",
+        "url": "/mdms-v2/schema/v1/_search",
+        "bodyPatterns": [{ "matchesJsonPath": { "expression": "$.SchemaDefCriteria.codes[0]", "equalTo": "TemplateBinding" } }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "ResponseInfo": null,
+          "SchemaDefinitions": [{
+            "tenantId": "pg",
+            "code": "TemplateBinding",
+            "definition": {
+              "type": "object",
+              "title": "TemplateBinding",
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "required": ["eventName", "channel", "templateId", "locale"],
+              "x-unique": ["eventName", "channel", "locale"],
+              "properties": {
+                "locale": { "type": "string", "pattern": "^[a-z]{2}_[A-Z]{2}$" },
+                "channel": { "type": "string" },
+                "isActive": { "type": "boolean" },
+                "eventName": { "type": "string" },
+                "contentSid": { "type": "string" },
+                "novuApiKey": { "type": "string" },
+                "paramOrder": { "type": "array", "items": { "type": "string" } },
+                "templateId": { "type": "string" },
+                "requiredVars": { "type": "array", "items": { "type": "string" } }
+              },
+              "x-security": ["novuApiKey"]
+            }
+          }]
+        }
+      }
+    },
+    {
+      "name": "MDMS v2 schema: ProviderDetail",
+      "request": {
+        "method": "POST",
+        "url": "/mdms-v2/schema/v1/_search",
+        "bodyPatterns": [{ "matchesJsonPath": { "expression": "$.SchemaDefCriteria.codes[0]", "equalTo": "ProviderDetail" } }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "SchemaDefinitions": [{
+            "code": "ProviderDetail",
+            "definition": {
+              "type": "object",
+              "title": "ProviderDetail",
+              "required": ["providerName", "channel", "priority"],
+              "x-unique": ["providerName", "channel", "priority"],
+              "properties": {
+                "channel": { "type": "string" },
+                "isActive": { "type": "boolean" },
+                "priority": { "type": "integer" },
+                "novuApiKey": { "type": "string" },
+                "credentials": { "type": "object" },
+                "providerName": { "type": "string" }
+              },
+              "x-security": ["credentials", "novuApiKey"]
+            }
+          }]
+        }
+      }
+    },
+    {
+      "name": "MDMS v2 schema: NotificationChannel",
+      "request": {
+        "method": "POST",
+        "url": "/mdms-v2/schema/v1/_search",
+        "bodyPatterns": [{ "matchesJsonPath": { "expression": "$.SchemaDefCriteria.codes[0]", "equalTo": "NotificationChannel" } }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "SchemaDefinitions": [{
+            "code": "NotificationChannel",
+            "definition": {
+              "type": "object",
+              "required": ["code", "name", "enabled"],
+              "x-unique": ["code"],
+              "properties": {
+                "code": { "type": "string", "enum": ["WHATSAPP", "SMS", "EMAIL"] },
+                "name": { "type": "string" },
+                "enabled": { "type": "boolean" },
+                "priority": { "type": "integer" }
+              },
+              "additionalProperties": true
+            }
+          }]
+        }
+      }
+    },
+    {
+      "name": "MDMS v2 schema: FreeForm (x-unique only)",
+      "request": {
+        "method": "POST",
+        "url": "/mdms-v2/schema/v1/_search",
+        "bodyPatterns": [{ "matchesJsonPath": { "expression": "$.SchemaDefCriteria.codes[0]", "equalTo": "FreeForm" } }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "SchemaDefinitions": [{ "code": "FreeForm", "definition": { "type": "object", "x-unique": ["key"] } }] }
+      }
+    },
+    {
+      "name": "MDMS v2 schema: Broken (server error)",
+      "request": {
+        "method": "POST",
+        "url": "/mdms-v2/schema/v1/_search",
+        "bodyPatterns": [{ "matchesJsonPath": { "expression": "$.SchemaDefCriteria.codes[0]", "equalTo": "Broken" } }]
+      },
+      "response": { "status": 500, "headers": { "Content-Type": "application/json" }, "jsonBody": { "Errors": [{ "code": "BOOM" }] } }
+    },
+    {
+      "name": "MDMS v2 schema: anything else is unknown",
+      "priority": 10,
+      "request": { "method": "POST", "url": "/mdms-v2/schema/v1/_search" },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": { "SchemaDefinitions": [] } }
+    }
+  ]
+}

@@ -10,7 +10,7 @@ A schema-validated, tenant-scoped configuration store for the DIGIT platform. It
 
 Before you proceed with the configuration, make sure the following prerequisites are met:
 
-- Java 17
+- Java 25 (Spring Boot 4.2, Jackson 2)
 - PostgreSQL 14+
 - MDMS v2 Service (running at `localhost:8083` or configured via `MDMS_V2_HOST`)
 

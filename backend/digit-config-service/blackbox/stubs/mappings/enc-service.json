@@ -1,0 +1,75 @@
+{
+  "mappings": [
+    {
+      "name": "encrypt ProviderDetail v1",
+      "request": {
+        "method": "POST",
+        "url": "/egov-enc-service/crypto/v1/_encrypt",
+        "bodyPatterns": [{ "equalToJson": { "encryptionRequests": [
+          { "tenantId": "pg", "type": "Normal", "value": "{accountSid=AC123, authToken=tok-1}" },
+          { "tenantId": "pg", "type": "Normal", "value": "nk-1" }
+        ] } }]
+      },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": ["ENC|cred-1", "ENC|nk-1"] }
+    },
+    {
+      "name": "encrypt ProviderDetail v2",
+      "request": {
+        "method": "POST",
+        "url": "/egov-enc-service/crypto/v1/_encrypt",
+        "bodyPatterns": [{ "equalToJson": { "encryptionRequests": [
+          { "tenantId": "pg", "type": "Normal", "value": "{accountSid=AC123, authToken=tok-2}" },
+          { "tenantId": "pg", "type": "Normal", "value": "nk-2" }
+        ] } }]
+      },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": ["ENC|cred-2", "ENC|nk-2"] }
+    },
+    {
+      "name": "encrypt TemplateBinding key",
+      "request": {
+        "method": "POST",
+        "url": "/egov-enc-service/crypto/v1/_encrypt",
+        "bodyPatterns": [{ "equalToJson": { "encryptionRequests": [
+          { "tenantId": "pg", "type": "Normal", "value": "tb-key" }
+        ] } }]
+      },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": ["ENC|tb-key"] }
+    },
+    {
+      "name": "encrypt failure",
+      "request": {
+        "method": "POST",
+        "url": "/egov-enc-service/crypto/v1/_encrypt",
+        "bodyPatterns": [{ "matchesJsonPath": { "expression": "$.encryptionRequests[0].value", "equalTo": "boom" } }]
+      },
+      "response": { "status": 500, "headers": { "Content-Type": "application/json" }, "jsonBody": { "Errors": [{ "code": "ENC_FAIL" }] } }
+    },
+    {
+      "name": "decrypt ProviderDetail v1",
+      "request": {
+        "method": "POST",
+        "url": "/egov-enc-service/crypto/v1/_decrypt",
+        "bodyPatterns": [{ "equalToJson": ["ENC|cred-1", "ENC|nk-1"] }]
+      },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": ["{accountSid=AC123, authToken=tok-1}", "nk-1"] }
+    },
+    {
+      "name": "decrypt ProviderDetail v2",
+      "request": {
+        "method": "POST",
+        "url": "/egov-enc-service/crypto/v1/_decrypt",
+        "bodyPatterns": [{ "equalToJson": ["ENC|cred-2", "ENC|nk-2"] }]
+      },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": ["{accountSid=AC123, authToken=tok-2}", "nk-2"] }
+    },
+    {
+      "name": "decrypt TemplateBinding key",
+      "request": {
+        "method": "POST",
+        "url": "/egov-enc-service/crypto/v1/_decrypt",
+        "bodyPatterns": [{ "equalToJson": ["ENC|tb-key"] }]
+      },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": ["tb-key"] }
+    }
+  ]
+}

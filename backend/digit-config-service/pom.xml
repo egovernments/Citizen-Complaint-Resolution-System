@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -18,15 +18,35 @@
     <description>DIGIT Config Service for runtime behavior, templates, and notification policies</description>
 
     <properties>
-        <java.version>17</java.version>
-        <lombok.version>1.18.30</lombok.version>
+        <java.version>25</java.version>
+        <!-- lombok.version comes from the Spring Boot BOM (1.18.48 in 4.2.0, Java 25 ready) -->
     </properties>
 
     <dependencies>
         <!-- Spring Boot Starters -->
+        <!--
+            Spring MVC on Jackson 2. Spring Boot 4 defaults to Jackson 3 (tools.jackson); this
+            service and the DIGIT JSON contracts stay on Jackson 2 (com.fasterxml.jackson).
+            Excluding spring-boot-starter-jackson keeps Boot's Jackson 3 auto-configuration (and
+            a second JSON mapper bean) out; spring-boot-jackson2 below provides the Jackson 2
+            ObjectMapper and spring.http.converters.preferred-json-mapper=jackson2 selects it for
+            MVC. The Jackson 3 library itself still arrives through flyway-core 12, which is why
+            HttpClientConfig sets RestTemplate's JSON converter explicitly.
+        -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-jackson</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Jackson 2 auto-configuration (ObjectMapper bean, spring.jackson2.* properties) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson2</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -55,10 +75,15 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Flyway for DB migrations -->
+        <!-- Flyway for DB migrations (Boot 4: auto-configuration lives in its own starter;
+             Flyway 10+ needs the database module for PostgreSQL) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
         <!-- Jackson -->
@@ -92,10 +117,51 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- @AutoConfigureMockMvc moved to its own module in Boot 4 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
         <plugins>
+            <!-- JDK 23+ javac no longer runs annotation processors found on the class path,
+                 so Lombok must be declared as a processor explicitly. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <!-- Load Mockito's inline mock maker as a -javaagent instead of letting it
+                 self-attach at runtime, which JDK 21+ warns about and later JDKs will refuse. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
