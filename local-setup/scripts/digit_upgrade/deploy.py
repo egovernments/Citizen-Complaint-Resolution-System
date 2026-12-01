@@ -748,6 +748,7 @@ class Deployment:
         def start(services: list[str]) -> None:
             self._compose_up(stack, services)
             if services == ["postgres-db"] and check_database:
+                self.docker.wait_for_postgres()
                 check_database()  # before any application can write
 
         self._in_dependency_order(stack, start)
@@ -959,6 +960,8 @@ class Deployment:
             maintenance = Maintenance(stack.public_ports, self.docker.run)
             if phase in FINAL or phase == "preflight-passed":
                 maintenance.off()
+                if phase == "preflight-passed":
+                    self.journal.enter("aborted")
                 return f"nothing to roll back (phase: {phase}); maintenance lifted"
             if phase in RECOVERABLE_BY_RESTART:
                 self.restart_previous(stack)

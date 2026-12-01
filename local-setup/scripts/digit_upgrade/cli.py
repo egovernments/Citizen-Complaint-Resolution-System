@@ -158,7 +158,7 @@ def detach(args: argparse.Namespace) -> int:
         "systemd-run", f"--unit={unit}", "--collect", "--property=TimeoutStopSec=3h",
         f"--working-directory={Path.cwd()}", f"--setenv={UNIT_ENV}={unit}",
         f"--setenv=PYTHONPATH={Path(__file__).resolve().parents[1]}", *passthrough,
-        sys.executable, "-m", "digit_upgrade", *sys.argv[1:], "--foreground",
+        sys.executable, "-B", "-m", "digit_upgrade", *sys.argv[1:], "--foreground",
     ]
     subprocess.run(command, check=True)
     print(f"running as systemd unit {unit}; following {log_dir / 'deploy.log'} "

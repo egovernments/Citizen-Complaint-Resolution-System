@@ -8,6 +8,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from dataclasses import asdict
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -384,6 +385,42 @@ class FakeDocker(deploy.Docker):
 
 
 class DeployPreflightTests(TempDirCase):
+    def test_detached_child_keeps_the_checkout_free_of_bytecode(self):
+        import shutil
+
+        scripts = self.tmp / "local-setup/scripts"
+        shutil.copytree(ROOT / "local-setup/scripts/digit_upgrade", scripts / "digit_upgrade",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copyfile(ROOT / "local-setup/scripts/deploy_state.py", scripts / "deploy_state.py")
+        tenant = write(self.tmp, "local-setup/ansible/inventory/host_vars/t.yml", "tenant: t\n")
+        write(self.tmp, ".gitignore", "__pycache__/\nlocal-setup/ansible/inventory/host_vars/t.yml\n")
+        run(["git", "init", "-q"], cwd=self.tmp)
+        run(["git", "add", "-A"], cwd=self.tmp)
+        run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "fixture"], cwd=self.tmp)
+        deployment = deploy.Deployment.__new__(deploy.Deployment)
+        deployment.tool_root, deployment.tenant_vars = self.tmp, tenant
+        deployment.manifest = {"tenant": "t", "tenant_vars_sha256": deploy.sha256_file(tenant),
+                               "target_commit": run(["git", "rev-parse", "HEAD"], cwd=self.tmp).stdout.strip()}
+        deployment._check_checkout()
+        run_dir = self.tmp / "run"
+        run_dir.mkdir()
+        argv = ["deploy", str(run_dir), "--confirm", "--base-tenant-vars", str(tenant)]
+        args = cli.build_parser().parse_args(argv)
+        with mock.patch.object(cli.subprocess, "run") as launch, mock.patch.object(cli, "follow", return_value=0), \
+                mock.patch.object(cli.sys, "argv", ["digit-upgrade", *argv]), mock.patch("builtins.print"):
+            cli.detach(args)
+        command = launch.call_args.args[0]
+        child = command[command.index(sys.executable):]
+        env = {key: value for key, value in os.environ.items()
+               if key not in {"PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX"}}
+        env["PYTHONPATH"] = str(scripts)
+        # Run the actual generated Python command, stopping at argparse help
+        # before any systemd, Docker or deployment operation can run.
+        result = subprocess.run([*child, "--help"], env=env, cwd=self.tmp, capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        deployment._check_checkout()
+        self.assertEqual([], list(scripts.rglob("*.pyc")))
+
     def test_launcher_does_not_create_checkout_bytecode(self):
         import shutil
 
@@ -474,6 +511,41 @@ class DeployPreflightTests(TempDirCase):
         with mock.patch.object(deploy, "LOCK_FILE", self.tmp / "lock"):
             with self.assertRaisesRegex(UpgradeError, "digit-upgrade rollback"):
                 again.execute()
+
+    def test_recovery_finishes_preflight_interruption_and_allows_retry(self):
+        deployment = self.deployment(FakeDocker({}))
+        deployment.dir.mkdir()
+        deployment.journal = deploy.Journal(deployment.dir)
+        deployment.journal.enter("preflight-passed", stack=asdict(self.stack()))
+        deployment.cleanup_clone = mock.Mock()
+        with mock.patch.object(deploy, "LOCK_FILE", self.tmp / "lock"), \
+                mock.patch.object(deploy, "Maintenance") as maintenance:
+            deployment.recover()
+        maintenance.return_value.off.assert_called_once()
+        self.assertEqual("aborted", deploy.Journal(deployment.dir).phase)
+        again = self.deployment(FakeDocker({}))
+        again._execute = mock.Mock(return_value={"retried": True})
+        with mock.patch.object(deploy, "LOCK_FILE", self.tmp / "lock"):
+            self.assertEqual({"retried": True}, again.execute())
+        again._execute.assert_called_once()
+
+    def test_recovery_keeps_terminal_phases_and_does_not_close_failed_cleanup(self):
+        deployment = self.deployment(FakeDocker({}))
+        deployment.dir.mkdir()
+        deployment.journal = deploy.Journal(deployment.dir)
+        deployment.cleanup_clone = mock.Mock()
+        for phase in ("deployed", "aborted", "rolled-back", "preflight-passed"):
+            with self.subTest(phase=phase):
+                deployment.journal.enter(phase, stack=asdict(self.stack()))
+                with mock.patch.object(deploy, "LOCK_FILE", self.tmp / "lock"), \
+                        mock.patch.object(deploy, "Maintenance") as maintenance:
+                    if phase == "preflight-passed":
+                        maintenance.return_value.off.side_effect = UpgradeError("firewall cleanup failed")
+                        with self.assertRaisesRegex(UpgradeError, "firewall cleanup failed"):
+                            deployment.recover()
+                    else:
+                        deployment.recover()
+                self.assertEqual(phase, deploy.Journal(deployment.dir).phase)
 
 
 class ProcessGroupTests(unittest.TestCase):
@@ -566,7 +638,7 @@ class ReviewRegressionTests(TempDirCase):
         self.assertIn("80,443", inserted)
         self.assertEqual(["!", "-i", "lo"], inserted[3:6])
 
-    def stack_docker(self, crash_first_start=()):
+    def stack_docker(self, crash_first_start=(), postgres_starting_polls=0):
         """A fake Docker with a three-level depends_on chain and per-container state."""
         config = {"services": {
             "postgres-db": {},
@@ -575,6 +647,7 @@ class ReviewRegressionTests(TempDirCase):
         }}
         state = {}
         starts = []
+        readiness = {"polls_remaining": postgres_starting_polls}
 
         def runner(args, check=True, **_):
             out = ""
@@ -584,12 +657,18 @@ class ReviewRegressionTests(TempDirCase):
                 out = args[-1].split("=")[-1]  # the container id is the service name
             elif args[:2] == ["docker", "inspect"]:
                 out = json.dumps([{"State": state[args[2]]}])
+            elif args[:3] == ["docker", "exec", deploy.POSTGRES] and "pg_isready" in args:
+                if readiness["polls_remaining"]:
+                    readiness["polls_remaining"] -= 1
+                    return subprocess.CompletedProcess(args, 1, "starting up", "")
+                state["postgres-db"]["Health"]["Status"] = "healthy"
             elif "up" in args or args[1] in ("start", "restart"):
                 names = args[args.index("never") + 1:] if "up" in args else args[2:]
                 starts.append((args[1] if args[1] != "compose" else "up", names))
                 for name in names:
                     crashed = name in crash_first_start and args[1] != "restart"
-                    state[name] = {"Running": not crashed, "Health": {"Status": "healthy"}}
+                    health = "starting" if name == "postgres-db" and postgres_starting_polls else "healthy"
+                    state[name] = {"Running": not crashed, "Health": {"Status": health}}
             return subprocess.CompletedProcess(args, 0, out, "")
 
         docker = deploy.Docker(runner)
@@ -606,6 +685,23 @@ class ReviewRegressionTests(TempDirCase):
         deployment._start_previous(stack, check_database=lambda: order.append(len(starts)))
         self.assertEqual([("up", ["postgres-db"]), ("up", ["egov-mdms-service"]), ("up", ["egov-user"])], starts)
         self.assertEqual([1], order)  # right after PostgreSQL, before any application
+
+    def test_rollback_waits_for_postgres_before_querying_or_starting_applications(self):
+        deployment, stack, starts = self.stack_docker(postgres_starting_polls=2)
+        checked = []
+
+        def check_database():
+            self.assertEqual([("up", ["postgres-db"])], starts)
+            health = deployment.docker.inspect("postgres-db")[0]["State"]["Health"]["Status"]
+            self.assertEqual("healthy", health, "verification queried PostgreSQL while it was still starting")
+            checked.append(True)
+
+        with mock.patch.object(deployment.docker, "run", wraps=deployment.docker.run) as runner, \
+                mock.patch.object(deploy.time, "sleep"):
+            deployment._start_previous(stack, check_database)
+        self.assertEqual([True], checked)
+        self.assertEqual(3, sum("pg_isready" in call.args[0] for call in runner.call_args_list))
+        self.assertEqual([("up", ["postgres-db"]), ("up", ["egov-mdms-service"]), ("up", ["egov-user"])], starts)
 
     def test_restart_starts_existing_containers_and_retries_a_lost_race_once(self):
         deployment, stack, starts = self.stack_docker(crash_first_start={"egov-user"})
