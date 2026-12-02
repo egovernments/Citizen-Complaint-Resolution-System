@@ -363,6 +363,12 @@ public class PGRConfiguration {
     @Value("${pgr.escalation.lock.pool.size:4}")
     private Integer escalationLockPoolSize;
 
+    // Record-level authorization (#2846): who may act on a complaint through _update, and which
+    // complaints an employee may read through _chronology. Off by default so deploying the image
+    // changes nothing until an operator turns it on per environment.
+    @Value("${pgr.complaint.authorization.enabled:false}")
+    private Boolean complaintAuthorizationEnabled;
+
     @Value("${pgr.escalation.lock.connection.timeout.ms:30000}")
     private Long escalationLockConnectionTimeoutMs;
 

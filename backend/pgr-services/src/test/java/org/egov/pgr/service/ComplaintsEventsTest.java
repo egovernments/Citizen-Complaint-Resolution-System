@@ -57,6 +57,8 @@ public class ComplaintsEventsTest {
     private FieldVisibilityService fieldVisibilityService;
     @Mock
     private EscalationService escalationService;
+    @Mock
+    private ComplaintAccessService complaintAccessService;
 
     @InjectMocks
     private PGRService pgrService;
