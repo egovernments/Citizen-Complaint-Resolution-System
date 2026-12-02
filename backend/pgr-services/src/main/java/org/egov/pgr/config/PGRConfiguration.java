@@ -363,6 +363,21 @@ public class PGRConfiguration {
     @Value("${pgr.escalation.lock.pool.size:4}")
     private Integer escalationLockPoolSize;
 
+    // Record-level authorization (#2846): who may act on a complaint through _update, and which
+    // complaints an employee may read through _chronology. Off by default so deploying the image
+    // changes nothing until an operator turns it on per environment.
+    @Value("${pgr.complaint.authorization.enabled:false}")
+    private Boolean complaintAuthorizationEnabled;
+
+    // With authorization on, roles that may take the listed actions on a complaint assigned to someone else
+    // when it is inside their search scope: the area's GRO pulling a complaint back from an LME who is not
+    // their reportee. Per action, so a role held alongside PGR_LME never reopens RESOLVE/REJECT.
+    @Value("#{'${pgr.complaint.authorization.scoped.roles:GRO}'.split(',')}")
+    private List<String> complaintAuthorizationScopedRoles;
+
+    @Value("#{'${pgr.complaint.authorization.scoped.actions:REASSIGN}'.split(',')}")
+    private List<String> complaintAuthorizationScopedActions;
+
     @Value("${pgr.escalation.lock.connection.timeout.ms:30000}")
     private Long escalationLockConnectionTimeoutMs;
 

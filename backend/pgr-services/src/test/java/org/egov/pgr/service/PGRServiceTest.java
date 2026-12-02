@@ -65,6 +65,7 @@ class PGRServiceTest {
     @Mock private FieldVisibilityService fieldVisibilityService;
     @Mock private EscalationService escalationService;
     @Mock private EscalationLockManager escalationLockManager;
+    @Mock private ComplaintAccessService complaintAccessService;
 
     private PGRService pgrService;
 
@@ -74,7 +75,7 @@ class PGRServiceTest {
         pgrService = new PGRService(enrichmentService, userService, workflowService, validator, producer,
                 config, repository, mdmsUtils, complaintDomainEventService, pgrUtils,
                 extendedAttributesValidationService, encryptionDecryptionService, searchAccessPolicyService,
-                fieldVisibilityService, escalationService, escalationLockManager);
+                fieldVisibilityService, escalationService, escalationLockManager, complaintAccessService);
     }
 
     @Test

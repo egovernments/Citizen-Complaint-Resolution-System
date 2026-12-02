@@ -12,12 +12,15 @@ import org.egov.pgr.repository.PGRRepository;
 import org.egov.pgr.repository.ServiceRequestRepository;
 import org.egov.pgr.util.MDMSUtils;
 import org.egov.pgr.web.models.RequestSearchCriteria;
+import org.egov.pgr.web.models.Service;
+import org.egov.pgr.web.models.ServiceWrapper;
 import org.egov.tracer.model.CustomException;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -336,6 +340,7 @@ class ChronologyServiceTest {
 
     private ServiceRequestRepository wf;
     private PGRRepository pgr;
+    private ComplaintAccessService access;
 
     private ChronologyService serviceWithMocks(Object wfResult) {
         wf = mock(ServiceRequestRepository.class);
@@ -344,7 +349,8 @@ class ChronologyServiceTest {
         when(config.getWfHost()).thenReturn("http://egov-workflow-v2:8080");
         when(config.getWfProcessInstanceSearchPath()).thenReturn("/egov-workflow-v2/egov-wf/process/_search");
         when(wf.fetchResult(any(StringBuilder.class), any())).thenReturn(wfResult);
-        return new ChronologyService(wf, pgr, config, mock(MDMSUtils.class), M);
+        access = mock(ComplaintAccessService.class);
+        return new ChronologyService(wf, pgr, config, mock(MDMSUtils.class), M, access);
     }
 
     @Test
@@ -410,5 +416,60 @@ class ChronologyServiceTest {
                 Map.of(BID, new ComplaintContext(COMPLAINANT, false, null, false)));
         assertEquals(0, root.get("ProcessInstances").size());
         assertEquals(0, root.get("totalCount").asInt());
+    }
+
+    // ── record-level authorization flag (#2846): employee scope ─────────────
+
+    private static final String STRANGER = "officer-uuid-other-department";
+
+    private ChronologyService employeeScopeService(boolean flagOn, Set<String> visible) {
+        ObjectNode wfRoot = fixture();
+        wfRoot.put("totalCount", wfRoot.get("ProcessInstances").size());
+        ChronologyService svc = serviceWithMocks(wfRoot);
+        Service complaint = Service.builder().serviceRequestId(BID).accountId(COMPLAINANT).tenantId("nb").build();
+        when(pgr.getServiceWrappers(any(RequestSearchCriteria.class)))
+                .thenReturn(List.of(ServiceWrapper.builder().service(complaint).build()));
+        when(access.isEnabled()).thenReturn(flagOn);
+        when(access.visibleServiceRequestIds(any(RequestInfo.class), eq("nb"), any())).thenReturn(visible);
+        return svc;
+    }
+
+    @Test
+    void flagOnEmployeeOutsideScopeAndNotAssignedGetsNothing() {
+        ChronologyService svc = employeeScopeService(true, Set.of());
+        ObjectNode out = (ObjectNode) svc.search(requester("EMPLOYEE", STRANGER, "EMPLOYEE", "PGR_LME"), "nb", List.of(BID), true);
+        assertEquals(0, out.get("ProcessInstances").size());
+        assertEquals(0, out.get("totalCount").asInt(), "the count must not reveal the complaint exists");
+    }
+
+    @Test
+    void flagOnEmployeeInsideScopeReadsTheFullHistory() {
+        ChronologyService svc = employeeScopeService(true, Set.of(BID));
+        ObjectNode out = (ObjectNode) svc.search(requester("EMPLOYEE", STRANGER, "EMPLOYEE", "PGR_LME"), "nb", List.of(BID), true);
+        assertEquals(3, out.get("ProcessInstances").size());
+    }
+
+    @Test
+    void flagOnAssignedOfficerReadsTheHistoryEvenOutsideTheirScope() {
+        // Escalation can route a complaint to a supervisor in another department.
+        ChronologyService svc = employeeScopeService(true, Set.of());
+        ObjectNode out = (ObjectNode) svc.search(requester("EMPLOYEE", OFFICER, "EMPLOYEE", "PGR_LME"), "nb", List.of(BID), true);
+        assertEquals(3, out.get("ProcessInstances").size());
+    }
+
+    @Test
+    void flagOffLeavesEmployeesUnscopedAndSkipsTheScopeLookup() {
+        ChronologyService svc = employeeScopeService(false, Set.of());
+        ObjectNode out = (ObjectNode) svc.search(requester("EMPLOYEE", STRANGER, "EMPLOYEE", "PGR_LME"), "nb", List.of(BID), true);
+        assertEquals(3, out.get("ProcessInstances").size());
+        verify(access, never()).visibleServiceRequestIds(any(), anyString(), any());
+    }
+
+    @Test
+    void flagOnDoesNotWidenACitizensView() {
+        ChronologyService svc = employeeScopeService(true, Set.of(BID));
+        ObjectNode out = (ObjectNode) svc.search(requester("CITIZEN", "someone-else", "CITIZEN"), "nb", List.of(BID), true);
+        assertEquals(0, out.get("ProcessInstances").size());
+        verify(access, never()).visibleServiceRequestIds(any(), anyString(), any());
     }
 }

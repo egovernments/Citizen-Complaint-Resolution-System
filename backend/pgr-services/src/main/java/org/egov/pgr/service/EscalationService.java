@@ -38,7 +38,7 @@ import static org.egov.pgr.util.PGRConstants.ESCALATE;
 public class EscalationService {
 
     /** Bounds the workflow history fetch; workflow-v2 otherwise defaults to 10 rows. */
-    private static final int PROCESS_HISTORY_LIMIT = 200;
+    static final int PROCESS_HISTORY_LIMIT = 200;
 
     public static final String ASSIGNMENT_CHANGED_AT = "assignmentChangedAt";
     public static final String ASSIGNMENT_CHANGE_SOURCE = "assignmentChangeSource";
@@ -277,7 +277,7 @@ public class EscalationService {
      * Walks newest-first through one state occupancy and returns the first assignees found.
      * The list is ordered newest-first by egov-workflow-v2.
      */
-    private List<String> assigneesInCurrentOccupancy(List<ProcessInstance> instances) {
+    static List<String> assigneesInCurrentOccupancy(List<ProcessInstance> instances) {
         String currentState = stateOf(instances.get(0));
         for (ProcessInstance instance : instances) {
             if (!Objects.equals(currentState, stateOf(instance))) {
@@ -293,11 +293,11 @@ public class EscalationService {
     }
 
     /** The state UUID an instance landed in, or null when workflow did not populate it. */
-    private String stateOf(ProcessInstance instance) {
+    private static String stateOf(ProcessInstance instance) {
         return instance == null || instance.getState() == null ? null : instance.getState().getUuid();
     }
 
-    private List<String> uuidsOf(ProcessInstance instance) {
+    private static List<String> uuidsOf(ProcessInstance instance) {
         if (instance == null || CollectionUtils.isEmpty(instance.getAssignes())) {
             return Collections.emptyList();
         }

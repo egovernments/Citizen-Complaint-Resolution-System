@@ -15,6 +15,15 @@ and fresh local stacks; a tenant that already exists needs this script once.
       create the chronology action and its role grants
   ... APPLY=1 REVOKE_CITIZEN_RAW=1 python3 citizen-chronology-rbac.py
       the same, then deactivate CITIZEN's grant on the raw workflow search
+  ... APPLY=1 REVOKE_RAW_SEARCH=1 python3 citizen-chronology-rbac.py
+      deactivate every role's grant on the raw workflow SEARCH except SUPERUSER and
+      WORKFLOW_ADMIN (RAW_SEARCH_KEEP_ROLES=A,B overrides): employees too, once the UI that
+      reads every complaint history through _chronology is live. Without this any signed-in
+      employee can read any complaint's workflow by its number.
+  ... APPLY=1 REVOKE_TRANSITION=1 python3 citizen-chronology-rbac.py
+      deactivate every role's grant on the raw workflow TRANSITION (process/_transition).
+      No screen calls it; pgr-services makes that call service-to-service, without the
+      gateway, so no user role needs it. A direct call skips every pgr-services check.
 
 Order matters: deploy the pgr-services that serves _chronology and the UI that calls it
 BEFORE REVOKE_CITIZEN_RAW=1, or the citizen timeline goes blank. Revoking is reversible:
@@ -41,9 +50,13 @@ TENANT = os.environ.get("TENANT") or sys.exit("TENANT=<state tenant code> is req
 ACTION_ID = int(os.environ.get("ACTION_ID", "2635"))
 URL = "/pgr-services/v2/request/_chronology"
 RAW_URL = "/egov-workflow-v2/egov-wf/process/_search"
+TRANSITION_URL = "/egov-workflow-v2/egov-wf/process/_transition"
 EXTRA_ROLES = [r for r in os.environ.get("EXTRA_ROLES", "").split(",") if r]
 APPLY = os.environ.get("APPLY") == "1"
 REVOKE = os.environ.get("REVOKE_CITIZEN_RAW") == "1"
+REVOKE_TRANSITION = os.environ.get("REVOKE_TRANSITION") == "1"
+REVOKE_RAW_SEARCH = os.environ.get("REVOKE_RAW_SEARCH") == "1"
+RAW_SEARCH_KEEP_ROLES = set(filter(None, os.environ.get("RAW_SEARCH_KEEP_ROLES", "SUPERUSER,WORKFLOW_ADMIN").split(",")))
 TEST_BUSINESS_ID = os.environ.get("TEST_BUSINESS_ID", "")
 RA_SCHEMA = "ACCESSCONTROL-ROLEACTIONS.roleactions"
 RI = {"apiId": "Rainmaker"}
@@ -95,18 +108,26 @@ def login():
 
 
 def v2_records(schema, token):
-    """Every mdms-v2 record of a schema on the tenant (paged), with id / uniqueIdentifier / isActive."""
-    out, offset, limit = [], 0, 500
+    """Every mdms-v2 record of a schema on the tenant, with id / uniqueIdentifier / isActive.
+
+    One large page, not small offset pages: mdms-v2 does not sort stably, so offset pages overlap and
+    some rows never come back on any page (seen locally: 1,470 roleactions read as 1,212 distinct).
+    """
+    out, seen, offset, limit = [], set(), 0, 10000
     while True:
         st, res = post("/mdms-v2/v2/_search", {"RequestInfo": dict(RI), "MdmsCriteria": {
             "tenantId": TENANT, "schemaCode": schema, "limit": limit, "offset": offset}}, token)
         rows = res.get("mdms") or []
         if st != 200 and not rows:
             sys.exit(f"mdms-v2 search of {schema} failed: HTTP {st} {str(res)[:200]}")
-        out.extend(rows)
-        if len(rows) < limit:
+        fresh = [row for row in rows if row.get("id") not in seen]
+        seen.update(row.get("id") for row in fresh)
+        out.extend(fresh)
+        # Stop on an empty page or one that adds nothing new — not on a short page, which a server-side
+        # cap on `limit` would also produce.
+        if not rows or not fresh:
             return out
-        offset += limit
+        offset += len(rows)
 
 
 print(f"target: gateway={BASE} tenant={TENANT} action={ACTION_ID} {URL}")
@@ -144,6 +165,10 @@ for role in roles:
         continue
     plan.append((RA_SCHEMA, {"rolecode": role, "actionid": ACTION_ID, "actioncode": "", "tenantId": TENANT}))
 citizen_raw = any(r.get("rolecode") == "CITIZEN" and r.get("actionid") == raw_id for r in roleactions)
+raw_revocable = sorted({r["rolecode"] for r in roleactions if r.get("actionid") == raw_id} - RAW_SEARCH_KEEP_ROLES)
+transition = [a for a in actions_test if a.get("url") == TRANSITION_URL]
+transition_id = transition[0]["id"] if transition else None
+transition_holders = sorted({r["rolecode"] for r in roleactions if transition_id is not None and r.get("actionid") == transition_id})
 print(f"raw workflow search = action {raw_id}; CITIZEN holds it: {citizen_raw}")
 print(f"roles to grant {ACTION_ID}: {', '.join(roles)}")
 print(f"rows to create: {len(plan)}")
@@ -153,7 +178,15 @@ if REVOKE:
     print(f"revoke: CITIZEN grant on action {raw_id} will be deactivated" if citizen_raw else "revoke: nothing to do, CITIZEN does not hold the raw action")
 else:
     print("revoke: not requested (REVOKE_CITIZEN_RAW=1) — do it only once the UI calling _chronology is live")
-if not plan and not (REVOKE and citizen_raw):
+if REVOKE_RAW_SEARCH:
+    print(f"revoke raw search: grants on action {raw_id} to deactivate: {', '.join(raw_revocable) or 'none'} "
+          f"(kept: {', '.join(sorted(RAW_SEARCH_KEEP_ROLES))})")
+if REVOKE_TRANSITION:
+    print(f"revoke transition: grants on action {transition_id} to deactivate: {', '.join(transition_holders) or 'none'}")
+else:
+    print(f"revoke transition: not requested (REVOKE_TRANSITION=1); holders today: {', '.join(transition_holders) or 'none'}")
+if not plan and not (REVOKE and citizen_raw) and not (REVOKE_TRANSITION and transition_holders) \
+        and not (REVOKE_RAW_SEARCH and raw_revocable):
     print("nothing to do")
     sys.exit(0)
 if not APPLY:
@@ -172,24 +205,46 @@ for schema, row in plan:
     fails += 0 if ok else 1
 print(f"created with {fails} failure(s)")
 
-if REVOKE and citizen_raw:
-    if fails:
-        sys.exit("!! not revoking after a failed grant — fix the failures first, then rerun")
-    targets = [rec for rec in v2_records(RA_SCHEMA, tok)
-               if rec.get("isActive", True) and (rec.get("data") or {}).get("rolecode") == "CITIZEN"
-               and (rec.get("data") or {}).get("actionid") == raw_id]
-    if not targets:
-        sys.exit(f"!! CITIZEN.{raw_id} is visible in the v1 masters but not as an active mdms-v2 record — deactivate it by hand")
-    for rec in targets:
-        st, r = post(f"/mdms-v2/v2/_update/{RA_SCHEMA}", {"RequestInfo": dict(RI), "Mdms": {**rec, "isActive": False}}, tok)
-        ok = st in (200, 202) and not r.get("Errors") and r.get("mdms")
-        print(f"  {'OK  ' if ok else 'FAIL'} deactivate CITIZEN.{raw_id} ({rec.get('uniqueIdentifier')}) -> HTTP {st} {json.dumps(r.get('Errors'))[:200] if r.get('Errors') else ''}")
-        fails += 0 if ok else 1
+def deactivate_grants(action_id, wanted, what):
+    """Deactivate every active roleaction on action_id whose role passes wanted(role), re-reading until a
+    pass finds nothing left (a record missed by one read is caught by the next). Returns failed updates."""
+    failed, done = 0, set()
+    for _ in range(5):
+        targets = [rec for rec in v2_records(RA_SCHEMA, tok)
+                   if rec.get("isActive", True) and (rec.get("data") or {}).get("actionid") == action_id
+                   and wanted((rec.get("data") or {}).get("rolecode")) and rec.get("id") not in done]
+        if not targets:
+            break
+        for rec in targets:
+            done.add(rec.get("id"))
+            st, r = post(f"/mdms-v2/v2/_update/{RA_SCHEMA}", {"RequestInfo": dict(RI), "Mdms": {**rec, "isActive": False}}, tok)
+            ok = st in (200, 202) and not r.get("Errors") and r.get("mdms")
+            role = (rec.get("data") or {}).get("rolecode")
+            print(f"  {'OK  ' if ok else 'FAIL'} deactivate {role}.{action_id} ({rec.get('uniqueIdentifier')}) -> HTTP {st} "
+                  f"{json.dumps(r.get('Errors'))[:200] if r.get('Errors') else ''}")
+            failed += 0 if ok else 1
+    if not done:
+        sys.exit(f"!! {what}: grants on {action_id} are visible in the v1 masters but not as active mdms-v2 records — deactivate them by hand")
+    return failed
 
+
+for requested, pending, action_id, wanted, what in [
+        (REVOKE, citizen_raw, raw_id, lambda role: role == "CITIZEN", "CITIZEN raw search"),
+        (REVOKE_RAW_SEARCH, raw_revocable, raw_id, lambda role: role not in RAW_SEARCH_KEEP_ROLES, "raw search"),
+        (REVOKE_TRANSITION, transition_holders, transition_id, lambda role: True, "raw transition")]:
+    if not (requested and pending):
+        continue
+    if fails:
+        sys.exit(f"!! not revoking the {what} grants after a failure — fix the failures first, then rerun")
+    fails += deactivate_grants(action_id, wanted, what)
+
+print("(mdms-v2 writes land asynchronously: a role revoked a moment ago can still be listed below — rerun the dry run to confirm)")
 masters, roleactions, _ = read_masters()
 print("verify: action in actions-test:", any(a.get("id") == ACTION_ID for a in masters["ACCESSCONTROL-ACTIONS-TEST.actions-test"]),
       "| roles granted:", sorted({r["rolecode"] for r in roleactions if r.get("actionid") == ACTION_ID}),
-      "| CITIZEN still holds the raw search:", any(r.get("rolecode") == "CITIZEN" and r.get("actionid") == raw_id for r in roleactions))
+      "| CITIZEN still holds the raw search:", any(r.get("rolecode") == "CITIZEN" and r.get("actionid") == raw_id for r in roleactions),
+      "| roles still holding the raw search:", sorted({r["rolecode"] for r in roleactions if r.get("actionid") == raw_id}),
+      "| roles still holding the raw transition:", sorted({r["rolecode"] for r in roleactions if transition_id is not None and r.get("actionid") == transition_id}))
 if TEST_BUSINESS_ID:
     st, r = post(f"{URL}?tenantId={TENANT}&businessIds={urllib.parse.quote(TEST_BUSINESS_ID)}&history=true", {"RequestInfo": dict(RI)}, tok)
     print(f"authorization check as {user} on {TEST_BUSINESS_ID}: HTTP {st} "

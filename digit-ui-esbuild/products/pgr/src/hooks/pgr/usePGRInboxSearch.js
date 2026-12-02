@@ -99,11 +99,13 @@ const usePGRInboxSearch = (reqCriteria) => {
     let wfMap = {};
     if (businessIds) {
       try {
+        // Read through pgr-services' chronology, never the raw workflow search (#2846).
         const wfResponse = await Digit.WorkflowService.getByBusinessId(
           tenantId,
           businessIds,
           {},
-          false
+          false,
+          { url: "/pgr-services/v2/request/_chronology" }
         );
         (wfResponse?.ProcessInstances || []).forEach((pi) => {
           wfMap[pi.businessId] = pi;

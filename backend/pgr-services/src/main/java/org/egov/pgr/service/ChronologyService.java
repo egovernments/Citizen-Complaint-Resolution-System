@@ -112,14 +112,17 @@ public class ChronologyService {
     private final PGRConfiguration config;
     private final MDMSUtils mdmsUtils;
     private final ObjectMapper mapper;
+    private final ComplaintAccessService complaintAccessService;
 
     public ChronologyService(ServiceRequestRepository repository, PGRRepository pgrRepository,
-                             PGRConfiguration config, MDMSUtils mdmsUtils, ObjectMapper mapper) {
+                             PGRConfiguration config, MDMSUtils mdmsUtils, ObjectMapper mapper,
+                             ComplaintAccessService complaintAccessService) {
         this.repository = repository;
         this.pgrRepository = pgrRepository;
         this.config = config;
         this.mdmsUtils = mdmsUtils;
         this.mapper = mapper;
+        this.complaintAccessService = complaintAccessService;
     }
 
     public Object search(RequestInfo requestInfo, String tenantId, List<String> businessIds, Boolean history) {
@@ -193,8 +196,39 @@ public class ChronologyService {
                     new ComplaintContext(svc.getAccountId(), confidential, caseRelatedTo, viewer));
         }
 
+        // With record-level authorization on, an employee reads only complaints inside their search
+        // scope or assigned to them; the employee filter below drops instances with no context.
+        if (complaintAccessService.isEnabled() && RequesterKind.of(requestInfo) == RequesterKind.EMPLOYEE) {
+            Set<String> readable = new HashSet<>(complaintAccessService.visibleServiceRequestIds(requestInfo, tenantId, idSet));
+            readable.addAll(assignedTo(root, requestInfo.getUserInfo().getUuid()));
+            byBusinessId.keySet().retainAll(readable);
+        }
+
         filterForRequester(root, requestInfo, byBusinessId);
         return root;
+    }
+
+    /**
+     * Business ids whose returned instances route the complaint to {@code uuid}.
+     *
+     * <p>Deliberately wider than the {@code _update} rule, which accepts only the CURRENT assignee (or
+     * someone above them): reading the history is allowed to anyone a returned instance routed the
+     * complaint to, such as the officer it was escalated away from. Acting is not.
+     */
+    static Set<String> assignedTo(ObjectNode root, String uuid) {
+        Set<String> ids = new HashSet<>();
+        JsonNode instances = root.get("ProcessInstances");
+        if (uuid == null || instances == null || !instances.isArray())
+            return ids;
+        for (JsonNode pi : instances) {
+            JsonNode assignes = pi.get("assignes");
+            if (assignes == null || !assignes.isArray())
+                continue;
+            for (JsonNode a : assignes)
+                if (uuid.equals(a.path("uuid").asText(null)))
+                    ids.add(pi.path("businessId").asText(null));
+        }
+        return ids;
     }
 
     private ObjectNode emptyResponse() {
