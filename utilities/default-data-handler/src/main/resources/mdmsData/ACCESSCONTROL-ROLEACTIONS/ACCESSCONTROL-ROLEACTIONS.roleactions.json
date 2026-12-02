@@ -1134,20 +1134,6 @@
     "actioncode": ""
   },
   {
-    "id": 742,
-    "actionid": 1730,
-    "rolecode": "PGR_LME",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
-    "id": 741,
-    "actionid": 1730,
-    "rolecode": "CSR",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
     "id": 713,
     "actionid": 699,
     "rolecode": "PGR_LME",
@@ -1606,41 +1592,6 @@
     "id": 230,
     "actionid": 1730,
     "rolecode": "SUPERUSER",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
-    "id": 228,
-    "actionid": 1730,
-    "rolecode": "GRO",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
-    "id": 227,
-    "actionid": 1730,
-    "rolecode": "EMPLOYEE",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
-    "id": 226,
-    "actionid": 1729,
-    "rolecode": "GRO",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
-    "id": 225,
-    "actionid": 1729,
-    "rolecode": "CITIZEN",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
-    "id": 224,
-    "actionid": 1729,
-    "rolecode": "EMPLOYEE",
     "tenantId": "{tenantid}",
     "actioncode": ""
   },
@@ -2247,20 +2198,6 @@
     "actioncode": ""
   },
   {
-    "id": 745,
-    "actionid": 1729,
-    "rolecode": "CSR",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
-    "id": 745,
-    "actionid": 1729,
-    "rolecode": "PGR_LME",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
     "id": 1101,
     "actionid": 1531,
     "rolecode": "PGR_VIEWER",
@@ -2298,13 +2235,6 @@
   {
     "id": 1101,
     "actionid": 2008,
-    "rolecode": "PGR_VIEWER",
-    "tenantId": "{tenantid}",
-    "actioncode": ""
-  },
-  {
-    "id": 1101,
-    "actionid": 1730,
     "rolecode": "PGR_VIEWER",
     "tenantId": "{tenantid}",
     "actioncode": ""
@@ -2665,20 +2595,6 @@
     "actioncode": "",
     "tenantId": "{tenantid}",
     "id": 1777
-  },
-  {
-    "rolecode": "CMS_SCREENING_OFFICER",
-    "actionid": 1730,
-    "actioncode": "",
-    "tenantId": "{tenantid}",
-    "id": 1778
-  },
-  {
-    "rolecode": "CMS_SCREENING_OFFICER",
-    "actionid": 1729,
-    "actioncode": "",
-    "tenantId": "{tenantid}",
-    "id": 1779
   },
   {
     "rolecode": "CMS_SCREENING_OFFICER",
