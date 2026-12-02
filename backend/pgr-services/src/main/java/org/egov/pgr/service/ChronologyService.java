@@ -208,7 +208,13 @@ public class ChronologyService {
         return root;
     }
 
-    /** Business ids whose returned instances route the complaint to {@code uuid}. */
+    /**
+     * Business ids whose returned instances route the complaint to {@code uuid}.
+     *
+     * <p>Deliberately wider than the {@code _update} rule, which accepts only the CURRENT assignee (or
+     * someone above them): reading the history is allowed to anyone a returned instance routed the
+     * complaint to, such as the officer it was escalated away from. Acting is not.
+     */
     static Set<String> assignedTo(ObjectNode root, String uuid) {
         Set<String> ids = new HashSet<>();
         JsonNode instances = root.get("ProcessInstances");

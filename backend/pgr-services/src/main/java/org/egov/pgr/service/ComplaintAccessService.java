@@ -43,7 +43,12 @@ import java.util.stream.Collectors;
  *   <li>a citizen: only on their own complaint;</li>
  *   <li>an employee, complaint currently assigned: only the assignee, or someone above the assignee
  *       in the HRMS reportingTo chain. Department/area scope is not consulted here because escalation
- *       may legitimately route to a supervisor in another department;</li>
+ *       may legitimately route to a supervisor in another department. One exception, per action:
+ *       a role in {@code pgr.complaint.authorization.scoped.roles} may take an action in
+ *       {@code pgr.complaint.authorization.scoped.actions} when the complaint is inside their search
+ *       scope (default GRO + REASSIGN: the area's GRO pulling a complaint back from a peer LME). Per
+ *       action because officers often hold GRO alongside PGR_LME, and a role-wide exception would let
+ *       the officer a complaint was escalated away from resolve it again;</li>
  *   <li>an employee, complaint unassigned (a queue state, or a terminal state): only when the
  *       complaint is inside their search scope — the same policy {@code request/_search} applies.
  *       The workflow's own role check still decides which actions they hold.</li>
@@ -100,18 +105,18 @@ public class ComplaintAccessService {
     public void authorizeUpdate(ServiceRequest request, Service persistedService) {
         if (!isEnabled())
             return;
-        String refusal = refusalReason(request.getRequestInfo(), persistedService);
+        String action = request.getWorkflow() == null ? null : request.getWorkflow().getAction();
+        String refusal = refusalReason(request.getRequestInfo(), persistedService, action);
         if (refusal == null)
             return;
         User user = request.getRequestInfo() == null ? null : request.getRequestInfo().getUserInfo();
         log.warn("Refused {} on complaint {} by user {}: {}",
-                request.getWorkflow() == null ? null : request.getWorkflow().getAction(),
-                persistedService.getServiceRequestId(), user == null ? null : user.getUuid(), refusal);
+                action, persistedService.getServiceRequestId(), user == null ? null : user.getUuid(), refusal);
         throw new CustomException(NOT_AUTHORIZED, "You are not authorized to act on this complaint");
     }
 
     /** Why the caller may not act on the complaint, or null when they may. */
-    String refusalReason(RequestInfo requestInfo, Service complaint) {
+    String refusalReason(RequestInfo requestInfo, Service complaint, String action) {
         User user = requestInfo == null ? null : requestInfo.getUserInfo();
         if (user == null || user.getUuid() == null)
             return "no authenticated user";
@@ -125,10 +130,34 @@ public class ComplaintAccessService {
         if (!assignees.isEmpty()) {
             if (assignees.contains(user.getUuid()) || isAboveInReportingChain(user.getUuid(), assignees, requestInfo, tenantId))
                 return null;
+            if (mayTakeScopedAction(user, action) && isVisible(requestInfo, complaint))
+                return null;
             return "assigned to another employee, and the caller is not above them in the reportingTo chain";
         }
-        Set<String> visible = visibleServiceRequestIds(requestInfo, tenantId, Collections.singleton(complaint.getServiceRequestId()));
-        return visible.contains(complaint.getServiceRequestId()) ? null : "outside the caller's department/jurisdiction scope";
+        return isVisible(requestInfo, complaint) ? null : "outside the caller's department/jurisdiction scope";
+    }
+
+    private boolean isVisible(RequestInfo requestInfo, Service complaint) {
+        return visibleServiceRequestIds(requestInfo, complaint.getTenantId(), Collections.singleton(complaint.getServiceRequestId()))
+                .contains(complaint.getServiceRequestId());
+    }
+
+    /** The caller holds a configured scoped role and the action is one of the configured scoped actions. */
+    private boolean mayTakeScopedAction(User user, String action) {
+        Set<String> actions = codes(config.getComplaintAuthorizationScopedActions());
+        if (action == null || !actions.contains(action.trim().toUpperCase()))
+            return false;
+        Set<String> roles = codes(config.getComplaintAuthorizationScopedRoles());
+        return user.getRoles() != null && user.getRoles().stream()
+                .anyMatch(r -> r != null && r.getCode() != null && roles.contains(r.getCode().trim().toUpperCase()));
+    }
+
+    /** Upper-cased, trimmed, non-blank codes from a comma-split setting ("" splits to [""]). */
+    private static Set<String> codes(List<String> values) {
+        if (values == null)
+            return Collections.emptySet();
+        return values.stream().filter(v -> v != null && !v.isBlank()).map(v -> v.trim().toUpperCase())
+                .collect(Collectors.toSet());
     }
 
     /**

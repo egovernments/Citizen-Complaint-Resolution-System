@@ -369,6 +369,15 @@ public class PGRConfiguration {
     @Value("${pgr.complaint.authorization.enabled:false}")
     private Boolean complaintAuthorizationEnabled;
 
+    // With authorization on, roles that may take the listed actions on a complaint assigned to someone else
+    // when it is inside their search scope: the area's GRO pulling a complaint back from an LME who is not
+    // their reportee. Per action, so a role held alongside PGR_LME never reopens RESOLVE/REJECT.
+    @Value("#{'${pgr.complaint.authorization.scoped.roles:GRO}'.split(',')}")
+    private List<String> complaintAuthorizationScopedRoles;
+
+    @Value("#{'${pgr.complaint.authorization.scoped.actions:REASSIGN}'.split(',')}")
+    private List<String> complaintAuthorizationScopedActions;
+
     @Value("${pgr.escalation.lock.connection.timeout.ms:30000}")
     private Long escalationLockConnectionTimeoutMs;
 

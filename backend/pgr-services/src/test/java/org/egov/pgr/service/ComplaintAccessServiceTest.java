@@ -69,6 +69,8 @@ class ComplaintAccessServiceTest {
         config = mock(PGRConfiguration.class);
         when(config.getComplaintAuthorizationEnabled()).thenReturn(true);
         when(config.getStateLevelTenantIdLength()).thenReturn(1);
+        when(config.getComplaintAuthorizationScopedRoles()).thenReturn(List.of("GRO"));
+        when(config.getComplaintAuthorizationScopedActions()).thenReturn(List.of("REASSIGN"));
         searchAccessPolicyService = mock(SearchAccessPolicyService.class);
         when(searchAccessPolicyService.resolveScope(any(), anyString(), anyInt())).thenReturn(PgrSearchScope.UNRESTRICTED);
         when(searchAccessPolicyService.enforce(any(), anyString(), any(), any()))
@@ -214,6 +216,56 @@ class ComplaintAccessServiceTest {
         history(step("ASSIGN", PENDING_AT_LME, false, LME));
         assertRefused(update(employee(OTHER_LME), "RESOLVE"));
         verify(hrmsUtil, times(1)).getSupervisorUuid(eq(LME), any(), eq(TENANT));
+    }
+
+    // ── scoped exception: a GRO reassigning a peer LME's complaint ───────────
+
+    private static final String GRO_PEER = "gro-peer-of-lme";
+
+    @Test
+    void groMayReassignAComplaintHeldByAPeerLmeInsideTheirScope() {
+        history(step("ASSIGN", PENDING_AT_LME, false, LME));
+        inScope(true);
+        assertAllowed(update(caller("EMPLOYEE", GRO_PEER, "EMPLOYEE", "GRO"), "REASSIGN"));
+    }
+
+    @Test
+    void groMayNotResolveAComplaintHeldByAPeerLme() {
+        history(step("ASSIGN", PENDING_AT_LME, false, LME));
+        inScope(true);
+        assertRefused(update(caller("EMPLOYEE", GRO_PEER, "EMPLOYEE", "GRO", "PGR_LME"), "RESOLVE"));
+    }
+
+    @Test
+    void groReassignOutsideTheirScopeIsRefused() {
+        history(step("ASSIGN", PENDING_AT_LME, false, LME));
+        inScope(false);
+        assertRefused(update(caller("EMPLOYEE", GRO_PEER, "EMPLOYEE", "GRO"), "REASSIGN"));
+    }
+
+    @Test
+    void reassignByARoleNotInTheSettingIsRefused() {
+        history(step("ASSIGN", PENDING_AT_LME, false, LME));
+        inScope(true);
+        assertRefused(update(employee(OTHER_LME), "REASSIGN"));
+    }
+
+    @Test
+    void emptySettingTurnsTheScopedExceptionOff() {
+        when(config.getComplaintAuthorizationScopedRoles()).thenReturn(List.of(""));
+        history(step("ASSIGN", PENDING_AT_LME, false, LME));
+        inScope(true);
+        assertRefused(update(caller("EMPLOYEE", GRO_PEER, "EMPLOYEE", "GRO"), "REASSIGN"));
+    }
+
+    @Test
+    void escalatedAwayOfficerWhoAlsoHoldsGroCanReturnItToTheQueueButNotResolveIt() {
+        // Officers often hold GRO next to PGR_LME; the exception is per action for exactly this case.
+        history(step("ESCALATE", PENDING_AT_LME, false, SUPERVISOR), step("ASSIGN", PENDING_AT_LME, false, LME));
+        inScope(true);
+        RequestInfo lmeAndGro = caller("EMPLOYEE", LME, "EMPLOYEE", "PGR_LME", "GRO");
+        assertRefused(update(lmeAndGro, "RESOLVE"));
+        assertAllowed(update(lmeAndGro, "REASSIGN"));
     }
 
     // ── unassigned complaints: department / jurisdiction scope ──────────────
