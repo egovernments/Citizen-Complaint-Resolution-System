@@ -401,8 +401,10 @@ const PGRDetails = () => {
   const { mutate: UpdateComplaintMutation } = Digit.Hooks.pgr.usePGRUpdate(complaintTenantId);
 
   // Fetch workflow details
+  // Through pgr-services' requester-filtered chronology, never the raw workflow search (#2846):
+  // same response shape, and it can apply the employee scope when record-level authorization is on.
   const { isLoading: isWorkflowLoading, data: workflowData, revalidate: workFlowRevalidate } = Digit.Hooks.useCustomAPIHook({
-    url: "/egov-workflow-v2/egov-wf/process/_search",
+    url: "/pgr-services/v2/request/_chronology",
     // The holder may be named several self-loop transitions ago. Match the backend's
     // explicit bound instead of accepting workflow-v2's default 10-row truncation.
     params: { tenantId: complaintTenantId, history: true, limit: 200, businessIds: id },

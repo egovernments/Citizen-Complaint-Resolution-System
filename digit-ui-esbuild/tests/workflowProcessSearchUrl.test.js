@@ -5,8 +5,8 @@
 // repo's own esbuild (same idiom as products/dashboard/src/services/dashboardMetrics.test.js)
 // and drives it through a stubbed `Digit.UserService`.
 //
-// The assertions that matter are the citizen ones: a citizen token must never be
-// pointed at the raw workflow search, whatever else is in storage.
+// No caller is pointed at the raw workflow search for a complaint, whatever is in
+// storage; other modules keep it.
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
@@ -42,9 +42,9 @@ test("a citizen token reads a complaint's history through the chronology endpoin
   assert.equal(url("PGR"), CHRONOLOGY);
 });
 
-test("an employee token keeps the raw workflow search for complaints", () => {
+test("an employee token reads a complaint's history through the chronology endpoint too", () => {
   const url = load({ access_token: "t", info: { type: "EMPLOYEE" } });
-  assert.equal(url("PGR"), RAW);
+  assert.equal(url("PGR"), CHRONOLOGY);
 });
 
 test("no signed-in user is treated like a citizen, never like staff", () => {
