@@ -78,7 +78,8 @@
             "type": "integer",
             "minimum": 0
           },
-          "minItems": 1
+          "minItems": 1,
+          "uniqueItems": true
         },
         "defaultSlaPercentageByLevel": {
           "type": "array",
@@ -109,7 +110,8 @@
                   "type": "integer",
                   "minimum": 0
                 },
-                "minItems": 1
+                "minItems": 1,
+                "uniqueItems": true
               },
               {
                 "type": "object",
@@ -130,7 +132,8 @@
                       "type": "integer",
                       "minimum": 0
                     },
-                    "minItems": 1
+                    "minItems": 1,
+                    "uniqueItems": true
                   },
                   "enabledByLevel": {
                     "type": "array",
