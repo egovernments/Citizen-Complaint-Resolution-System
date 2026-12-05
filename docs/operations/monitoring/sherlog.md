@@ -41,6 +41,33 @@ Optional, with `sherlog_docker_diagnostics: true`: investigations may also read 
 exit codes, OOM kills, health), last log lines and recent events, through Sherlog's read-only, redacted proxy. It
 mounts the Docker socket into a GET-only socket proxy that the investigating agent cannot reach directly.
 
+## Fixes for Sherlog issues
+
+A collaborator approves a fix: they add the label `sherlog-autofix` to a Sherlog issue. `sherlog_autofix_runner`
+sets what makes the fix:
+
+- `github` (the default): the workflow `.github/workflows/sherlog-autofix.yml`. It runs only when the repository
+  variable `SHERLOG_ISSUES_AUTHOR` is set.
+- `deployment`: a fixer service on the tenant's host (Sherlog 0.7.0 or later). It runs Claude Code on the code of
+  the base branch, with file tools only and no access to the network or to the stack. Sherlog then checks the change
+  and opens a draft pull request from the fork of the issues token's account. It refuses changes to CI, git and
+  coding-agent files.
+
+To use `deployment`:
+
+1. Put the model token in OpenBao: `bao kv patch <secrets_path> sherlog_fixer_model_token=-` (the value comes from
+   stdin). Use an Anthropic API key or a Claude token from `claude setup-token`.
+2. In host_vars, set:
+   - `sherlog_autofix_runner: deployment` (the tenant must use `sherlog_mode: live`)
+   - `sherlog_fixer_daily`: the number of fixes each day (UTC). The default is 3.
+   - `sherlog_fixer_base`: the branch that fixes start from and target. Empty means the default branch.
+   - `sherlog_fixer_approvers`: the logins that can approve. Set this when the issues token cannot push to the
+     repository (for example, a bot with the Triage role). GitHub does not show such a token the access level of
+     other people, so the fixer refuses each approval without this list.
+   - `sherlog_fixer_earlier_authors`: the logins that opened Sherlog issues before the issues token's account.
+3. Do not set `SHERLOG_ISSUES_AUTHOR`. If it is set, the workflow also runs and one approval gives two pull requests.
+4. Deploy. The deploy stops if the token is empty or the mode is not `live`.
+
 ## Sherlog and OpenSRE
 
 Both are opt-in AI diagnosis on the compose tier ([opensre.md](opensre.md)); they do different jobs and can run

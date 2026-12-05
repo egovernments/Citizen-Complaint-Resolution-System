@@ -582,7 +582,7 @@ identity_route_backfill_roots: >-
 # falls back to the empty host_vars below. It stops when Sherlog is on and the model key is empty.
 enable_sherlog: false
 sherlog_image: ghcr.io/singhalkarun/sherlog
-sherlog_version: "0.6.6"
+sherlog_version: "0.7.0"
 sherlog_mode: shadow
 sherlog_model_api_key: ""          # secret: OpenBao
 sherlog_model_provider: ""          # empty: Sherlog's default (openai); or another key of sherlog_model_providers
@@ -602,6 +602,17 @@ sherlog_alert_slack_webhook_url: ""   # secret: OpenBao. Set: critical/warning a
 sherlog_deadman_url: ""               # secret: OpenBao. Set: Watchdog pings this dead man's switch (e.g. healthchecks.io)
 sherlog_docker_diagnostics: false     # true: investigations may read container state/logs/events (read-only, redacted)
 sherlog_actions: false                # true: a collaborator can approve a restart by labelling a Sherlog issue (live mode)
+# Fixes for Sherlog issues, approved by the label sherlog-autofix (live mode). "github": the GitHub workflow
+# (.github/workflows/sherlog-autofix.yml) makes them, when the repository variable SHERLOG_ISSUES_AUTHOR is set.
+# "deployment": a fixer service on this box runs Claude Code on the code and opens a draft pull request from the
+# issues token's fork (needs Sherlog 0.7.0). Keep SHERLOG_ISSUES_AUTHOR unset then, or both run.
+sherlog_autofix_runner: github
+sherlog_fixer_model_token: ""         # secret: OpenBao. An Anthropic API key or a Claude token (`claude setup-token`)
+sherlog_fixer_model: ""               # empty: Claude Code's default model
+sherlog_fixer_daily: 3                # fixes per day (UTC)
+sherlog_fixer_base: ""                # the branch fixes start from and target; empty: the repository's default branch
+sherlog_fixer_approvers: []           # logins that may approve, needed when the issues token cannot push (a Triage bot)
+sherlog_fixer_earlier_authors: []     # logins that opened Sherlog issues before the issues token's account
 # Statement statistics for Postgres (pg_stat_statements, per query id, no query text) for investigations and the
 # postgres component's slow-query signals. Turning it on restarts Postgres once (shared_preload_libraries).
 postgres_stat_statements: false

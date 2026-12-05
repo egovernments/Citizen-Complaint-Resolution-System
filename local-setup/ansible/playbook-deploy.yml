@@ -3582,6 +3582,7 @@
           github_issues_token: "{{ bao_secrets.json.data.data.sherlog_github_issues_token | default('', true) or sherlog_github_issues_token | default('') }}"
           alert_slack_webhook_url: "{{ bao_secrets.json.data.data.sherlog_alert_slack_webhook_url | default('', true) or sherlog_alert_slack_webhook_url | default('') }}"
           deadman_url: "{{ bao_secrets.json.data.data.sherlog_deadman_url | default('', true) or sherlog_deadman_url | default('') }}"
+          fixer_model_token: "{{ bao_secrets.json.data.data.sherlog_fixer_model_token | default('', true) or sherlog_fixer_model_token | default('') }}"
       no_log: true
       when: enable_sherlog | default(false) | bool
 
@@ -3620,6 +3621,31 @@
         fail_msg: >-
           sherlog_mode live sends its reports as GitHub issues: set sherlog_github_issues_repo and
           sherlog_github_issues_token, or use sherlog_mode shadow (reports stay on the box).
+        quiet: true
+      when: enable_sherlog | default(false) | bool
+
+    # Fixes in the deployment: the fixer service needs its model token, and works only on live mode's issues.
+    # Sherlog's compose file also refuses an empty token, but later, when Sherlog starts after the DIGIT stack.
+    - name: "Sherlog — fixes in the deployment are configured"
+      ansible.builtin.assert:
+        that:
+          - sherlog_autofix_runner | default('github') in ['github', 'deployment']
+          - >-
+            sherlog_autofix_runner | default('github') != 'deployment'
+            or (sherlog_mode | default('shadow') == 'live' and sherlog_secret.fixer_model_token | length > 0)
+          - (sherlog_fixer_daily | default(3) | string) is match('^[0-9]+$')
+          - (sherlog_fixer_base | default('')) is match('^[A-Za-z0-9._/-]*$')
+          - (sherlog_fixer_model | default('')) is match('^[A-Za-z0-9._:-]*$')
+          - (sherlog_fixer_approvers | default([])) is not string
+          - (sherlog_fixer_earlier_authors | default([])) is not string
+          - (sherlog_fixer_approvers | default([]) + sherlog_fixer_earlier_authors | default([]))
+            | map('string') | reject('match', '^[A-Za-z0-9][A-Za-z0-9-]*$') | list | length == 0
+        fail_msg: >-
+          sherlog_autofix_runner must be github or deployment (got '{{ sherlog_autofix_runner | default('') }}').
+          deployment needs sherlog_mode live and sherlog_fixer_model_token (`bao kv patch {{ secrets_path }}
+          sherlog_fixer_model_token=<token>`). sherlog_fixer_daily must be a number, sherlog_fixer_base and
+          sherlog_fixer_model must have no spaces, and sherlog_fixer_approvers and sherlog_fixer_earlier_authors
+          must be lists of logins.
         quiet: true
       when: enable_sherlog | default(false) | bool
 
