@@ -3632,20 +3632,25 @@
           - sherlog_autofix_runner | default('github') in ['github', 'deployment']
           - >-
             sherlog_autofix_runner | default('github') != 'deployment'
-            or (sherlog_mode | default('shadow') == 'live' and sherlog_secret.fixer_model_token | length > 0)
+            or (sherlog_mode | default('shadow') == 'live' and sherlog_secret.fixer_model_token | length > 0
+                and (sherlog_version | string) is version('0.7.0', '>='))
           - (sherlog_fixer_daily | default(3) | string) is match('^[0-9]+$')
-          - (sherlog_fixer_base | default('')) is match('^[A-Za-z0-9._/-]*$')
-          - (sherlog_fixer_model | default('')) is match('^[A-Za-z0-9._:-]*$')
-          - (sherlog_fixer_approvers | default([])) is not string
-          - (sherlog_fixer_earlier_authors | default([])) is not string
-          - (sherlog_fixer_approvers | default([]) + sherlog_fixer_earlier_authors | default([]))
-            | map('string') | reject('match', '^[A-Za-z0-9][A-Za-z0-9-]*$') | list | length == 0
+          - (sherlog_fixer_base | default('', true)) is match('^[A-Za-z0-9._/-]*$')
+          - (sherlog_fixer_model | default('', true)) is match('^[A-Za-z0-9._:\\[\\]-]*$')
+          - (sherlog_fixer_approvers | default([], true)) is sequence
+          - (sherlog_fixer_approvers | default([], true)) is not string
+          - (sherlog_fixer_approvers | default([], true)) is not mapping
+          - (sherlog_fixer_earlier_authors | default([], true)) is sequence
+          - (sherlog_fixer_earlier_authors | default([], true)) is not string
+          - (sherlog_fixer_earlier_authors | default([], true)) is not mapping
+          - ((sherlog_fixer_approvers | default([], true) | list) + (sherlog_fixer_earlier_authors | default([], true) | list))
+            | map('string') | reject('match', '^[A-Za-z0-9][A-Za-z0-9-]*(\\[bot\\])?$') | list | length == 0
         fail_msg: >-
           sherlog_autofix_runner must be github or deployment (got '{{ sherlog_autofix_runner | default('') }}').
-          deployment needs sherlog_mode live and sherlog_fixer_model_token (`bao kv patch {{ secrets_path }}
-          sherlog_fixer_model_token=<token>`). sherlog_fixer_daily must be a number, sherlog_fixer_base and
-          sherlog_fixer_model must have no spaces, and sherlog_fixer_approvers and sherlog_fixer_earlier_authors
-          must be lists of logins.
+          deployment needs sherlog_mode live, sherlog_version 0.7.0 or later (got {{ sherlog_version }}) and
+          sherlog_fixer_model_token (`bao kv patch {{ secrets_path }} sherlog_fixer_model_token=-` reads it from stdin).
+          sherlog_fixer_daily must be a number, sherlog_fixer_base and sherlog_fixer_model must have no spaces, and
+          sherlog_fixer_approvers and sherlog_fixer_earlier_authors must be lists of logins.
         quiet: true
       when: enable_sherlog | default(false) | bool
 
@@ -4906,8 +4911,10 @@
         - enable_novu | default(false)
         - novu_worker_providers_sync is changed
 
+    # --remove-orphans: a service whose option was turned off (the fixer after sherlog_autofix_runner deployment ->
+    # github, the socket proxies) is in no compose file of this run; without it, it keeps running, with its secrets.
     - name: "Sherlog — start (after the stack: it joins the stack's network)"
-      ansible.builtin.command: "{{ digit_dir }}/sherlog/sherlog.sh up -d"
+      ansible.builtin.command: "{{ digit_dir }}/sherlog/sherlog.sh up -d --remove-orphans"
       changed_when: true
       when: enable_sherlog | default(false) | bool
 
