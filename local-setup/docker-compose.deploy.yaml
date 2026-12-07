@@ -630,7 +630,7 @@ services:
       - egov-network
 
   egov-hrms:
-    image: egovio/egov-hrms:2.12-beta-dd641a6
+    image: egovio/egov-hrms:2.12.1-e7c8462
     container_name: egov-hrms
     depends_on:
       pgbouncer:

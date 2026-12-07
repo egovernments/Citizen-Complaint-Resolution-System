@@ -31,7 +31,7 @@ IMAGES=(
   "egovio/egov-accesscontrol:abac-changes-6ecd37f@sha256:14d97bd01d98284cc82e45dbc1fc6eff9f50f36721455e0af06c4601e532cdcd"
   "egovio/egov-persister:v2.9.4-6a8fbc0"
   "egovio/egov-filestore:v2.9.4-6a8fbc0"
-  "egovio/egov-hrms:hrms-boundary-0a4e737"
+  "egovio/egov-hrms:2.12.1-e7c8462"
   "egovio/egov-bndry-mgmnt:bndry-mgmnt-3794b8c"
   "egovio/egov-url-shortening:v2.9.4-6a8fbc0"
 

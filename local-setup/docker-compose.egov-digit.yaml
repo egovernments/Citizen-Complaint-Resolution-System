@@ -1454,8 +1454,9 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    # 2.12-beta-dd641a6: a released egovio/egov-hrms tag (repinned from the
-    # preview-only 800-preview build). Its lineage relative to the previously
+    # 2.12.1-e7c8462: released egovio/egov-hrms tag (bumped from
+    # 2.12-beta-dd641a6, itself repinned from the preview-only 800-preview
+    # build). The 2.12-beta lineage relative to the previously
     # tracked fixes (DIGIT-Common#70/CCRS#800 tenant-scoped employee search,
     # CCRS#482 custom password on employee create, CCRS#484 null tenantId
     # breaking MDMS mobile validation) has not been re-verified — check for
@@ -1472,7 +1473,7 @@ services:
     # a tenant opts in with `hrms_dev_mode: true` in host_vars (rendered into
     # .env by digit.env.j2). The configurator and onboarding paths send their
     # own password, so they do not need it.
-    image: egovio/egov-hrms:2.12-beta-dd641a6
+    image: egovio/egov-hrms:2.12.1-e7c8462
     container_name: egov-hrms
     depends_on:
       pgbouncer:
