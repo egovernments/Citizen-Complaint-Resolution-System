@@ -38,10 +38,13 @@ public class PlatformBaselineSeedTest {
      * CS_MAP_TILES_FAILED in the en_IN, fr_FR, hi_IN and pt_BR rainmaker-pgr packs (#2804);
      * v19 the signup country's postal-code rule (countryPostalRules, written as the common-masters.FormValidations
      * postalCode row), the grants to change it, as Mobile Number Validation's are granted, and the regex field's
-     * reasons (app.regex.*) in the en_IN, hi_IN, fr_FR and pt_BR configurator-ui packs (#2787).
+     * reasons (app.regex.*) in the en_IN, hi_IN, fr_FR and pt_BR configurator-ui packs (#2787);
+     * v20 the Workflow.BusinessServiceMasterConfig schema and its PGR (state-level) and Default rows, which
+     * egov-workflow-v2 reads for STATE_LEVEL_TENANT_ID at startup, so a deploy whose state root was seeded from this
+     * baseline no longer crashes workflow-v2 with "Missing property in path $['MdmsRes']['Workflow']".
      */
-    private static final String VERSION = "19";
-    private static final String SHA256 = "6eafd24252b6d9c739a31045ef619533b99ec215abd4321d267ddd5b7d6bd9b5";
+    private static final String VERSION = "20";
+    private static final String SHA256 = "14839f5e24385e2e93d812b16bbc1e56cd914e57ce5337471e15dbb553a01383";
     @Test public void contentChangesComeWithAVersionBump() throws Exception {
         byte[] bytes;
         try (var in = PlatformBaselineSeedTest.class.getResourceAsStream("/onboarding/platform-baseline-v1.json")) { bytes = in.readAllBytes(); }
