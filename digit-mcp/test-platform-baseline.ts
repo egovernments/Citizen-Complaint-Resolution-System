@@ -38,7 +38,9 @@ function fixture(role = 'SUPERUSER') {
     userSearch: async (_tenant: string, opts: any = {}) => users.filter((u: any) => (u.active !== false) === (opts.active ?? true)),
     userCreate: async (value: any) => {
       if (users.some((u: any) => u.userName === value.userName)) throw new Error('DuplicateUserName'); // as egov-user
-      users.push({ ...value, uuid: 'founder' });
+      // egov-user's search returns audit dates as "dd-MM-yyyy HH:mm:ss" strings, not epoch millis.
+      users.push({ ...value, id: 42, uuid: 'founder', createdDate: '07-12-2026 11:35:20', lastModifiedDate: '07-12-2026 11:35:20',
+        pwdExpiryDate: '07-03-2027 11:35:20', accountLockedDate: 0, createdBy: 29 });
     },
     userUpdate: async (value: any) => { users[0] = value; },
     // Default: the WORKSPACE root already exists, so tests not about boundaries make no boundary writes.
@@ -152,6 +154,19 @@ test('bootstrap uses canonical inventory, country-only source lookup, and replay
   assert.ok(!JSON.stringify([...f.rows.values()]).includes('{tenantid}'));
   const writes = f.writes(); const second = await bootstrapPlatform({ target_tenant: 'in.newtown', country: 'IN' }, f.options);
   assert.equal(second.summary.data_copied, 0); assert.equal(f.writes(), writes); assert.equal(f.users.length, 1); assert.equal(f.employees.length, 1);
+});
+
+test('employee create sends HRMS only identity fields and non-CITIZEN roles, never egov-user audit dates', async () => {
+  const f = fixture();
+  await bootstrapPlatform({ target_tenant: 'in.newtown', source_tenant: 'in' }, f.options);
+  assert.equal(f.employees.length, 1);
+  const sent = f.employees[0].user;
+  for (const key of ['createdDate', 'lastModifiedDate', 'pwdExpiryDate', 'accountLockedDate', 'createdBy']) assert.ok(!(key in sent), `${key} sent to HRMS`);
+  assert.equal(sent.uuid, 'founder'); assert.equal(sent.id, 42); assert.equal(sent.userName, f.users[0].userName);
+  assert.equal(sent.type, 'EMPLOYEE');
+  // HRMS rejects CITIZEN on an employee (ERR_HRMS_INVALID_ROLE); every other user role is passed on.
+  assert.ok(f.users[0].roles.some((r: any) => r.code === 'CITIZEN'), 'fixture ADMIN should hold CITIZEN');
+  assert.deepEqual(sent.roles, f.users[0].roles.filter((r: any) => r.code !== 'CITIZEN'));
 });
 
 test('direct bootstrap rejects forged claims, missing tokens and non-root roles before MDMS', async () => {
