@@ -182,7 +182,7 @@ services:
 
   # MDMS Backend
   mdms-backend:
-    image: egovio/mdms-v2:maven-jdk21-f3a7c13
+    image: egovio/mdms-v2:v2.9.4-6a8fbc0
     container_name: mdms-backend
     depends_on:
       pgbouncer:
@@ -285,7 +285,7 @@ services:
       - egov-network
 
   egov-idgen:
-    image: egovio/egov-idgen:maven-jdk21-9f83afb
+    image: egovio/egov-idgen:v2.9.4-6a8fbc0
     container_name: egov-idgen
     depends_on:
       pgbouncer:
@@ -415,7 +415,7 @@ services:
     - egov-network
 
   egov-otp:
-    image: egovio/egov-otp:v2.9.2-4a60f20
+    image: egovio/egov-otp:v2.9.4-6a8fbc0
     container_name: egov-otp
     depends_on:
       pgbouncer:
@@ -452,7 +452,7 @@ services:
       - egov-network
 
   user-otp:
-    image: egovio/user-otp:master-e22c7c5
+    image: egovio/user-otp:v2.9.4-6a8fbc0
     container_name: user-otp
     depends_on:
       egov-otp:
@@ -501,7 +501,7 @@ services:
       - egov-network
 
   egov-workflow-v2:
-    image: egovio/egov-workflow-v2:2.12-87e13fe
+    image: egovio/egov-workflow-v2:v2.9.4-6a8fbc0
     container_name: egov-workflow-v2
     depends_on:
       pgbouncer:
@@ -568,7 +568,7 @@ services:
     - egov-network
 
   egov-localization:
-    image: egovio/egov-localization:2.12-87e13fe
+    image: egovio/egov-localization:v2.9.4-6a8fbc0
     container_name: egov-localization
     depends_on:
       pgbouncer:
@@ -611,7 +611,7 @@ services:
       - egov-network
 
   boundary-service:
-    image: egovio/boundary-service:maven-jdk21-9f83afb
+    image: egovio/boundary-service:v2.9.4-6a8fbc0
     container_name: boundary-service
     depends_on:
       pgbouncer:
@@ -661,7 +661,7 @@ services:
       - egov-network
 
   egov-accesscontrol:
-    image: egovio/egov-accesscontrol:abac-changes-cb6a372
+    image: egovio/egov-accesscontrol:abac-changes-6ecd37f@sha256:14d97bd01d98284cc82e45dbc1fc6eff9f50f36721455e0af06c4601e532cdcd
     container_name: egov-accesscontrol
     depends_on:
       pgbouncer:
@@ -700,7 +700,7 @@ services:
       - egov-network
 
   egov-persister:
-    image: egovio/egov-persister:maven-jdk21-9f83afb
+    image: egovio/egov-persister:v2.9.4-6a8fbc0
     container_name: egov-persister
     depends_on:
       pgbouncer:
@@ -742,7 +742,7 @@ services:
       - egov-network
 
   egov-filestore:
-    image: egovio/egov-filestore:maven-jdk21-9f83afb
+    image: egovio/egov-filestore:v2.9.4-6a8fbc0
     container_name: egov-filestore
     depends_on:
       pgbouncer:
@@ -894,7 +894,7 @@ services:
       - egov-network
 
   egov-url-shortening:
-    image: egovio/egov-url-shortening:maven-jdk21-983e8b2
+    image: egovio/egov-url-shortening:v2.9.4-6a8fbc0
     container_name: egov-url-shortening
     depends_on:
       pgbouncer:

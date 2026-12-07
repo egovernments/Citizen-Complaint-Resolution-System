@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: egov-idgen
-          image: localhost:5000/egovio/egov-idgen:v2.9.2-4a60f20
+          image: localhost:5000/egovio/egov-idgen:v2.9.4-6a8fbc0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8088
