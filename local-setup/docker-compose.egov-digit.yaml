@@ -683,10 +683,10 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    # Bumped to the 2.12 core-services merge (87e13fe), which includes
-    # the Digit-Core #1354 _generatekey fix previously carried via the
-    # :generatekey-endpoint preview pin.
-    image: egovio/egov-enc-service:2.12-87e13fe
+    # maven-jdk21-92a7895 descends from the 2.12 core-services merge (87e13fe),
+    # so it keeps the Digit-Core #1354 _generatekey fix the deploy relies on.
+    # Do NOT move to v2.9.4-6a8fbc0: that tag has no _generatekey (404).
+    image: egovio/egov-enc-service:maven-jdk21-92a7895
     container_name: egov-enc-service
     depends_on:
       egov-mdms-service:
@@ -940,7 +940,7 @@ services:
     # includes the Digit-Core#1044 fixes (tenant-aware encryption,
     # SafeHtmlValidator/CCRS#771, NPE fix) previously carried via the
     # :mobilevalidation-jdk8 preview pin.
-    image: egovio/egov-user:2.12-68f707e
+    image: egovio/egov-user:maven-jdk21-92a7895
     depends_on:
       pgbouncer:
         condition: service_healthy

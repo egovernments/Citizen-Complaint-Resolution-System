@@ -242,7 +242,7 @@ services:
       - egov-network
 
   egov-enc-service:
-    image: egovio/egov-enc-service:2.12-87e13fe
+    image: egovio/egov-enc-service:maven-jdk21-92a7895
     container_name: egov-enc-service
     depends_on:
       egov-mdms-service:
@@ -332,7 +332,7 @@ services:
       - egov-network
 
   egov-user:
-    image: egovio/egov-user:2.12-68f707e
+    image: egovio/egov-user:maven-jdk21-92a7895
     container_name: egov-user
     depends_on:
       pgbouncer:

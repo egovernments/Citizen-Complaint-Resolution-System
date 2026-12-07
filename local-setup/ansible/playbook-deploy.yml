@@ -6819,7 +6819,7 @@
     # discovers tenants via MDMS search under STATE_LEVEL_TENANT_ID — at this
     # point that's still `pg.citya`, so `mz` (a different root) is unknown and
     # user encrypt/decrypt for `mz` throws "Tenant Id not found". egov-enc-service
-    # 2.12-87e13fe (formerly the custom `:generatekey-endpoint` preview build)
+    # maven-jdk21-92a7895 (like 2.12-87e13fe and the earlier `:generatekey-endpoint` preview build)
     # exposes POST /crypto/v1/_generatekey which inserts the key row directly,
     # bypassing MDMS discovery — solving the chicken-and-egg between bootstrap
     # needing encryption and enc-service not yet knowing the new tenant.

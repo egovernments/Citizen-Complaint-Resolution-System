@@ -22,9 +22,9 @@ IMAGES=(
 
   # Core Services
   "egovio/mdms-v2:v2.9.4-6a8fbc0"
-  "egovio/egov-enc-service:v2.9.2-4a60f20"
+  "egovio/egov-enc-service:maven-jdk21-92a7895"
   "egovio/egov-idgen:v2.9.4-6a8fbc0"
-  "egovio/egov-user:master-fa75ba8"
+  "egovio/egov-user:maven-jdk21-92a7895"
   "egovio/egov-workflow-v2:v2.9.4-6a8fbc0"
   "egovio/egov-localization:v2.9.4-6a8fbc0"
   "egovio/boundary-service:v2.9.4-6a8fbc0"

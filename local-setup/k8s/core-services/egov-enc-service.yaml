@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: egov-enc-service
-          image: localhost:5000/egovio/egov-enc-service:v2.9.2-4a60f20
+          image: localhost:5000/egovio/egov-enc-service:maven-jdk21-92a7895
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 1234
