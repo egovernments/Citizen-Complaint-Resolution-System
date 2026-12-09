@@ -1,4 +1,4 @@
-# Sherlog autofix: turns a Sherlog issue into a draft pull request against develop, or into a comment saying why no
+# Sherlog autofix: turns a Sherlog issue into a draft pull request against master, or into a comment saying why no
 # code change fits. Sherlog (https://github.com/singhalkarun/sherlog) is the automatic root-cause analysis that runs on
 # the compose tier (docs/operations/monitoring/sherlog.md) and, in live mode, opens one issue per problem here.
 #
@@ -19,8 +19,10 @@
 # Runs when the label sherlog-autofix is added to an issue Sherlog opened (a person adds it, or Sherlog does when
 # sherlog_github_autofix is `gate`), and again when such an issue is reopened because the problem came back.
 # Sherlog closes its issue when the alert resolves (GITHUB_ISSUES_CLOSE_ON_RESOLVE, on by default: keep it on) and
-# reopens it when the problem comes back, so a fix that did not hold starts a new run. The pull request's "Fixes #N"
-# does not close the issue when the base is not the default branch: GitHub closes issues only from that branch.
+# reopens it when the problem comes back, so a fix that did not hold starts a new run. The pull request links the
+# issue with "Refs #N", not "Fixes #N": master is the default branch, where "Fixes" would close the issue at the merge,
+# before the fix is deployed, and Sherlog does not reopen it while the alert keeps firing. The fixer service
+# (sherlog_autofix_runner: deployment, Sherlog 0.7.2) also targets master and writes "Refs #N": keep the two the same.
 #
 # Two jobs, so the agent never holds a token that can write:
 #   investigate  the agent, with a read-only token, no shell and no git: it reads the code and the issue and may
@@ -39,7 +41,7 @@ on:
 permissions: {}
 
 env:
-  BASE_BRANCH: develop
+  BASE_BRANCH: master
 
   # Paths the fix must never touch, at any depth and in any case: CI (.github/), git's own files and the files that
   # change how git treats others, and the files that configure coding agents and editors (a hook in a .claude/
@@ -247,7 +249,7 @@ jobs:
           out="$RUNNER_TEMP/out"
           # The agent's text cannot mention people or close other issues: "@" and closing keywords before an issue
           # reference (#N, owner/repo#N or an issue or pull request URL) are broken with a zero-width space. The
-          # workflow adds its own "Fixes #N".
+          # workflow adds its own "Refs #N".
           neutral() {
             python3 -c 'import re, sys
           s = sys.stdin.read()
@@ -343,7 +345,9 @@ jobs:
               printf '\nCI has not run: GitHub starts no workflows for pull requests opened with GITHUB_TOKEN. Close and\n'
               printf 'reopen this pull request to run it.\n'
             fi
-            printf '\nFixes #%s\n' "$ISSUE"
+            # "Refs", not "Fixes": a merge must not close the issue. Sherlog reopens an issue only after its alert
+            # resolved and fired again, so an issue closed at the merge stays closed while the alert keeps firing.
+            printf '\nSherlog closes the issue when its alert resolves, not when this pull request merges.\n\nRefs #%s\n' "$ISSUE"
           } > "$out/pr.md"
           url=$(gh pr create --draft --base "$BASE_BRANCH" --head "$branch" --title "$title" --body-file "$out/pr.md")
           printf 'Sherlog autofix opened a draft pull request (%s): %s\n' "$outcome" "$url" > "$out/link.md"

@@ -582,7 +582,7 @@ identity_route_backfill_roots: >-
 # falls back to the empty host_vars below. It stops when Sherlog is on and the model key is empty.
 enable_sherlog: false
 sherlog_image: ghcr.io/singhalkarun/sherlog
-sherlog_version: "0.7.1"
+sherlog_version: "0.7.2"
 sherlog_mode: shadow
 sherlog_model_api_key: ""          # secret: OpenBao
 sherlog_model_provider: ""          # empty: Sherlog's default (openai); or another key of sherlog_model_providers
@@ -610,7 +610,8 @@ sherlog_autofix_runner: github
 sherlog_fixer_model_token: ""         # secret: OpenBao. An Anthropic API key or a Claude token (`claude setup-token`)
 sherlog_fixer_model: ""               # empty: Claude Code's default model
 sherlog_fixer_daily: 3                # fixes per day (UTC)
-sherlog_fixer_base: ""                # the branch fixes start from and target; empty: the repository's default branch
+sherlog_fixer_base: master            # the branch fixes start from and target (the workflow's BASE_BRANCH is master
+                                      # too); empty: the default branch of sherlog_github_issues_repo
 sherlog_fixer_approvers: []           # logins that may approve, needed when the issues token cannot push (a Triage bot)
 sherlog_fixer_earlier_authors: []     # logins that opened Sherlog issues before the issues token's account
 # Statement statistics for Postgres (pg_stat_statements, per query id, no query text) for investigations and the
