@@ -1,0 +1,413 @@
+# Code Build — provisioned by DIGIT-DevOps reusable-setup; do not edit the
+# branch / service option lists by hand — "Build — Setup" (sync mode) keeps them
+# current (service list from build-config.yml, branch list from live branches).
+# This workflow lives only on the default branch; pick the branch to build with
+# "Build from Branch" (leave GitHub's "Use workflow from" on the default branch).
+# Delegates the build (+ Trivy) to the central engine in DIGIT-DevOps.
+name: Build — Code
+run-name: Build — Code · ${{ (inputs.all_services && 'all services') || inputs.service }} (${{ inputs.build_branch }})
+on:
+  workflow_dispatch:
+    inputs:
+      build_branch:
+        description: "Build from Branch — pick the branch whose code is built"
+        required: true
+        type: choice
+        default: master
+        options:
+          - master
+          - develop
+          - 1-click
+          - "2.12"
+          - 2.12-beta
+          - 2.12-one-click-test
+          - 2.12.1
+          - CCSD-1316
+          - CCSD-1316--2
+          - CCSD-1316-2
+          - CCSD-1362
+          - CCSD-1633
+          - CRS-Maps-Changes
+          - CentOS
+          - EMAIL-REVERT
+          - Ethiopia-master
+          - Ethiopia-master-CCSD-1421
+          - Gurjeet-eGov-Tests2
+          - Gurjeet-eGov-tests1
+          - Lokendra-egov-patch-1
+          - PGR_Latest
+          - SB-PGR-CITIZEN
+          - Sandbox-PGR-Build
+          - abac-changes
+          - ansible-ci-640
+          - ansible-docker-data-root-rhel-support
+          - approach-doc-valuefirst
+          - backup-pgr-priyanshu
+          - bomet-deploy
+          - bomet-fixes
+          - boundary-add-on
+          - boundary-add-on-2
+          - boundary-addon-3
+          - build-config
+          - cert-issuer
+          - chatbot-tenant-dropdown
+          - checks_rename
+          - chore/1034-seed-data-cleanup
+          - chore/citymodule-repair-script
+          - chore/citymodule-repair-script-release
+          - chore/cms-saas-terraform
+          - chore/cms-saas-turbopass-upstream
+          - chore/disable-unused-audit-service
+          - chore/dockerfile-security-patch
+          - chore/drop-unbuilt-dependency-manifests
+          - chore/kong-rbac-action-inventory
+          - chore/landing-migration-script
+          - chore/landing-migration-script-release
+          - chore/merge-master-into-develop
+          - chore/merge-master-into-develop-2026-10-06
+          - chore/merge-master-into-develop-2026-10-16
+          - chore/migrate-gzip-banner
+          - chore/migrate-gzip-banner-moz
+          - chore/monitoring-fix-to-master
+          - chore/pilot-fe-deploy-script-moz
+          - chore/pin-identity-v2.20
+          - chore/pin-images-master-b4adf0d
+          - chore/pin-images-v2.20
+          - chore/remove-pgr-plainsearch
+          - chore/remove-testing-tenant-seeder-moz
+          - chore/unified-migration-runner
+          - chore/unified-migration-runner-release
+          - ci-test-fix
+          - ci/run-local-setup-ci-on-monitoring-fix
+          - ci/spa-build-pipeline
+          - ci/test-job-deferred
+          - clear-field
+          - cms-publish
+          - coderabbit-fixes
+          - codex/docs-ansible-feature-variables
+          - codex/tenant-loader-fixes
+          - country_code_override_fix
+          - crs_dataseeder
+          - data-handler-nitish
+          - dataloader-improvements
+          - dataloader-v2-fixes
+          - design_review_MOZ011
+          - destory-cluster
+          - dev
+          - dev-2
+          - dev-boundary
+          - dev-copy
+          - dev-copy-2
+          - dev-develop-merge
+          - dev-hrms-2
+          - dev-inbox-toggle
+          - dev-merge-4
+          - dev-merge-5
+          - dev-mrege-2
+          - dev-revert-mobile-changes
+          - dev-ui-fixes
+          - develop-inbox-toggle
+          - develop-local-setup
+          - develop-localsetup-inbox
+          - develop-merge
+          - develop-merge-cms
+          - develop-mobile-number-changes
+          - develop-seed-data-fix
+          - develop-tilt
+          - develop_backup_sep162026
+          - devlop-copy
+          - docs/2.12-beta-to-ga-upgrade-guide
+          - docs/ansible-readme-platform-quickstarts
+          - docs/complaint-escalation-access-design
+          - docs/draft-release-notes-v2.12
+          - docs/images-v2.20
+          - docs/knowledge-graph
+          - docs/known-issues-v2.20
+          - docs/migrate-readme-phases
+          - docs/migrate-readme-phases-moz
+          - docs/new-env-ige-runbook
+          - docs/novu-notifications-single-source
+          - docs/onboarding-dashboard-notifications
+          - docs/release-notes-v2.12-beta
+          - docs/release-notes-v2.12-update
+          - docs/release-v2.12.1-notes-and-images
+          - docs/test-cases-v2.20
+          - docs/testing-entrance-enable-moz
+          - docs/v2.12-config-changelog-and-migration-guide
+          - docs/v2.12-release-docs-and-migration-tooling
+          - docs/v2.12-release_note_revamp
+          - docs/windows-quickstart-configurator-urls
+          - document-enhance
+          - enhance_local_setup
+          - feat/1609-gatus-slack-alerting
+          - feat/1992-inbound-whatsapp
+          - feat/CCSD-2066-landing-ige-rebrand-moz
+          - feat/CCSD-2067-login-subtitle-moz
+          - feat/CCSD-2068-registration-nav-pt-moz
+          - feat/CCSD-2070-confidentiality-toggle-moz
+          - feat/CCSD-2076-feedback-rating-pt-moz
+          - feat/CCSD-2077-employee-branding-fala-cidadao-moz
+          - feat/CCSD-2130
+          - feat/analytics-adapter-registry
+          - feat/analytics-adapter-registry-moz
+          - feat/analytics-behaviour-events-moz
+          - feat/assignee-routed-department-scoping
+          - feat/banner-autofix
+          - feat/banner-autofix-moz
+          - feat/banner-update-masters
+          - feat/banner-update-masters-moz
+          - feat/bomet-local-onboarding
+          - feat/ci-deploy-test-mz
+          - feat/citizen-create-3step
+          - feat/citizen-create-ui-polish
+          - feat/citymodule-descriptor
+          - feat/citymodule-descriptor-release
+          - feat/cms-roles-default-seeding
+          - feat/complaint-hierarchy-migration
+          - feat/dashboard-analytics-on-lenspack
+          - feat/ddh-citymodule-banner-image
+          - feat/ddh-pt-locale-seeds
+          - feat/employee-complainant-address
+          - feat/employee-create-attachments
+          - feat/employee-create-attachments-rel
+          - feat/ext-attr-x-no-mask
+          - feat/fix_citizen_tests_automation
+          - feat/flyway-history-normalize
+          - feat/k8s-dump-seeding-remove-ddh
+          - feat/kong-rbac-enforcement-and-account-admin
+          - feat/landing-config-p0-ddh
+          - feat/landing-config-p1-renderer
+          - feat/landing-config-p3-crud
+          - feat/landing-config-p4a-builder
+          - feat/landing-config-p4b-ux
+          - feat/landing-config-p4c-polish
+          - feat/landing-config-p4d-mockup
+          - feat/loop-debug-api
+          - feat/migration-toolkit-develop
+          - feat/moz-2027-attachment-playback
+          - feat/moz-2167-employee-assignee
+          - feat/moz-2167-rate-assignee-restore
+          - feat/moz-2167-send-assignee
+          - feat/moz-2171-boundary-path-param
+          - feat/moz-2171-geography-drilldown
+          - feat/moz-citizen-sidebar-home-only
+          - feat/moz-configurator-default-locale
+          - feat/moz-reception-inbox-createdby
+          - feat/nairobi-tenant-theme
+          - feat/novu-bridge-whatsapp-sender-override
+          - feat/novu-k8s-bootstrap
+          - feat/novu-match-bomet
+          - feat/otp-ozeki-generic-sms
+          - feat/pgr-auto-escalation
+          - feat/pgr-citizen-list-leaf-title
+          - feat/pgr-complaint-search-createdby
+          - feat/pgr-create-draft-persistence
+          - feat/pgr-create-ux-and-assignee-rules
+          - feat/pgr-extended-attributes-v2.12
+          - feat/pgr-localization-city-overlay
+          - feat/pgr-moz-feedback-batch
+          - feat/pgr-notifications
+          - feat/pgr-public-landing-page
+          - feat/pgr-routed-dept-assignee-scoping
+          - feat/pgr-search-department-filter
+          - feat/pgr-webview-upload-location-fixes
+          - feat/pgr-workflow-action-attachments
+          - feat/pgr-workflow-driven-fe
+          - feat/phase5-citizen-flow-and-helm-fixes
+          - feat/pt-pt-default-language
+      all_services:
+        description: "Build ALL services from build-config.yml (ignores the Service pick)"
+        required: false
+        type: boolean
+        default: false
+      service:
+        description: "Service image to build (from build-config.yml) — ignored when All services is on"
+        required: false
+        type: choice
+        options:
+          - configurator
+          - default-data-handler
+          - digit-config-service
+          - digit-mcp
+          - digit-ui
+          - digit-ui-esbuild
+          - digit-user-preferences-service
+          - identity-bff
+          - identity-keycloak
+          - novu-bridge
+          - pgr-services
+          - xstate-chatbot
+  # Auto-build on merge: only the services whose paths changed (see the resolve job).
+  push:
+    branches: [develop, master]
+jobs:
+  # Resolve the build matrix: every service when all_services is on, else the one
+  # picked. Read from the branch being built so new services need no re-sync.
+  resolve:
+    # Repo switch DELIVERY_MODE=automatic enables auto build+deliver on a push; manual (default)
+    # means a merge does nothing (you still dispatch builds by hand). Dispatch always runs.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.DELIVERY_MODE == 'automatic' }}
+    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+    outputs:
+      services: ${{ steps.list.outputs.services }}
+      image_tag: ${{ steps.list.outputs.image_tag }}
+    steps:
+      - name: Checkout build branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.build_branch || github.ref_name }}
+      - name: Install yq
+        run: |
+          VERSION="v4.54.1"
+          sudo curl -fsSL "https://github.com/mikefarah/yq/releases/download/${VERSION}/yq_linux_amd64" -o /usr/local/bin/yq
+          sudo chmod +x /usr/local/bin/yq
+      - name: Build the service matrix
+        id: list
+        env:
+          ALL: ${{ inputs.all_services }}
+          SERVICE: ${{ inputs.service }}
+          CONFIG: build/build-config.yml
+          BRANCH: ${{ inputs.build_branch || github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "push" ]; then
+            test -f "$CONFIG" || { echo "::error::$CONFIG not found on $BRANCH"; exit 1; }
+            # Changed files in this push; on a first push (no before) fall back to HEAD~1.
+            if printf '%s' "$BEFORE" | grep -qE '^0+$' || [ -z "$BEFORE" ]; then
+              CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)
+            else
+              CHANGED=$(gh api "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename' 2>/dev/null || true)
+            fi
+            SVC=""
+            while read -r IMG WD; do
+              { [ -n "$IMG" ] && [ -n "$WD" ]; } || continue
+              case "$IMG" in *-db) continue;; esac
+              if printf '%s\n' "$CHANGED" | grep -q "^$WD/"; then SVC="$SVC$IMG"$'\n'; fi
+            done < <(yq eval '.config[].build[] | .["image-name"] + " " + .["work-dir"]' "$CONFIG" 2>/dev/null)
+            SVC=$(printf '%s' "$SVC" | grep -v '^$' | grep -vxF placeholder | sort -u)
+            if [ -z "$SVC" ]; then
+              echo "No service paths changed on $BRANCH; nothing to build or deliver."
+              echo "services=[]" >> "$GITHUB_OUTPUT"
+              echo "image_tag=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          elif [ "$ALL" = "true" ]; then
+            test -f "$CONFIG" || { echo "::error::$CONFIG not found on $BRANCH"; exit 1; }
+            SVC=$(yq eval '.config[].build[]."image-name"' "$CONFIG" | grep -vE -- '-db$' | grep -vxF placeholder | sort -u)
+            [ -n "$SVC" ] || { echo "::error::no services found in $CONFIG"; exit 1; }
+          else
+            SVC="$SERVICE"
+            { [ -n "$SVC" ] && [ "$SVC" != "placeholder" ]; } || { echo "::error::pick a service, or turn on All services"; exit 1; }
+          fi
+          JSON=$(printf '%s\n' "$SVC" | grep -v '^$' | jq -R . | jq -cs .)
+          echo "services=$JSON" >> "$GITHUB_OUTPUT"
+          # The tag the build uses: <branch>-<short-sha> (same for every service this commit).
+          echo "image_tag=${BRANCH##*/}-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Will build: $JSON"
+  # One engine call per service, run in parallel (fail-fast:false so a blocked or
+  # failed service doesn't cancel the rest). For all-services each leg publishes
+  # only its own dashboard subtree (publish_home:false) — the shared landing index
+  # is rebuilt once by the `publish` job below, so parallel legs never race on it.
+  # A single-service build keeps publish_home:true (it owns the index itself).
+  build:
+    needs: resolve
+    permissions:
+      contents: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.resolve.outputs.services) }}
+    uses: egovernments/DIGIT-DevOps/.github/workflows/reusable-build.yaml@reusable-build-v1
+    with:
+      service: ${{ matrix.service }}
+      build_branch: ${{ inputs.build_branch }}
+      # Repo var BUILD_RUNNER overrides the runner (e.g. a self-hosted label); default GitHub-hosted.
+      runs_on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+      enable_trivy: true
+      scan_branches: ${{ vars.TRIVY_SCAN_BRANCHES }}
+      publish_home: ${{ !inputs.all_services }}
+      # Setup sets this to false for build-only repos without a dashboard (Pages).
+      # The Trivy gate still runs; findings go to the job summary. Default: dashboard on.
+      publish_dashboard: true
+    secrets:
+      DOCKER_USERNAME: ${{ vars.DOCKER_USERNAME }}
+      DOCKER_ACCESS_TOKEN: ${{ secrets.DOCKER_ACCESS_TOKEN }}
+      # Optional: lets the build push the gh-pages dashboard as the GitHub App
+      # (on its ruleset bypass) where github-actions[bot] is blocked. Unset → GITHUB_TOKEN.
+      build_app_client_id: ${{ secrets.BUILD_APP_CLIENT_ID }}
+      build_app_private_key: ${{ secrets.BUILD_APP_PRIVATE_KEY }}
+      # Streams each code/image scan (findings + score + gate) to the central security
+      # dashboard. Org-level secret; ingest is skipped when it is unset.
+      dashboard_ingest_token: ${{ secrets.DASHBOARD_INGEST_TOKEN }}
+  # Deliver: on a develop/master build, promote each built service to its env's Kargo
+  # stage. No-op unless KARGO_STAGES is set. Auto-promotes to DEV (unified-dev).
+  deliver:
+    needs: [resolve, build]
+    if: ${{ needs.build.result == 'success' && vars.DELIVERY_MODE == 'automatic' && vars.KARGO_STAGES != '' && contains(fromJSON('["develop","master"]'), inputs.build_branch || github.ref_name) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.resolve.outputs.services) }}
+    uses: egovernments/DIGIT-DevOps/.github/workflows/reusable-deliver.yaml@reusable-build-v1
+    with:
+      service: ${{ matrix.service }}
+      image_tag: ${{ needs.resolve.outputs.image_tag }}
+      environment: DEV
+      runs_on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+      kargo_url: ${{ vars.KARGO_URL }}
+      kargo_stages: ${{ vars.KARGO_STAGES }}
+    secrets: inherit
+  # All-services: rebuild the dashboard landing index once (from every service's
+  # summary the parallel legs published) and roll up the overall outcome.
+  publish:
+    needs: [resolve, build]
+    if: ${{ always() && inputs.all_services }}
+    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout build branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.build_branch }}
+      # Push the dashboard home as the GitHub App when creds are set (ruleset
+      # bypass); no creds → steps skip and GITHUB_TOKEN is used. ${PK:+yes} never
+      # echoes the key.
+      - name: Detect Pages app creds
+        id: pages_creds
+        env:
+          PK: ${{ secrets.BUILD_APP_PRIVATE_KEY }}
+        run: echo "have=${PK:+yes}" >> "$GITHUB_OUTPUT"
+      - name: Mint Pages push token
+        id: pages_token
+        if: steps.pages_creds.outputs.have == 'yes'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ secrets.BUILD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BUILD_APP_PRIVATE_KEY }}
+      - name: Refresh dashboard home + roll-up
+        env:
+          GH_TOKEN: ${{ steps.pages_token.outputs.token || github.token }}
+          RESULT: ${{ needs.build.result }}
+          SERVICES: ${{ needs.resolve.outputs.services }}
+          BRANCH: ${{ inputs.build_branch }}
+        run: |
+          set -euo pipefail
+          if [ -f .trivy/dashboard/publish.sh ]; then
+            bash .trivy/dashboard/publish.sh home || echo "::warning::dashboard home refresh failed"
+          fi
+          COUNT=$(printf '%s' "$SERVICES" | jq 'length' 2>/dev/null || echo "?")
+          {
+            echo "### Build — Code · all services"
+            echo ""
+            echo "- Branch: \`$BRANCH\`"
+            echo "- Services dispatched: **$COUNT** (built in parallel)"
+            echo "- Matrix result: **$RESULT** — each service is a separate job above; a red leg means that service's build or Trivy gate failed, the others still ran."
+            echo "- Per-service scan reports: the Trivy dashboard under \`/security/trivy\`."
+          } >> "$GITHUB_STEP_SUMMARY"

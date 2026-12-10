@@ -8,7 +8,6 @@
 # Docs: https://github.com/egovernments/DIGIT-DevOps/blob/master/docs/workflows/setup.md
 name: Build — Setup
 run-name: Build — Setup · ${{ inputs.mode }}
-
 on:
   workflow_dispatch:
     inputs:
@@ -36,14 +35,212 @@ on:
         default: master
         options:
           - master
+          - develop
+          - 1-click
+          - "2.12"
+          - 2.12-beta
+          - 2.12-one-click-test
+          - 2.12.1
+          - CCSD-1316
+          - CCSD-1316--2
+          - CCSD-1316-2
+          - CCSD-1362
+          - CCSD-1633
+          - CRS-Maps-Changes
+          - CentOS
+          - EMAIL-REVERT
+          - Ethiopia-master
+          - Ethiopia-master-CCSD-1421
+          - Gurjeet-eGov-Tests2
+          - Gurjeet-eGov-tests1
+          - Lokendra-egov-patch-1
+          - PGR_Latest
+          - SB-PGR-CITIZEN
+          - Sandbox-PGR-Build
+          - abac-changes
+          - ansible-ci-640
+          - ansible-docker-data-root-rhel-support
+          - approach-doc-valuefirst
+          - backup-pgr-priyanshu
+          - bomet-deploy
+          - bomet-fixes
+          - boundary-add-on
+          - boundary-add-on-2
+          - boundary-addon-3
+          - build-config
+          - cert-issuer
+          - chatbot-tenant-dropdown
+          - checks_rename
+          - chore/1034-seed-data-cleanup
+          - chore/citymodule-repair-script
+          - chore/citymodule-repair-script-release
+          - chore/cms-saas-terraform
+          - chore/cms-saas-turbopass-upstream
+          - chore/disable-unused-audit-service
+          - chore/dockerfile-security-patch
+          - chore/drop-unbuilt-dependency-manifests
+          - chore/kong-rbac-action-inventory
+          - chore/landing-migration-script
+          - chore/landing-migration-script-release
+          - chore/merge-master-into-develop
+          - chore/merge-master-into-develop-2026-10-06
+          - chore/merge-master-into-develop-2026-10-16
+          - chore/migrate-gzip-banner
+          - chore/migrate-gzip-banner-moz
+          - chore/monitoring-fix-to-master
+          - chore/pilot-fe-deploy-script-moz
+          - chore/pin-identity-v2.20
+          - chore/pin-images-master-b4adf0d
+          - chore/pin-images-v2.20
+          - chore/remove-pgr-plainsearch
+          - chore/remove-testing-tenant-seeder-moz
+          - chore/unified-migration-runner
+          - chore/unified-migration-runner-release
+          - ci-test-fix
+          - ci/run-local-setup-ci-on-monitoring-fix
+          - ci/spa-build-pipeline
+          - ci/test-job-deferred
+          - clear-field
+          - cms-publish
+          - coderabbit-fixes
+          - codex/docs-ansible-feature-variables
+          - codex/tenant-loader-fixes
+          - country_code_override_fix
+          - crs_dataseeder
+          - data-handler-nitish
+          - dataloader-improvements
+          - dataloader-v2-fixes
+          - design_review_MOZ011
+          - destory-cluster
+          - dev
+          - dev-2
+          - dev-boundary
+          - dev-copy
+          - dev-copy-2
+          - dev-develop-merge
+          - dev-hrms-2
+          - dev-inbox-toggle
+          - dev-merge-4
+          - dev-merge-5
+          - dev-mrege-2
+          - dev-revert-mobile-changes
+          - dev-ui-fixes
+          - develop-inbox-toggle
+          - develop-local-setup
+          - develop-localsetup-inbox
+          - develop-merge
+          - develop-merge-cms
+          - develop-mobile-number-changes
+          - develop-seed-data-fix
+          - develop-tilt
+          - develop_backup_sep162026
+          - devlop-copy
+          - docs/2.12-beta-to-ga-upgrade-guide
+          - docs/ansible-readme-platform-quickstarts
+          - docs/complaint-escalation-access-design
+          - docs/draft-release-notes-v2.12
+          - docs/images-v2.20
+          - docs/knowledge-graph
+          - docs/known-issues-v2.20
+          - docs/migrate-readme-phases
+          - docs/migrate-readme-phases-moz
+          - docs/new-env-ige-runbook
+          - docs/novu-notifications-single-source
+          - docs/onboarding-dashboard-notifications
+          - docs/release-notes-v2.12-beta
+          - docs/release-notes-v2.12-update
+          - docs/release-v2.12.1-notes-and-images
+          - docs/test-cases-v2.20
+          - docs/testing-entrance-enable-moz
+          - docs/v2.12-config-changelog-and-migration-guide
+          - docs/v2.12-release-docs-and-migration-tooling
+          - docs/v2.12-release_note_revamp
+          - docs/windows-quickstart-configurator-urls
+          - document-enhance
+          - enhance_local_setup
+          - feat/1609-gatus-slack-alerting
+          - feat/1992-inbound-whatsapp
+          - feat/CCSD-2066-landing-ige-rebrand-moz
+          - feat/CCSD-2067-login-subtitle-moz
+          - feat/CCSD-2068-registration-nav-pt-moz
+          - feat/CCSD-2070-confidentiality-toggle-moz
+          - feat/CCSD-2076-feedback-rating-pt-moz
+          - feat/CCSD-2077-employee-branding-fala-cidadao-moz
+          - feat/CCSD-2130
+          - feat/analytics-adapter-registry
+          - feat/analytics-adapter-registry-moz
+          - feat/analytics-behaviour-events-moz
+          - feat/assignee-routed-department-scoping
+          - feat/banner-autofix
+          - feat/banner-autofix-moz
+          - feat/banner-update-masters
+          - feat/banner-update-masters-moz
+          - feat/bomet-local-onboarding
+          - feat/ci-deploy-test-mz
+          - feat/citizen-create-3step
+          - feat/citizen-create-ui-polish
+          - feat/citymodule-descriptor
+          - feat/citymodule-descriptor-release
+          - feat/cms-roles-default-seeding
+          - feat/complaint-hierarchy-migration
+          - feat/dashboard-analytics-on-lenspack
+          - feat/ddh-citymodule-banner-image
+          - feat/ddh-pt-locale-seeds
+          - feat/employee-complainant-address
+          - feat/employee-create-attachments
+          - feat/employee-create-attachments-rel
+          - feat/ext-attr-x-no-mask
+          - feat/fix_citizen_tests_automation
+          - feat/flyway-history-normalize
+          - feat/k8s-dump-seeding-remove-ddh
+          - feat/kong-rbac-enforcement-and-account-admin
+          - feat/landing-config-p0-ddh
+          - feat/landing-config-p1-renderer
+          - feat/landing-config-p3-crud
+          - feat/landing-config-p4a-builder
+          - feat/landing-config-p4b-ux
+          - feat/landing-config-p4c-polish
+          - feat/landing-config-p4d-mockup
+          - feat/loop-debug-api
+          - feat/migration-toolkit-develop
+          - feat/moz-2027-attachment-playback
+          - feat/moz-2167-employee-assignee
+          - feat/moz-2167-rate-assignee-restore
+          - feat/moz-2167-send-assignee
+          - feat/moz-2171-boundary-path-param
+          - feat/moz-2171-geography-drilldown
+          - feat/moz-citizen-sidebar-home-only
+          - feat/moz-configurator-default-locale
+          - feat/moz-reception-inbox-createdby
+          - feat/nairobi-tenant-theme
+          - feat/novu-bridge-whatsapp-sender-override
+          - feat/novu-k8s-bootstrap
+          - feat/novu-match-bomet
+          - feat/otp-ozeki-generic-sms
+          - feat/pgr-auto-escalation
+          - feat/pgr-citizen-list-leaf-title
+          - feat/pgr-complaint-search-createdby
+          - feat/pgr-create-draft-persistence
+          - feat/pgr-create-ux-and-assignee-rules
+          - feat/pgr-extended-attributes-v2.12
+          - feat/pgr-localization-city-overlay
+          - feat/pgr-moz-feedback-batch
+          - feat/pgr-notifications
+          - feat/pgr-public-landing-page
+          - feat/pgr-routed-dept-assignee-scoping
+          - feat/pgr-search-department-filter
+          - feat/pgr-webview-upload-location-fixes
+          - feat/pgr-workflow-action-attachments
+          - feat/pgr-workflow-driven-fe
+          - feat/phase5-citizen-flow-and-helm-fixes
+          - feat/pt-pt-default-language
       auth_mode:
         description: "Code Build /actions sign-in method (full mode; defaults to your last pick)"
         type: choice
         options:
-          - PAT     # paste a fine-grained token (default)
-          - OAuth   # Sign in with GitHub (via the shared broker Worker)
+          - PAT # paste a fine-grained token (default)
+          - OAuth # Sign in with GitHub (via the shared broker Worker)
         default: PAT
-
 jobs:
   setup:
     uses: egovernments/DIGIT-DevOps/.github/workflows/reusable-setup.yaml@reusable-build-v1
