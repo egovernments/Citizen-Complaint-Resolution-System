@@ -1,0 +1,1 @@
+{"service": "configurator", "build_id": "48579262454", "scanned_at": "2026-12-10T15:22:21Z", "branch": "master", "commit": "28bdd97642d7604ee8f07a90459be70f5dba5144", "actor": "shivam-eGov", "status": "code-failed", "score": 1, "code": {"critical": 9, "high": 153, "medium": 150, "total": 312, "secrets": 1, "score": 1, "gate": "fail"}, "image": null, "build_count": 1}
