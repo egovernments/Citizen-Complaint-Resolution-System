@@ -16,6 +16,9 @@ ingester:
 
 storage:
   trace:
+    # Retention runs on this timer, first one poll after start (default 5m). 1m lets it run even if Tempo
+    # is OOM-killed soon after each start, so blocks cannot pile up as they did in Oct and Nov 2026 (#2571).
+    blocklist_poll: 1m
     backend: local
     local:
       path: /var/tempo/traces
