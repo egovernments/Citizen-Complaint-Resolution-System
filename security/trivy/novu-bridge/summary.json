@@ -1,0 +1,1 @@
+{"service": "novu-bridge", "build_id": "48579262454", "scanned_at": "2026-12-10T15:22:07Z", "branch": "master", "commit": "28bdd97642d7604ee8f07a90459be70f5dba5144", "actor": "shivam-eGov", "status": "code-failed", "score": 4, "code": {"critical": 1, "high": 1, "medium": 0, "total": 2, "secrets": 0, "score": 4, "gate": "fail"}, "image": null, "build_count": 1}
