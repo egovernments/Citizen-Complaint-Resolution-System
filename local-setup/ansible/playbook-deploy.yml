@@ -1558,7 +1558,8 @@
     # playbook does not set it), not one project per stack. A second stack with Sherlog on this host would take over
     # the first stack's Sherlog containers, and `up --remove-orphans` would remove its fixer. Stop here, before the
     # compose file is copied, when the project belongs to another digit_dir. The folders are compared as text and on
-    # disk (-ef), so a digit_dir that is a symlink still matches the folder that compose recorded.
+    # disk (-ef), so a digit_dir that is a symlink still matches the folder that compose recorded. "Sherlog — start"
+    # checks again, under a lock, for a stack that deploys at the same time.
     - name: "Sherlog — the host's Sherlog belongs to this stack (or there is none)"
       ansible.builtin.shell: |
         set -o pipefail
@@ -3684,6 +3685,7 @@
 
     # Fixes in the deployment: the fixer service needs its model token, and works only on live mode's issues.
     # Sherlog's compose file also refuses an empty token, but later, when Sherlog starts after the DIGIT stack.
+    # The patterns end with \Z, not $: in Python's re, $ also matches before a final newline, which would go into .env.
     - name: "Sherlog — fixes in the deployment are configured"
       ansible.builtin.assert:
         that:
@@ -3691,11 +3693,11 @@
           - >-
             sherlog_autofix_runner | default('github') != 'deployment'
             or (sherlog_mode | default('shadow') == 'live' and sherlog_secret.fixer_model_token | length > 0
-                and (sherlog_version | string) is match('^[0-9]+(\\.[0-9]+)*$')
+                and (sherlog_version | string) is match('^[0-9]+(\\.[0-9]+)*\\Z')
                 and (sherlog_version | string) is version('0.7.2', '>='))
-          - (sherlog_fixer_daily | default(3) | string) is match('^[0-9]+$')
-          - (sherlog_fixer_base | default('', true)) is match('^[A-Za-z0-9._/-]*$')
-          - (sherlog_fixer_model | default('', true)) is match('^[A-Za-z0-9._:\\[\\]-]*$')
+          - (sherlog_fixer_daily | default(3) | string) is match('^[0-9]+\\Z')
+          - (sherlog_fixer_base | default('', true)) is match('^[A-Za-z0-9._/-]*\\Z')
+          - (sherlog_fixer_model | default('', true)) is match('^[A-Za-z0-9._:\\[\\]-]*\\Z')
           - (sherlog_fixer_approvers | default([], true)) is sequence
           - (sherlog_fixer_approvers | default([], true)) is not string
           - (sherlog_fixer_approvers | default([], true)) is not mapping
@@ -3703,11 +3705,12 @@
           - (sherlog_fixer_earlier_authors | default([], true)) is not string
           - (sherlog_fixer_earlier_authors | default([], true)) is not mapping
           - ((sherlog_fixer_approvers | default([], true) | list) + (sherlog_fixer_earlier_authors | default([], true) | list))
-            | map('string') | reject('match', '^[A-Za-z0-9][A-Za-z0-9-]*(\\[bot\\])?$') | list | length == 0
+            | map('string') | reject('match', '^[A-Za-z0-9][A-Za-z0-9-]*(\\[bot\\])?\\Z') | list | length == 0
         fail_msg: >-
           sherlog_autofix_runner must be github or deployment (got '{{ sherlog_autofix_runner | default('') }}').
           deployment needs sherlog_mode live, sherlog_version a release number 0.7.2 or later, not a tag such as
-          latest (got {{ sherlog_version }}; earlier fixers write "Fixes #N", which closes the issue at the merge), and
+          latest (got {{ sherlog_version }}; put it in quotes, such as "0.10.0": YAML reads 0.10 as 0.1. Fixers
+          before 0.7.2 write "Fixes #N", which closes the issue at the merge), and
           sherlog_fixer_model_token (`bao kv patch {{ secrets_path }} sherlog_fixer_model_token=-` reads it from stdin).
           sherlog_fixer_daily must be a number, sherlog_fixer_base and sherlog_fixer_model must have no spaces, and
           sherlog_fixer_approvers and sherlog_fixer_earlier_authors must be lists of logins.
@@ -4992,10 +4995,64 @@
 
     # --remove-orphans: a service whose option was turned off (the fixer after sherlog_autofix_runner deployment ->
     # github, the socket proxies) is in no compose file of this run; without it, it keeps running, with its secrets.
+    # The check for the Sherlog of another stack ran early in this deploy. Two stacks that deploy at the same time on
+    # one host can both pass it, so check again here, under a host-wide lock (flock in /run, which only root can
+    # write; macOS has no flock), and keep the lock while Sherlog starts. When another stack's Sherlog started in the
+    # meantime, skip the start with a warning. A failure here must not stop the deploy: this runs after "Start DIGIT
+    # stack" and before the post-bootstrap re-switch (runbook 04, item 5). So a failed start (a pull, a missing
+    # token) also gives a warning here, and "Sherlog — fail: it did not start" fails the deploy at its end.
     - name: "Sherlog — start (after the stack: it joins the stack's network)"
-      ansible.builtin.command: "{{ digit_dir }}/sherlog/sherlog.sh up -d --remove-orphans"
-      changed_when: true
+      ansible.builtin.shell: |
+        set -o pipefail
+        if command -v flock >/dev/null 2>&1 && { exec 9>>/run/sherlog-start.lock; } 2>/dev/null; then
+          # A deploy that holds the lock for 15 minutes is stuck: then check without the lock.
+          flock -w 900 9 || echo "NOTE: another deploy held /run/sherlog-start.lock for 15 minutes; checked without it."
+        else
+          echo "NOTE: no host-wide lock (no flock, or /run/sherlog-start.lock cannot be opened)."
+        fi
+        mine="{{ digit_dir | regex_replace('/+$', '') }}/sherlog"
+        others=$(docker ps -a --filter label=com.docker.compose.project=sherlog \
+          --format '{% raw %}{{.Label "com.docker.compose.project.working_dir"}}{% endraw %}' | sort -u |
+          while IFS= read -r dir; do
+            if [ -n "$dir" ] && [ "${dir%/}" != "$mine" ] && ! [ "$dir" -ef "$mine" ]; then echo "$dir"; fi
+          done) || exit 1
+        if [ -n "$others" ]; then
+          echo "SKIPPED: the Sherlog of another stack started during this deploy: $(printf '%s' "$others" | paste -sd ' ' -)."
+          exit 0
+        fi
+        {{ digit_dir }}/sherlog/sherlog.sh up -d --remove-orphans
+      args:
+        executable: /bin/bash
+      register: _sherlog_start
+      failed_when: false
+      changed_when: _sherlog_start.rc == 0 and 'SKIPPED:' not in _sherlog_start.stdout
       when: enable_sherlog | default(false) | bool
+
+    - name: "Sherlog — WARNING: not started on this host"
+      ansible.builtin.debug:
+        msg: >-
+          {{ _sherlog_start.stdout_lines | select('match', '^SKIPPED:') | first }} Sherlog runs once per host, so
+          the Sherlog of this stack ({{ digit_dir }}) did not start. The rest of the deploy continues. The alert rules
+          of this stack stay loaded, but their Alertmanager does not run, so its alerts go nowhere. The next deploy
+          of this stack stops at the check for another stack's Sherlog: set enable_sherlog: false for this stack, or
+          remove the other Sherlog first.
+      when:
+        - enable_sherlog | default(false) | bool
+        - _sherlog_start.stdout_lines is defined
+        - _sherlog_start.stdout_lines | select('match', '^SKIPPED:') | list | length > 0
+
+    - name: "Sherlog — WARNING: it did not start (the deploy continues, and fails at its end)"
+      ansible.builtin.debug:
+        msg: >-
+          Sherlog did not start (exit {{ _sherlog_start.rc }}):
+          {{ (_sherlog_start.stderr_lines | default([]))[-6:] | join(' / ') }}.
+          The deploy continues, so that the tenant gets its post-bootstrap settings, and then fails at its end.
+          Find the cause with `{{ digit_dir }}/sherlog/sherlog.sh up -d` (for a pull error: `docker login ghcr.io`
+          with a token that has read:packages), and deploy again.
+      when:
+        - enable_sherlog | default(false) | bool
+        - _sherlog_start.rc is defined
+        - _sherlog_start.rc != 0
 
     # Sherlog: record this deploy, right after the stack (and Sherlog) came up with the new containers, so a deploy
     # that fails later (a CI test) is still on record: those are the deploys most likely to have caused an alert.
@@ -10975,6 +11032,17 @@
       when:
         - run_ci_tests | default(false)
         - xlsx_rc|int != 0 or dl_rc|int != 0 or pw_rc|int != 0
+
+    # "Sherlog — start" does not fail the deploy where it runs (before the post-bootstrap re-switch). Fail it here.
+    - name: "Sherlog — fail: it did not start (see the WARNING after Sherlog — start)"
+      ansible.builtin.fail:
+        msg: >-
+          Sherlog did not start: sherlog.sh up exited {{ _sherlog_start.rc }}. The other steps of the deploy are
+          done. Find the cause with `{{ digit_dir }}/sherlog/sherlog.sh up -d`, and deploy again.
+      when:
+        - enable_sherlog | default(false) | bool
+        - _sherlog_start.rc is defined
+        - _sherlog_start.rc != 0
 
   handlers:
     - name: Reload nginx

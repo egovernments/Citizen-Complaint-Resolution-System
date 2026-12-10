@@ -80,15 +80,30 @@ To use `deployment`:
    comment on the issue. If it cannot remove the label, the error is only in the log of the trigger
    (`sherlog.sh logs sherlog-trigger`).
 4. Do not set `SHERLOG_ISSUES_AUTHOR`. If it is set, the workflow also runs and one approval gives two pull requests.
+   `SHERLOG_ISSUES_AUTHOR` is a variable of the repository, not of a tenant. Thus all tenants that send issues to the
+   same repository with the same issues account must use the same runner.
 5. Deploy. The deploy stops if the token is empty or the mode is not `live`. It also stops if `sherlog_version` is
    not a release number of 0.7.2 or later, for example `latest` or `0.7.1`.
 
-To stop it, set `sherlog_autofix_runner: github` and deploy. The deploy removes the fixer containers.
+To stop it:
 
-Sherlog runs only once on a host: its compose project is always `sherlog`. If another stack on the same host
-already runs Sherlog, the deploy stops before it changes the stack. This is also true for a force-clean deploy. A
-stack with Sherlog off does not stop the Sherlog of another stack, also in a force-clean deploy. It removes only the
-Sherlog containers of its own folder (`digit_dir`). The deploy compares the folders on disk, so a `digit_dir` that is a symlink is not a different stack.
+1. Close the open pull requests of the fixer. The workflow does not find pull requests from a fork, so a new
+   approval of the same issue gives a second pull request.
+2. Set `sherlog_autofix_runner: github` and deploy. The deploy removes the fixer containers.
+3. Set the repository variable `SHERLOG_ISSUES_AUTHOR`. If it is not set, no runner makes fixes.
+
+Sherlog runs only once on a host: its compose project is always `sherlog`. Thus, if another stack on the same host
+already runs Sherlog, the deploy stops. It stops before it copies the files of this stack or stops or starts its
+containers. This is also true for a force-clean deploy. A stack with Sherlog off does not stop the Sherlog of another
+stack, also in a force-clean deploy. It removes only the Sherlog containers of its own folder (`digit_dir`). The
+deploy compares the folders on disk, so a `digit_dir` that is a symlink is not a different stack.
+
+Two stacks can deploy at the same time. Then the second one finds the Sherlog of the first one when it starts
+Sherlog. On Linux, it waits for a lock before it does this check. Then it does not start Sherlog, shows a warning and
+continues.
+
+If Sherlog does not start (for example, the host cannot pull the images), the deploy shows a warning and does the
+other steps. Then it fails at its end.
 
 ## Sherlog and OpenSRE
 
