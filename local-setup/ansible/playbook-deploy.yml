@@ -341,15 +341,32 @@
         set -eo pipefail
         cd "{{ digit_dir }}"
         # Sherlog is its own compose project but joins the network of the stack: stop it first, or `down` cannot
-        # remove the network and fails. Its data volume is kept (no -v). The project is "sherlog" on every host:
-        # when its containers come from another digit_dir, they are the Sherlog of another stack, so leave them.
-        if [ -x sherlog/sherlog.sh ] && [ -f sherlog/.env ]; then
-          others=$(docker ps -a --filter label=com.docker.compose.project=sherlog \
-            --format '{% raw %}{{.Label "com.docker.compose.project.working_dir"}}{% endraw %}' | sort -u |
-            while IFS= read -r dir; do
-              if [ -n "$dir" ] && [ "${dir%/}" != "{{ digit_dir | regex_replace('/+$', '') }}/sherlog" ]; then echo "$dir"; fi
-            done)
-          if [ -z "$others" ]; then sherlog/sherlog.sh down --timeout 30; else echo "Sherlog of another stack left running: $others"; fi
+        # remove the network and fails. Its data volume is kept (no -v). The project is "sherlog" on every host: a
+        # container whose compose folder is not the sherlog/ folder of this stack (as text or on disk, -ef) is the
+        # Sherlog of another stack. Then remove only the containers of this stack, by ID, and leave the others.
+        mine="{{ digit_dir | regex_replace('/+$', '') }}/sherlog"
+        list=$(docker ps -a --filter label=com.docker.compose.project=sherlog \
+          --format '{% raw %}{{.ID}}{{"\t"}}{{.Label "com.docker.compose.project.working_dir"}}{% endraw %}')
+        ours=; others=
+        while IFS=$'\t' read -r id dir; do
+          [ -n "$dir" ] || continue
+          if [ "${dir%/}" = "$mine" ] || [ "$dir" -ef "$mine" ]; then ours="$ours $id"; else others="$others$dir"$'\n'; fi
+        done <<< "$list"
+        others=$(printf '%s' "$others" | sort -u | paste -sd ' ' -)
+        {% if enable_sherlog | default(false) | bool %}
+        # With Sherlog on, the check in tasks refuses this host later. Refuse here too, before this stack is down.
+        if [ -n "$others" ]; then
+          echo "This host already runs Sherlog (compose project sherlog) for another stack: $others. Sherlog runs once" >&2
+          echo "per host. Nothing was torn down. Set enable_sherlog: false for this stack ({{ digit_dir }}), or remove" >&2
+          echo "the Sherlog of the other stack first: sherlog.sh down in that folder." >&2
+          exit 1
+        fi
+        {% endif %}
+        if [ -z "$others" ]; then
+          if [ -x sherlog/sherlog.sh ] && [ -f sherlog/.env ]; then sherlog/sherlog.sh down --timeout 30; fi
+        else
+          echo "Sherlog of another stack left running: $others"
+          if [ -n "$ours" ]; then docker rm -f $ours; fi
         fi
         docker compose -f docker-compose.egov-digit.yaml down --remove-orphans --timeout 30
       args:
@@ -1540,14 +1557,16 @@
     # Sherlog runs as the compose project "sherlog" on every host (sherlog.sh: -p "${SHERLOG_PROJECT:-sherlog}"; this
     # playbook does not set it), not one project per stack. A second stack with Sherlog on this host would take over
     # the first stack's Sherlog containers, and `up --remove-orphans` would remove its fixer. Stop here, before the
-    # compose file is copied, when the project belongs to another digit_dir.
+    # compose file is copied, when the project belongs to another digit_dir. The folders are compared as text and on
+    # disk (-ef), so a digit_dir that is a symlink still matches the folder that compose recorded.
     - name: "Sherlog — the host's Sherlog belongs to this stack (or there is none)"
       ansible.builtin.shell: |
         set -o pipefail
+        mine="{{ digit_dir | regex_replace('/+$', '') }}/sherlog"
         docker ps -a --filter label=com.docker.compose.project=sherlog \
           --format '{% raw %}{{.Label "com.docker.compose.project.working_dir"}}{% endraw %}' | sort -u |
           while IFS= read -r dir; do
-            if [ -n "$dir" ] && [ "${dir%/}" != "{{ digit_dir | regex_replace('/+$', '') }}/sherlog" ]; then echo "$dir"; fi
+            if [ -n "$dir" ] && [ "${dir%/}" != "$mine" ] && ! [ "$dir" -ef "$mine" ]; then echo "$dir"; fi
           done
       args:
         executable: /bin/bash
@@ -3673,7 +3692,7 @@
             sherlog_autofix_runner | default('github') != 'deployment'
             or (sherlog_mode | default('shadow') == 'live' and sherlog_secret.fixer_model_token | length > 0
                 and (sherlog_version | string) is match('^[0-9]+(\\.[0-9]+)*$')
-                and (sherlog_version | string) is version('0.7.0', '>='))
+                and (sherlog_version | string) is version('0.7.2', '>='))
           - (sherlog_fixer_daily | default(3) | string) is match('^[0-9]+$')
           - (sherlog_fixer_base | default('', true)) is match('^[A-Za-z0-9._/-]*$')
           - (sherlog_fixer_model | default('', true)) is match('^[A-Za-z0-9._:\\[\\]-]*$')
@@ -3687,8 +3706,8 @@
             | map('string') | reject('match', '^[A-Za-z0-9][A-Za-z0-9-]*(\\[bot\\])?$') | list | length == 0
         fail_msg: >-
           sherlog_autofix_runner must be github or deployment (got '{{ sherlog_autofix_runner | default('') }}').
-          deployment needs sherlog_mode live, sherlog_version a release number 0.7.0 or later, such as 0.7.2
-          (got {{ sherlog_version }}), and
+          deployment needs sherlog_mode live, sherlog_version a release number 0.7.2 or later, not a tag such as
+          latest (got {{ sherlog_version }}; earlier fixers write "Fixes #N", which closes the issue at the merge), and
           sherlog_fixer_model_token (`bao kv patch {{ secrets_path }} sherlog_fixer_model_token=-` reads it from stdin).
           sherlog_fixer_daily must be a number, sherlog_fixer_base and sherlog_fixer_model must have no spaces, and
           sherlog_fixer_approvers and sherlog_fixer_earlier_authors must be lists of logins.
@@ -3739,20 +3758,25 @@
       changed_when: "'NOCHANGE' not in sherlog_render.stdout"
       when: enable_sherlog | default(false) | bool
 
-    # The project "sherlog" is one per host. When its containers come from another digit_dir, they are another
-    # stack's Sherlog: remove only this stack's rules. sherlog.sh then runs `down` on a project with no containers
-    # (SHERLOG_PROJECT), which does nothing and exits 0.
+    # The project "sherlog" is one per host. A container whose compose folder is not this stack's sherlog/ (as text
+    # or on disk, -ef) is another stack's Sherlog. Then remove only this stack's containers, by ID, and its rules:
+    # with SHERLOG_PROJECT (each sherlog.sh since 0.1.0 reads it), `uninstall` runs `down` on a project with no
+    # containers, which does nothing and exits 0, and then empties the rule folders.
     - name: "Sherlog — off: stop it and remove its rules (no-op if it never ran)"
       ansible.builtin.shell: |
         set -o pipefail
         [ -x {{ digit_dir }}/sherlog/sherlog.sh ] && [ -f {{ digit_dir }}/sherlog/.env ] || { echo NOCHANGE; exit 0; }
-        others=$(docker ps -a --filter label=com.docker.compose.project=sherlog \
-          --format '{% raw %}{{.Label "com.docker.compose.project.working_dir"}}{% endraw %}' | sort -u |
-          while IFS= read -r dir; do
-            if [ -n "$dir" ] && [ "${dir%/}" != "{{ digit_dir | regex_replace('/+$', '') }}/sherlog" ]; then echo "$dir"; fi
-          done) || exit 1
+        mine="{{ digit_dir | regex_replace('/+$', '') }}/sherlog"
+        list=$(docker ps -a --filter label=com.docker.compose.project=sherlog \
+          --format '{% raw %}{{.ID}}{{"\t"}}{{.Label "com.docker.compose.project.working_dir"}}{% endraw %}') || exit 1
+        ours=; others=
+        while IFS=$'\t' read -r id dir; do
+          [ -n "$dir" ] || continue
+          if [ "${dir%/}" = "$mine" ] || [ "$dir" -ef "$mine" ]; then ours="$ours $id"; else others="$others$dir"$'\n'; fi
+        done <<< "$list"
         if [ -n "$others" ]; then
-          echo "Sherlog of another stack left running: $others"
+          echo "Sherlog of another stack left running: $(printf '%s' "$others" | sort -u | paste -sd ' ' -)"
+          if [ -n "$ours" ]; then docker rm -f $ours || exit 1; fi
           SHERLOG_PROJECT=sherlog-not-this-stack {{ digit_dir }}/sherlog/sherlog.sh uninstall
         else
           {{ digit_dir }}/sherlog/sherlog.sh uninstall

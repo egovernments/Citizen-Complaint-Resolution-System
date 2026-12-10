@@ -48,14 +48,14 @@ sets what makes the fix:
 
 - `github` (the default): the workflow `.github/workflows/sherlog-autofix.yml`. It runs only when the repository
   variable `SHERLOG_ISSUES_AUTHOR` is set.
-- `deployment`: a fixer service on the tenant's host (Sherlog 0.7.0 or later). It runs Claude Code on the code of
+- `deployment`: a fixer service on the tenant's host (Sherlog 0.7.2 or later). It runs Claude Code on the code of
   the base branch, with file tools only and no access to the network or to the stack. Sherlog then checks the change
   and opens a draft pull request from the fork of the issues token's account. It refuses changes to CI, git and
   coding-agent files.
 
 Both make the pull request on `master` and link the issue with "Refs #N". The merge does not close the issue,
 because the fix is not deployed yet. Sherlog closes the issue when its alert resolves. (Before Sherlog 0.7.2, the
-fixer service wrote "Fixes #N".)
+fixer service wrote "Fixes #N". For this reason, the deploy accepts only 0.7.2 or later.)
 
 To use `deployment`:
 
@@ -81,13 +81,14 @@ To use `deployment`:
    (`sherlog.sh logs sherlog-trigger`).
 4. Do not set `SHERLOG_ISSUES_AUTHOR`. If it is set, the workflow also runs and one approval gives two pull requests.
 5. Deploy. The deploy stops if the token is empty or the mode is not `live`. It also stops if `sherlog_version` is
-   not a release number of 0.7.0 or later, for example `latest`.
+   not a release number of 0.7.2 or later, for example `latest` or `0.7.1`.
 
 To stop it, set `sherlog_autofix_runner: github` and deploy. The deploy removes the fixer containers.
 
 Sherlog runs only once on a host: its compose project is always `sherlog`. If another stack on the same host
-already runs Sherlog, the deploy stops before it changes the stack. A stack with Sherlog off, or a force-clean
-deploy, does not stop the Sherlog of another stack.
+already runs Sherlog, the deploy stops before it changes the stack. This is also true for a force-clean deploy. A
+stack with Sherlog off does not stop the Sherlog of another stack, also in a force-clean deploy. It removes only the
+Sherlog containers of its own folder (`digit_dir`). The deploy compares the folders on disk, so a `digit_dir` that is a symlink is not a different stack.
 
 ## Sherlog and OpenSRE
 

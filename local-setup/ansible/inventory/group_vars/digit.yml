@@ -605,7 +605,8 @@ sherlog_actions: false                # true: a collaborator can approve a resta
 # Fixes for Sherlog issues, approved by the label sherlog-autofix (live mode). "github": the GitHub workflow
 # (.github/workflows/sherlog-autofix.yml) makes them, when the repository variable SHERLOG_ISSUES_AUTHOR is set.
 # "deployment": a fixer service on this box runs Claude Code on the code and opens a draft pull request from the
-# issues token's fork (needs Sherlog 0.7.0). Keep SHERLOG_ISSUES_AUTHOR unset then, or both run.
+# issues token's fork (needs Sherlog 0.7.2: earlier fixers write "Fixes #N"). Keep SHERLOG_ISSUES_AUTHOR unset then,
+# or both run.
 sherlog_autofix_runner: github
 sherlog_fixer_model_token: ""         # secret: OpenBao. An Anthropic API key or a Claude token (`claude setup-token`)
 sherlog_fixer_model: ""               # empty: Claude Code's default model
