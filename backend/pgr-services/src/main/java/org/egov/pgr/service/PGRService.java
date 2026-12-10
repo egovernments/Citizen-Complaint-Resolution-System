@@ -411,7 +411,7 @@ public class PGRService {
     }
 
     public List<ServiceWrapper> plainSearch(RequestInfo requestInfo, RequestSearchCriteria criteria) {
-        validator.validatePlainSearch(criteria);
+        validator.validatePlainSearch(requestInfo, criteria);
 
         criteria.setIsPlainSearch(true);
 
@@ -433,13 +433,20 @@ public class PGRService {
         userService.enrichUsers(serviceWrappers, requestInfo);
         List<ServiceWrapper> enrichedServiceWrappers = workflowService.enrichWorkflow(requestInfo, serviceWrappers);
 
+        // The MDMS tenant decides whose ComplaintTemplateTypeConfig gates decryption, so it must be
+        // a tenant validatePlainSearch admitted: tenantId when supplied, otherwise one of the
+        // requested tenantIds (the smallest, so the choice is stable). Never the caller's home
+        // tenant — an allowed role held elsewhere makes that tenant unrelated to the results.
         String tenantIdForMdms = criteria.getTenantId() != null ? criteria.getTenantId()
-                : (requestInfo.getUserInfo() != null ? requestInfo.getUserInfo().getTenantId() : null);
+                : Collections.min(criteria.getTenantIds());
         Map<String, ComplaintTemplateTypeConfig> configCache = buildConfigCache(requestInfo, tenantIdForMdms, enrichedServiceWrappers);
         applyDecryptOrMask(enrichedServiceWrappers, requestInfo, configCache);
 
-        // plainSearch stays record-level unrestricted (see PGRRepository/PGRQueryBuilder — no scope
-        // threaded into the query) AND, deliberately, unrestricted at the field-visibility level too:
+        // Who may call plainSearch, and for which tenants, is decided up front by
+        // ServiceRequestValidator.validatePlainSearch (allowed roles + the tenants those roles are
+        // held in). Within the tenants it admits, plainSearch stays record-level unrestricted (see
+        // PGRRepository/PGRQueryBuilder — no scope threaded into the query) AND, deliberately,
+        // unrestricted at the field-visibility level too:
         // _plainsearch is a distinct endpoint from _search and must not reuse _search's
         // ACCESSCONTROL-ACTIONS-TEST action/policy (id 2008) for field masking here — that policy's
         // scope/attributes were authored for _search's semantics, not this endpoint's. If
