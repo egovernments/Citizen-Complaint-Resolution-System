@@ -21,7 +21,7 @@ ingress:
 # Container Configs
 image:
   repository: "egov-filestore"
-  tag: "maven-jdk21-9f83afb"
+  tag: "v2.9.4-6a8fbc0"
 replicas: "1"
 healthChecks:
   enabled: true

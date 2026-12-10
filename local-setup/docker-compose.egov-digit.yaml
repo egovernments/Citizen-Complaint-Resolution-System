@@ -550,7 +550,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/egov-indexer:maven-jdk21-9f83afb
+    image: egovio/egov-indexer:v2.9.4-6a8fbc0
     profiles: ["search"]
     container_name: egov-indexer
     depends_on:
@@ -683,10 +683,10 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    # Bumped to the 2.12 core-services merge (87e13fe), which includes
-    # the Digit-Core #1354 _generatekey fix previously carried via the
-    # :generatekey-endpoint preview pin.
-    image: egovio/egov-enc-service:2.12-87e13fe
+    # maven-jdk21-92a7895 descends from the 2.12 core-services merge (87e13fe),
+    # so it keeps the Digit-Core #1354 _generatekey fix the deploy relies on.
+    # Do NOT move to v2.9.4-6a8fbc0: that tag has no _generatekey (404).
+    image: egovio/egov-enc-service:maven-jdk21-92a7895
     container_name: egov-enc-service
     depends_on:
       egov-mdms-service:
@@ -751,7 +751,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/mdms-v2:maven-jdk21-f3a7c13
+    image: egovio/mdms-v2:v2.9.4-6a8fbc0
     depends_on:
       pgbouncer:
         condition: service_healthy
@@ -782,8 +782,8 @@ services:
       OTEL_LOGS_EXPORTER: none
       JAVA_TOOL_OPTIONS: -Xms512m -Xmx1024m -javaagent:/otel/opentelemetry-javaagent.jar ${MAC_JVM_OPTS:-}
     healthcheck:
-      # egovio/mdms-v2:maven-jdk21-f3a7c13 is the standard Alpine/Temurin build (real shell +
-      # wget) — unlike the earlier mdms-count-api-3ac4f8e distroless build, this image can
+      # egovio/mdms-v2:v2.9.4-6a8fbc0 is a standard Temurin build (real shell + wget) —
+      # unlike the earlier mdms-count-api-3ac4f8e distroless build, this image can
       # actually run a CMD-SHELL check. Flyway runs before app context starts, so health implies
       # migrations done.
       test: ["CMD-SHELL", "wget -qO- http://localhost:8094/mdms-v2/health >/dev/null 2>&1 || exit 1"]
@@ -824,7 +824,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/egov-idgen:maven-jdk21-9f83afb
+    image: egovio/egov-idgen:v2.9.4-6a8fbc0
     depends_on:
       pgbouncer:
         condition: service_healthy
@@ -886,7 +886,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/audit-service:v2.9.2-4a60f20
+    image: egovio/audit-service:v2.9.4-6a8fbc0
     depends_on:
       pgbouncer:
         condition: service_healthy
@@ -940,7 +940,7 @@ services:
     # includes the Digit-Core#1044 fixes (tenant-aware encryption,
     # SafeHtmlValidator/CCRS#771, NPE fix) previously carried via the
     # :mobilevalidation-jdk8 preview pin.
-    image: egovio/egov-user:2.12-68f707e
+    image: egovio/egov-user:maven-jdk21-92a7895
     depends_on:
       pgbouncer:
         condition: service_healthy
@@ -1032,7 +1032,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/egov-workflow-v2:2.12-87e13fe
+    image: egovio/egov-workflow-v2:v2.9.4-6a8fbc0
     depends_on:
       pgbouncer:
         condition: service_healthy
@@ -1121,7 +1121,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/egov-localization:2.12-87e13fe
+    image: egovio/egov-localization:v2.9.4-6a8fbc0
     container_name: egov-localization
     depends_on:
       pgbouncer:
@@ -1177,7 +1177,7 @@ services:
     # which breaks the currently-deployed UI's locality/address search
     # (NullPointerException on boundaryRelationshipSearchCriteria). Holding
     # this pin until that's resolved.
-    image: egovio/boundary-service:maven-jdk21-9f83afb
+    image: egovio/boundary-service:v2.9.4-6a8fbc0
     container_name: boundary-service
     depends_on:
       pgbouncer:
@@ -1238,13 +1238,13 @@ services:
     # the pgr-services image param below.
     #
     # TODO(before merging #1441 to master): the default below
-    # (egovio/egov-accesscontrol:abac-changes-cb6a372) is a per-feature-branch build —
+    # (egovio/egov-accesscontrol:abac-changes-6ecd37f@sha256:14d97bd01d98284cc82e45dbc1fc6eff9f50f36721455e0af06c4601e532cdcd) is a per-feature-branch build —
     # it carries the /access/v1/actions/mdms/_get endpoint this PR's ABAC engine
     # depends on (verified live: pg tenant, 2026-08-18), but it is NOT a permanent
     # release tag. If the abac-changes branch is deleted / the image is pruned, this
     # default silently breaks every fresh `docker compose pull` on master. Retag to a
     # stable release build carrying the same endpoint before merge (#1441 review).
-    image: ${ACCESSCONTROL_IMAGE:-egovio/egov-accesscontrol:abac-changes-cb6a372}
+    image: ${ACCESSCONTROL_IMAGE:-egovio/egov-accesscontrol:abac-changes-6ecd37f@sha256:14d97bd01d98284cc82e45dbc1fc6eff9f50f36721455e0af06c4601e532cdcd}
     container_name: egov-accesscontrol
     depends_on:
       pgbouncer:
@@ -1279,7 +1279,7 @@ services:
       JAVA_TOOL_OPTIONS: -Xms256m -Xmx512m -javaagent:/otel/opentelemetry-javaagent.jar ${MAC_JVM_OPTS:-}
     ports:
     - "${BIND_IP:-127.0.0.1}:18090:8090"
-    # No healthcheck: both the pinned default (egovio/egov-accesscontrol:abac-changes-cb6a372)
+    # No healthcheck: both the pinned default (egovio/egov-accesscontrol:abac-changes-6ecd37f@sha256:14d97bd01d98284cc82e45dbc1fc6eff9f50f36721455e0af06c4601e532cdcd)
     # and the abac-local build are minimal/distroless images with no shell and no wget/curl —
     # confirmed by `docker exec`ing each of /bin/sh, wget, curl, ls, all of which fail with
     # "executable file not found in $PATH". Docker/Compose healthchecks always exec a command
@@ -1296,7 +1296,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/egov-persister:maven-jdk21-9f83afb
+    image: egovio/egov-persister:v2.9.4-6a8fbc0
     container_name: egov-persister
     depends_on:
       pgbouncer:
@@ -1349,7 +1349,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/egov-filestore:maven-jdk21-9f83afb
+    image: egovio/egov-filestore:v2.9.4-6a8fbc0
     container_name: egov-filestore
     depends_on:
       pgbouncer:
@@ -1454,8 +1454,9 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    # 2.12-beta-dd641a6: a released egovio/egov-hrms tag (repinned from the
-    # preview-only 800-preview build). Its lineage relative to the previously
+    # 2.12.1-e7c8462: released egovio/egov-hrms tag (bumped from
+    # 2.12-beta-dd641a6, itself repinned from the preview-only 800-preview
+    # build). The 2.12-beta lineage relative to the previously
     # tracked fixes (DIGIT-Common#70/CCRS#800 tenant-scoped employee search,
     # CCRS#482 custom password on employee create, CCRS#484 null tenantId
     # breaking MDMS mobile validation) has not been re-verified — check for
@@ -1472,7 +1473,7 @@ services:
     # a tenant opts in with `hrms_dev_mode: true` in host_vars (rendered into
     # .env by digit.env.j2). The configurator and onboarding paths send their
     # own password, so they do not need it.
-    image: egovio/egov-hrms:2.12-beta-dd641a6
+    image: egovio/egov-hrms:2.12.1-e7c8462
     container_name: egov-hrms
     depends_on:
       pgbouncer:
@@ -1642,7 +1643,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/egov-otp:v2.9.2-4a60f20
+    image: egovio/egov-otp:v2.9.4-6a8fbc0
     container_name: egov-otp
     profiles: [otp]
     depends_on:
@@ -1686,7 +1687,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/user-otp:master-e22c7c5
+    image: egovio/user-otp:v2.9.4-6a8fbc0
     container_name: user-otp
     profiles: [otp]
     depends_on:
@@ -2021,7 +2022,7 @@ services:
     # Hardening: no capabilities, no privilege escalation (see file header).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/egov-url-shortening:maven-jdk21-983e8b2
+    image: egovio/egov-url-shortening:v2.9.4-6a8fbc0
     container_name: egov-url-shortening
     restart: unless-stopped
     depends_on:

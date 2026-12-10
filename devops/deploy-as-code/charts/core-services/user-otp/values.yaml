@@ -15,7 +15,7 @@ initContainers: {}
 # Container Configs
 image:
   repository: "user-otp"
-  tag: "mobile-validation-user-otp-12b1961"
+  tag: "v2.9.4-6a8fbc0"
 healthChecks:
   enabled: true
   livenessProbePath: "/user-otp/health"

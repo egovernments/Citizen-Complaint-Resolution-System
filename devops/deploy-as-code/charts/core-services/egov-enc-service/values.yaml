@@ -21,7 +21,7 @@ initContainers:
 # Container Configs
 image:
   repository: "egov-enc-service"
-  tag: "2.12-87e13fe"
+  tag: "maven-jdk21-92a7895"
 replicas: "1"
 # healthChecks:
 #   enabled: true

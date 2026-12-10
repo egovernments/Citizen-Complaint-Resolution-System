@@ -21,7 +21,7 @@ ingress:
 # Container Configs
 image:
   repository: "service-request"
-  tag: v2.9.2-4a60f20
+  tag: "v2.9.4-6a8fbc0"
 replicas: "1"
 appType: "java-spring"
 tracing-enabled: true

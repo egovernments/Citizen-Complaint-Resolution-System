@@ -434,7 +434,7 @@ services:
     # Hardening (review): match the base stack — no caps, no priv-escalation.
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: egovio/egov-hrms-db:2.12-beta-dd641a6
+    image: egovio/egov-hrms-db:2.12.1-e7c8462
     container_name: egov-hrms-migration
     depends_on:
       postgres-db: { condition: service_healthy }

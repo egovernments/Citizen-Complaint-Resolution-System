@@ -24,9 +24,10 @@ initContainers:
 #   (a Kenya/India format). Maputo's rule (MDMS common-masters.MobileNumberValidation)
 #   is +258 / numbers starting with 8, so a hardcoded-regex build REJECTS every
 #   valid Maputo number → citizen register/create/provisioning fails.
-#   2.12-87e13fe carries the Digit-Core#1044 fixes (MDMS-driven per-tenant mobile
-#   validation, tenant-aware encryption, SafeHtmlValidator/CCRS#771) that were
-#   previously only in the `mobilevalidation-jdk8-4984479` preview build.
+#   maven-jdk21-92a7895 (a descendant of the 2.12 merge 87e13fe) carries the
+#   Digit-Core#1044 fixes (MDMS-driven per-tenant mobile validation, tenant-aware
+#   encryption, SafeHtmlValidator/CCRS#771) that were previously only in the
+#   `mobilevalidation-jdk8-4984479` preview build, and runs as non-root (uid 65532).
 #   PARITY: Compose pins this EXACT image (local-setup/docker-compose.egov-digit.yaml)
 #   — diverging here would make k8s mobile validation behave differently than
 #   Compose. Keep them on the same tag.
@@ -34,7 +35,7 @@ initContainers:
 #   regex (v.mobileKERequired).
 image:
   repository: "egovio/egov-user"
-  tag: "2.12-87e13fe"
+  tag: "maven-jdk21-92a7895"
   pullPolicy: "IfNotPresent"
 replicas: "1"
 healthChecks:

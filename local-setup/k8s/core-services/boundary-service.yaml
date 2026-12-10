@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: boundary-service
-          image: localhost:5000/egovio/boundary-service:v2.9.2-4a60f20
+          image: localhost:5000/egovio/boundary-service:v2.9.4-6a8fbc0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081

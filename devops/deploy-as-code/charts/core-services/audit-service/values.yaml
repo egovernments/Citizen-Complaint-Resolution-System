@@ -21,7 +21,7 @@ initContainers:
 # Container Configs
 image:
   repository: "audit-service"
-  tag: v2.9.2-4a60f20
+  tag: "v2.9.4-6a8fbc0"
 replicas: "1"
 healthChecks:
   enabled: true
