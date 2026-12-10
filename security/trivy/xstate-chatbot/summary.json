@@ -1,0 +1,1 @@
+{"service": "xstate-chatbot", "build_id": "48579262454", "scanned_at": "2026-12-10T15:22:17Z", "branch": "master", "commit": "28bdd97642d7604ee8f07a90459be70f5dba5144", "actor": "shivam-eGov", "status": "image-pending", "score": 7, "code": {"critical": 0, "high": 6, "medium": 3, "total": 9, "secrets": 0, "score": 7, "gate": "pass"}, "image": null, "build_count": 1}
