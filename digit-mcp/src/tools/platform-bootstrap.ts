@@ -368,8 +368,18 @@ export async function bootstrapPlatform(args: Record<string, unknown>, options: 
       if (!users.length) users = await api.userSearch(target, { userName: username, active: false, limit: 2 });
       if (users.length !== 1 || !users[0].uuid) throw new Error('Bootstrap user is not visible yet; retry bootstrap');
       const now = Date.now();
+      // Send HRMS only the identity fields it needs. The raw egov-user search record carries
+      // createdDate/lastModifiedDate/pwdExpiryDate as "dd-MM-yyyy HH:mm:ss" strings, which HRMS
+      // (User.createdDate is a Long) rejects with "Failed to deserialize certain JSON fields".
+      // HRMS also validates user roles against ACCESSCONTROL-ROLES filtered to code != CITIZEN, so
+      // CITIZEN fails with ERR_HRMS_INVALID_ROLE. With a uuid HRMS only links the existing user and
+      // never writes these roles back, so the ADMIN keeps CITIZEN in egov-user.
+      const user = users[0];
+      const hrmsRoles = ((user.roles ?? []) as { code?: string }[]).filter((role) => role.code !== 'CITIZEN');
+      const hrmsUser = { id: user.id, uuid: user.uuid, userName: user.userName, name: user.name, mobileNumber: user.mobileNumber,
+        emailId: user.emailId ?? null, gender: user.gender, type: 'EMPLOYEE', active: true, roles: hrmsRoles, tenantId: user.tenantId };
       await api.employeeCreate(target, [{ tenantId: target, code: username, employeeType: 'PERMANENT', employeeStatus: 'EMPLOYED',
-        dateOfAppointment: now, isActive: true, user: users[0], assignments: [{ department: 'ONBOARDING_ADMIN', designation: 'ONBOARDING_FOUNDER', fromDate: now, isCurrentAssignment: true }],
+        dateOfAppointment: now, isActive: true, user: hrmsUser, assignments: [{ department: 'ONBOARDING_ADMIN', designation: 'ONBOARDING_FOUNDER', fromDate: now, isCurrentAssignment: true }],
         jurisdictions: [{ tenantId: target, hierarchy: WORKSPACE_HIERARCHY, boundaryType: 'ROOT', boundary: target, roles: employeeRoles }] }]);
     }
     employeeProvisioned = true;
