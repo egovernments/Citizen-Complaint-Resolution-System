@@ -1,0 +1,1 @@
+{"service": "default-data-handler", "build_id": "48579262454", "scanned_at": "2026-12-10T15:22:27Z", "branch": "master", "commit": "28bdd97642d7604ee8f07a90459be70f5dba5144", "actor": "shivam-eGov", "status": "image-pending", "score": 10, "code": {"critical": 0, "high": 0, "medium": 0, "total": 0, "secrets": 0, "score": 10, "gate": "pass"}, "image": null, "build_count": 1}
