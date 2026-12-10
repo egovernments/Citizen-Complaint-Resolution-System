@@ -1,0 +1,1 @@
+{"service": "digit-mcp", "build_id": "48579262454", "scanned_at": "2026-12-10T15:22:15Z", "branch": "master", "commit": "28bdd97642d7604ee8f07a90459be70f5dba5144", "actor": "shivam-eGov", "status": "code-failed", "score": 3, "code": {"critical": 2, "high": 12, "medium": 20, "total": 34, "secrets": 0, "score": 3, "gate": "fail"}, "image": null, "build_count": 1}
