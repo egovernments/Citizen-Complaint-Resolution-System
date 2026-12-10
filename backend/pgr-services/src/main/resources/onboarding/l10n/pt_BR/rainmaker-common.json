@@ -163,6 +163,7 @@
 {"code": "CS_COMMON_DOWNLOAD", "message": "Download", "module": "rainmaker-common", "locale": "pt_BR"},
 {"code": "CS_COMMON_EMPLOYEE_FETCH_ERROR", "message": "Não foi possível carregar os funcionários. Tente novamente.", "module": "rainmaker-common", "locale": "pt_BR"},
 {"code": "CS_COMMON_ERROR_LOADING_TITLE", "message": "Não foi possível carregar suas reclamações", "module": "rainmaker-common", "locale": "pt_BR"},
+{"code": "CS_COMMON_FILE_A_COMPLAINT", "message": "Registrar uma reclamação", "module": "rainmaker-common", "locale": "pt_BR"},
 {"code": "CS_COMMON_HELP", "message": "Ajuda", "module": "rainmaker-common", "locale": "pt_BR"},
 {"code": "CS_COMMON_HELPLINE", "message": "LINHA DE APOIO", "module": "rainmaker-common", "locale": "pt_BR"},
 {"code": "CS_COMMON_HOME_COMPLAINTS", "message": "Sistema de Gestão de Reclamações", "module": "rainmaker-common", "locale": "pt_BR"},

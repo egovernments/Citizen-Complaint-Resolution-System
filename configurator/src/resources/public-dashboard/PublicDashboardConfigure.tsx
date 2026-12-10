@@ -206,7 +206,7 @@ export default function PublicDashboardConfigure() {
         }
         setSavedMessage(
           nextEnabled
-            ? 'Public dashboard enabled and available at the URL above.'
+            ? 'Public dashboard enabled and available at the public access URL below.'
             : 'Public dashboard disabled. Anonymous queries are now blocked.',
         );
       } catch (refreshCause: unknown) {
