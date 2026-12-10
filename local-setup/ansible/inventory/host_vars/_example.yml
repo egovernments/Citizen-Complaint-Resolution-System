@@ -464,7 +464,9 @@ enable_mcp: true
 # sherlog_holmes_model: ""                # anthropic/<model>, e.g. anthropic/claude-sonnet-4-6
 # sherlog_daily_investigations: 30        # each investigation is many model calls: size to the key's budget
 # sherlog_github_issues_repo: ""          # owner/repo for one issue per problem (required in live mode)
-# OpenBao: sherlog_github_issues_token (fine-grained, Issues read/write on that repo only),
+# OpenBao: sherlog_github_issues_token (fine-grained, Issues read/write on that repo only; with
+#          sherlog_autofix_runner: deployment it must also fork, push and open pull requests: a classic token
+#          with public_repo, or repo for a private repo. See docs/operations/monitoring/sherlog.md),
 #          sherlog_alert_slack_webhook_url (critical/warning alerts to Slack)
 # sherlog_docker_diagnostics: false      # true: investigations read container state, logs, events (read-only,
 #                                         # redacted; mounts the Docker socket into a GET-only socket proxy)
