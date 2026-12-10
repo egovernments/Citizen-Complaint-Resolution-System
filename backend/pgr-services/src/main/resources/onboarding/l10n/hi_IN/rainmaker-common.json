@@ -164,6 +164,7 @@
 {"code": "CS_COMMON_DOWNLOAD", "message": "डाउनलोड", "module": "rainmaker-common", "locale": "hi_IN"},
 {"code": "CS_COMMON_EMPLOYEE_FETCH_ERROR", "message": "कर्मचारी लोड नहीं हो सके। कृपया पुनः प्रयास करें।", "module": "rainmaker-common", "locale": "hi_IN"},
 {"code": "CS_COMMON_ERROR_LOADING_TITLE", "message": "आपकी शिकायतें लोड नहीं हो सकीं", "module": "rainmaker-common", "locale": "hi_IN"},
+{"code": "CS_COMMON_FILE_A_COMPLAINT", "message": "शिकायत दर्ज़ करें", "module": "rainmaker-common", "locale": "hi_IN"},
 {"code": "CS_COMMON_HELP", "message": "सहायता", "module": "rainmaker-common", "locale": "hi_IN"},
 {"code": "CS_COMMON_HELPLINE", "message": "हेल्पलाइन", "module": "rainmaker-common", "locale": "hi_IN"},
 {"code": "CS_COMMON_HOME_COMPLAINTS", "message": "शिकायतें", "module": "rainmaker-common", "locale": "hi_IN"},

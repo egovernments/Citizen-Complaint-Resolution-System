@@ -163,6 +163,7 @@
 {"code": "CS_COMMON_DOWNLOAD", "message": "Télécharger", "module": "rainmaker-common", "locale": "fr_FR"},
 {"code": "CS_COMMON_EMPLOYEE_FETCH_ERROR", "message": "Impossible de charger les employés. Veuillez réessayer.", "module": "rainmaker-common", "locale": "fr_FR"},
 {"code": "CS_COMMON_ERROR_LOADING_TITLE", "message": "Impossible de charger vos réclamations", "module": "rainmaker-common", "locale": "fr_FR"},
+{"code": "CS_COMMON_FILE_A_COMPLAINT", "message": "Déposer une réclamation", "module": "rainmaker-common", "locale": "fr_FR"},
 {"code": "CS_COMMON_HELP", "message": "Aide", "module": "rainmaker-common", "locale": "fr_FR"},
 {"code": "CS_COMMON_HELPLINE", "message": "ASSISTANCE TÉLÉPHONIQUE", "module": "rainmaker-common", "locale": "fr_FR"},
 {"code": "CS_COMMON_HOME_COMPLAINTS", "message": "Système de gestion des réclamations", "module": "rainmaker-common", "locale": "fr_FR"},
