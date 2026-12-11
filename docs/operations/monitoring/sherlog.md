@@ -1,9 +1,9 @@
 # Sherlog
 
-[Sherlog](https://github.com/singhalkarun/sherlog) provides the compose tier's alerting and investigates each
+[Sherlog](https://github.com/egovernments/innovations/tree/master/sherlog) provides the compose tier's alerting and investigates each
 alert. CCRS keeps no alert rules: `local-setup/sherlog/sherlog.yaml` lists the components CCRS runs, and Sherlog
 renders the rules, the Alertmanager routing and the inhibitions for them. How it works, every component and
-option, cost, and what leaves the box: [Sherlog's standard](https://github.com/singhalkarun/sherlog/blob/main/docs/standards.md).
+option, cost, and what leaves the box: [Sherlog's standard](https://github.com/egovernments/innovations/blob/master/sherlog/docs/standards.md).
 
 ## Turning it on for a tenant
 
@@ -40,6 +40,70 @@ marker that cannot be written is a warning in the deploy's output, not a failure
 Optional, with `sherlog_docker_diagnostics: true`: investigations may also read the containers' state (restarts,
 exit codes, OOM kills, health), last log lines and recent events, through Sherlog's read-only, redacted proxy. It
 mounts the Docker socket into a GET-only socket proxy that the investigating agent cannot reach directly.
+
+## Fixes for Sherlog issues
+
+A collaborator approves a fix: they add the label `sherlog-autofix` to a Sherlog issue. `sherlog_autofix_runner`
+sets what makes the fix:
+
+- `github` (the default): the workflow `.github/workflows/sherlog-autofix.yml`. It runs only when the repository
+  variable `SHERLOG_ISSUES_AUTHOR` is set.
+- `deployment`: a fixer service on the tenant's host (Sherlog 0.7.2 or later). It runs Claude Code on the code of
+  the base branch, with file tools only and no access to the network or to the stack. Sherlog then checks the change
+  and opens a draft pull request from the fork of the issues token's account. It refuses changes to CI, git and
+  coding-agent files.
+
+Both make the pull request on `master` and link the issue with "Refs #N". The merge does not close the issue,
+because the fix is not deployed yet. Sherlog closes the issue when its alert resolves. (Before Sherlog 0.7.2, the
+fixer service wrote "Fixes #N". For this reason, the deploy accepts only 0.7.2 or later.)
+
+To use `deployment`:
+
+1. Put the model token in OpenBao: `bao kv patch <secrets_path> sherlog_fixer_model_token=-` (the value comes from
+   stdin). Use an Anthropic API key or a Claude token from `claude setup-token`.
+2. In host_vars, set:
+   - `sherlog_autofix_runner: deployment` (the tenant must use `sherlog_mode: live`)
+   - `sherlog_fixer_daily`: the number of fixes each day (UTC). The default is 3.
+   - `sherlog_fixer_base`: the branch that fixes start from and target. The default is `master`. The workflow
+     (`BASE_BRANCH`) also uses `master`. Keep the two the same. Empty means the default branch of the issues
+     repository.
+   - `sherlog_fixer_model`: the model of the fixer. Empty means the default model of Claude Code.
+   - `sherlog_fixer_approvers`: the logins that can approve. Set this when the issues token cannot push to the
+     repository (for example, a bot with the Triage role). GitHub does not show such a token the access level of
+     other people, so the fixer refuses each approval without this list.
+   - `sherlog_fixer_earlier_authors`: the logins that opened Sherlog issues before the issues token's account.
+3. Make sure that the issues token (`sherlog_github_issues_token`) can fork the repository, push to the fork and
+   open pull requests. A fine-grained token with only Issues read and write cannot do this. Use a classic token
+   with `public_repo` (`repo` for a private repository). The account of the token must also have the Triage role
+   or a higher role on the repository, because the fixer removes the label `sherlog-autofix`. The deploy does not
+   check the token. If the token cannot fork, push or open the pull request, the fixer writes the error as a
+   comment on the issue. If it cannot remove the label, the error is only in the log of the trigger
+   (`sherlog.sh logs sherlog-trigger`).
+4. Do not set `SHERLOG_ISSUES_AUTHOR`. If it is set, the workflow also runs and one approval gives two pull requests.
+   `SHERLOG_ISSUES_AUTHOR` is a variable of the repository, not of a tenant. Thus all tenants that send issues to the
+   same repository with the same issues account must use the same runner.
+5. Deploy. The deploy stops if the token is empty or the mode is not `live`. It also stops if `sherlog_version` is
+   not a release number of 0.7.2 or later, for example `latest` or `0.7.1`.
+
+To stop it:
+
+1. Close the open pull requests of the fixer. The workflow does not find pull requests from a fork, so a new
+   approval of the same issue gives a second pull request.
+2. Set `sherlog_autofix_runner: github` and deploy. The deploy removes the fixer containers.
+3. Set the repository variable `SHERLOG_ISSUES_AUTHOR`. If it is not set, no runner makes fixes.
+
+Sherlog runs only once on a host: its compose project is always `sherlog`. Thus, if another stack on the same host
+already runs Sherlog, the deploy stops. It stops before it copies the files of this stack or stops or starts its
+containers. This is also true for a force-clean deploy. A stack with Sherlog off does not stop the Sherlog of another
+stack, also in a force-clean deploy. It removes only the Sherlog containers of its own folder (`digit_dir`). The
+deploy compares the folders on disk, so a `digit_dir` that is a symlink is not a different stack.
+
+Two stacks can deploy at the same time. Then the second one finds the Sherlog of the first one when it starts
+Sherlog. On Linux, it waits for a lock before it does this check. Then it does not start Sherlog, shows a warning and
+continues.
+
+If Sherlog does not start (for example, the host cannot pull the images), the deploy shows a warning and does the
+other steps. Then it fails at its end.
 
 ## Sherlog and OpenSRE
 
