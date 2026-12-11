@@ -1,9 +1,9 @@
 # Sherlog
 
-[Sherlog](https://github.com/singhalkarun/sherlog) provides the compose tier's alerting and investigates each
+[Sherlog](https://github.com/egovernments/innovations/tree/master/sherlog) provides the compose tier's alerting and investigates each
 alert. CCRS keeps no alert rules: `local-setup/sherlog/sherlog.yaml` lists the components CCRS runs, and Sherlog
 renders the rules, the Alertmanager routing and the inhibitions for them. How it works, every component and
-option, cost, and what leaves the box: [Sherlog's standard](https://github.com/singhalkarun/sherlog/blob/main/docs/standards.md).
+option, cost, and what leaves the box: [Sherlog's standard](https://github.com/egovernments/innovations/blob/master/sherlog/docs/standards.md).
 
 ## Turning it on for a tenant
 

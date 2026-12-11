@@ -1,5 +1,5 @@
 # Sherlog autofix: turns a Sherlog issue into a draft pull request against master, or into a comment saying why no
-# code change fits. Sherlog (https://github.com/singhalkarun/sherlog) is the automatic root-cause analysis that runs on
+# code change fits. Sherlog (https://github.com/egovernments/innovations/tree/master/sherlog) is the automatic root-cause analysis that runs on
 # the compose tier (docs/operations/monitoring/sherlog.md) and, in live mode, opens one issue per problem here.
 #
 # Setup (the workflow does nothing until all of these are done):

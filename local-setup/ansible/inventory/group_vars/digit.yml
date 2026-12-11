@@ -581,8 +581,8 @@ identity_route_backfill_roots: >-
 # (`bao kv patch <secrets_path> sherlog_model_api_key=...`); the deploy reads them from there first, and only
 # falls back to the empty host_vars below. It stops when Sherlog is on and the model key is empty.
 enable_sherlog: false
-sherlog_image: ghcr.io/singhalkarun/sherlog
-sherlog_version: "0.7.2"
+sherlog_image: ghcr.io/egovernments/sherlog
+sherlog_version: "0.7.3"
 sherlog_mode: shadow
 sherlog_model_api_key: ""          # secret: OpenBao
 sherlog_model_provider: ""          # empty: Sherlog's default (openai); or another key of sherlog_model_providers
