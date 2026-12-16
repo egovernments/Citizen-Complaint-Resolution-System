@@ -1,4 +1,4 @@
-FROM flyway/flyway:9-alpine
+FROM egovio/flyway:11.14.1-postgres
 
 # Create directories for each service's migrations
 WORKDIR /flyway

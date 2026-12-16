@@ -67,7 +67,7 @@ The init container runs the stock `flyway migrate` with this contract
 Run as an init container **before** the app; the app has **no** embedded Flyway.
 
 **Key point:** compose already runs this exact recipe today —
-`local-setup/docker/db-migrations/Dockerfile` is `FROM flyway/flyway:9-alpine` +
+`local-setup/docker/db-migrations/Dockerfile` is `FROM egovio/flyway:11.14.1-postgres` +
 `COPY sql /flyway/sql`. We are making an existing, K8s-identical mechanism faithful,
 not inventing a new one.
 

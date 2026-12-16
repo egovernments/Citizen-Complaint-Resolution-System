@@ -4576,6 +4576,20 @@
         executable: /bin/bash
       changed_when: false
 
+    # db-migrations (docker/db-migrations, the egov-mdms data-fix migrator) is
+    # built on the box for the same reason: `up -d` keeps an image it already
+    # has, so a box that built it once never picks up a new Flyway base or a new
+    # sql/egov-mdms/V*.sql. Rebuilt here before any `up -d` runs it; a cache hit
+    # when nothing changed.
+    - name: "db-migrations — build the image"
+      shell: |
+        set -o pipefail
+        COMPOSE_PROFILES={{ compose_profiles }} docker compose {{ compose_files }} build db-migrations 2>&1 | tee -a {{ compose_progress_file }}
+      args:
+        chdir: "{{ digit_dir }}"
+        executable: /bin/bash
+      changed_when: false
+
     # Upgrade order for the notification stack: the NEW novu-bridge (and its Flyway
     # migrator) before the new pgr-services. A new pgr-services publishes thin events;
     # a bridge from before the thin-event stack cannot resolve them and dead-letters
