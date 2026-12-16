@@ -1,7 +1,10 @@
-# Synced with egovernments/Digit-Core-Private build/maven/Dockerfile, with one
-# deliberate difference: we keep start.sh as the entrypoint so JAVA_OPTS /
-# JAVA_ARGS / JAVA_ENABLE_DEBUG (set by our Helm charts and compose files, e.g.
-# -Dspring.profiles.active=monitoring) keep working.
+# Synced with egovernments/Digit-Core-Private build/maven/Dockerfile, with two
+# deliberate differences:
+# - we keep start.sh as the entrypoint so JAVA_OPTS / JAVA_ARGS /
+#   JAVA_ENABLE_DEBUG (set by our Helm charts and compose files, e.g.
+#   -Dspring.profiles.active=monitoring) keep working;
+# - unit tests still run during the image build (no -DskipTests). No other CI
+#   job runs these services' tests; skipping them here was declined in #2743.
 
 # ──────────────── BUILD STAGE ────────────────
 FROM maven:3.9-eclipse-temurin-17 AS build
@@ -13,7 +16,7 @@ COPY ${WORK_DIR}/pom.xml ./pom.xml
 COPY ${WORK_DIR}/src ./src
 
 # Build the project
-RUN mvn -B -f /app/pom.xml package -DskipTests
+RUN mvn -B -f /app/pom.xml package
 
 # ─────────────── RUNTIME STAGE ───────────────
 # Java4Shell (CVE-2026-114938): distroless java17 (JDK 17.0.18) is unpatched; use Temurin 17 JRE floating on the minor line (auto-patches on rebuild, currently >= 17.0.21.1), keep non-root
