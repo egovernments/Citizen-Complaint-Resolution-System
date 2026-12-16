@@ -44,7 +44,7 @@
     "clean-webpack-plugin": "4.0.0",
     "css-loader": "5.2.6",
     "file-loader": "6.2.0",
-    "http-proxy-middleware": "2.0.10",
+    "http-proxy-middleware": "2.0.12",
     "husky": "7.0.4",
     "lint-staged": "12.3.7",
     "lodash": "4.17.21",
