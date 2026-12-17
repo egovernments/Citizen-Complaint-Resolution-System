@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: egov-user
-          image: localhost:5000/egovio/egov-user:maven-jdk21-92a7895
+          image: localhost:5000/egovio/egov-user:feature-egov-user-jdk21-nonroot-multitenant-601b325
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8107

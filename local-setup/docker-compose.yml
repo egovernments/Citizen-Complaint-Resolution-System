@@ -332,7 +332,7 @@ services:
       - egov-network
 
   egov-user:
-    image: egovio/egov-user:maven-jdk21-92a7895
+    image: egovio/egov-user:feature-egov-user-jdk21-nonroot-multitenant-601b325
     container_name: egov-user
     depends_on:
       pgbouncer:
@@ -950,7 +950,7 @@ services:
   pgr-services-migration:
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-    image: ${PGR_SERVICES_DB_IMAGE:-egovio/pgr-services-db:v2.20}
+    image: ${PGR_SERVICES_DB_IMAGE:-egovio/pgr-services-db:master-1f2fb84}
     container_name: pgr-services-migration
     depends_on:
       postgres-db:
@@ -981,7 +981,7 @@ services:
       - egov-network
 
   pgr-services:
-    image: ${PGR_SERVICES_IMAGE:-egovio/pgr-services:v2.20}
+    image: ${PGR_SERVICES_IMAGE:-egovio/pgr-services:master-1f2fb84}
     container_name: pgr-services
     depends_on:
       pgr-services-migration:
