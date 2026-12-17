@@ -16,7 +16,7 @@ initContainers:
     schemaTable: "egov_user_schema"
     image:
       repository: "egov-user-db"
-      tag: "2.12-87e13fe"
+      tag: "feature-egov-user-jdk21-nonroot-multitenant-601b325"
 
 # Container Configs
 # PARITY / IMAGE NOTE — why this is NOT the stock egov-user tag:
@@ -24,10 +24,13 @@ initContainers:
 #   (a Kenya/India format). Maputo's rule (MDMS common-masters.MobileNumberValidation)
 #   is +258 / numbers starting with 8, so a hardcoded-regex build REJECTS every
 #   valid Maputo number → citizen register/create/provisioning fails.
-#   maven-jdk21-92a7895 (a descendant of the 2.12 merge 87e13fe) carries the
-#   Digit-Core#1044 fixes (MDMS-driven per-tenant mobile validation, tenant-aware
-#   encryption, SafeHtmlValidator/CCRS#771) that were previously only in the
-#   `mobilevalidation-jdk8-4984479` preview build, and runs as non-root (uid 65532).
+#   feature-egov-user-jdk21-nonroot-multitenant-601b325 (Digit-Core-Private
+#   feature/egov-user-jdk21-nonroot-multitenant @ 601b325) carries MDMS-driven
+#   per-tenant mobile validation (MobileNumberValidator + its MDMS rule cache),
+#   tenant-aware encryption/localization (0a5e7f8), CustomSafeHtml (CCRS#771) and
+#   the _updatenovalidate / profile _update NPE fix (601b325); JDK 21, non-root
+#   (uid 65532). It replaces maven-jdk21-92a7895. The egov-user-db migrator moves
+#   to the same tag (initContainers above): keep app and db in lockstep.
 #   PARITY: Compose pins this EXACT image (local-setup/docker-compose.egov-digit.yaml)
 #   — diverging here would make k8s mobile validation behave differently than
 #   Compose. Keep them on the same tag.
@@ -35,7 +38,7 @@ initContainers:
 #   regex (v.mobileKERequired).
 image:
   repository: "egovio/egov-user"
-  tag: "maven-jdk21-92a7895"
+  tag: "feature-egov-user-jdk21-nonroot-multitenant-601b325"
   pullPolicy: "IfNotPresent"
 replicas: "1"
 healthChecks:
