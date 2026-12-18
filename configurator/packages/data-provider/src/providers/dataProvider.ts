@@ -108,6 +108,41 @@ function normalizeRecord(raw: Record<string, unknown>, config: ResourceConfig): 
 }
 
 /**
+ * The jurisdictions to send on an egov-hrms employee update (#2898).
+ *
+ * A revoked jurisdiction is stored inactive, and egov-hrms then leaves it out of
+ * `_search`. Its update handler looks every submitted id up in that same search
+ * result and dereferences the match without a null check, so resending an
+ * already-revoked row fails the whole request with a NullPointerException. The
+ * form can still hold such a row: the update response echoes it, and that
+ * response is what the next edit opens with. It has to stay there: until
+ * egov-persister has applied the revoke, `_search` still lists the row, and HRMS
+ * rejects an update that leaves its id out.
+ *
+ * So a row whose id the server no longer lists is not sent as-is: if it is still
+ * switched off it is dropped (nothing left to revoke), and if the admin restored
+ * it, it goes without its id, which grants the boundary again as a new row.
+ * Rows with no id (new) and rows the server lists are untouched.
+ */
+export function jurisdictionsForUpdate(submitted: unknown, stored: unknown): unknown {
+  if (!Array.isArray(submitted)) return submitted;
+  const storedIds = new Set(
+    (Array.isArray(stored) ? stored : [])
+      .map((j) => (j as Record<string, unknown> | null)?.id)
+      .filter((id) => id != null),
+  );
+  return submitted.flatMap((entry) => {
+    const row = entry as Record<string, unknown> | null;
+    const id = row?.id;
+    if (!row || id == null || storedIds.has(id)) return [entry];
+    if (row.isActive === false) return [];
+    const { id: _staleId, auditDetails: _staleAudit, ...fresh } = row;
+    void _staleId; void _staleAudit;
+    return [fresh];
+  });
+}
+
+/**
  * Collapse records that share a react-admin `id`, keeping the first occurrence.
  *
  * react-admin's contract is one record per id: its query cache, Datagrid row
@@ -1820,7 +1855,14 @@ export function createDigitDataProvider(client: DigitApiClient, tenantId: string
         // re-fetched `base` — the same failure mode `id` is guarded against
         // above — breaks editing (closes #813). Always trust the fresh fetch.
         merged.reActivateEmployee = base.reActivateEmployee ?? false;
+        merged.jurisdictions = jurisdictionsForUpdate(merged.jurisdictions, base.jurisdictions);
         const [employee] = await client.employeeUpdate(targetTenantId, [merged]);
+        // The response echoes the rows just revoked, and they are left in on
+        // purpose. egov-persister applies the update asynchronously, so until it
+        // has, `_search` still lists such a row as active and HRMS rejects a save
+        // that omits its id (ERR_HRMS_UPDATE_JURISDICTION_INCOSISTENT). A form
+        // opened from this response has to send it back, still switched off;
+        // once `_search` stops listing it, jurisdictionsForUpdate drops it (#2898).
         return { data: normalizeRecord(employee, config) };
       }
       if (config.type === 'pgr') {
