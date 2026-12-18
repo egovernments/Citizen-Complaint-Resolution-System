@@ -32,6 +32,24 @@ describe('DigitApiClient', () => {
     assert.equal(info.authToken, 'test-token');
   });
 
+  // egov-user returns no total and reads pageNumber as a row offset, so the walk asks for rows 0, 100, 200 (#2899).
+  it('reads every page of a user search, advancing by rows', async () => {
+    const bodies: { pageSize: number; pageNumber: number; roleCodes?: string[] }[] = [];
+    const total = 230;
+    (client as unknown as { request: (...args: unknown[]) => Promise<unknown> }).request =
+      async (_url: unknown, body: unknown) => {
+        const b = body as { pageSize: number; pageNumber: number };
+        bodies.push(b);
+        const count = Math.max(0, Math.min(b.pageSize, total - b.pageNumber));
+        return { user: Array.from({ length: count }, (_, i) => ({ uuid: `u${b.pageNumber + i}` })) };
+      };
+    const users = await client.userSearchAll('acme', { roleCodes: ['CITIZEN'] });
+    assert.equal(users.length, total);
+    assert.equal(new Set(users.map((u) => u.uuid)).size, total);
+    assert.deepEqual(bodies.map((b) => b.pageNumber), [0, 100, 200]);
+    assert.ok(bodies.every((b) => b.pageSize === 100 && b.roleCodes?.[0] === 'CITIZEN'));
+  });
+
   // egov-hrms drops its tenant filter on a code search unless someone in the tenant has the code as username (#2456).
   it('keeps only the tenant\'s rows (and its cities\') from a code search, reading every page', async () => {
     const urls: string[] = [];

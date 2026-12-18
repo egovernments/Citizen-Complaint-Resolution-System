@@ -247,7 +247,9 @@ export class DigitApiClient {
     const body: Record<string, unknown> = {
       RequestInfo: this.buildRequestInfo(), tenantId,
       pageSize: options?.limit || 100,
-      pageNumber: options?.offset ? Math.floor(options.offset / (options.limit || 100)) : 0,
+      // egov-user reads `pageNumber` as a row offset, not a page index: it keeps the rows ranked
+      // (pageNumber, pageNumber + pageSize]. Dividing by the page size re-read the first page.
+      pageNumber: options?.offset || 0,
     };
     if (options?.userName) body.userName = options.userName;
     if (options?.mobileNumber) body.mobileNumber = options.mobileNumber;
@@ -257,6 +259,17 @@ export class DigitApiClient {
 
     const data = await this.request<{ user?: Record<string, unknown>[] }>(this.endpoint('USER_SEARCH'), body);
     return data.user || [];
+  }
+
+  /**
+   * Every user matching the filters. egov-user returns no total, so one `pageSize: 100` call
+   * listed at most 100 citizens however many the workspace had (#2899).
+   */
+  async userSearchAll(tenantId: string, options?: {
+    userName?: string; mobileNumber?: string; uuid?: string[];
+    roleCodes?: string[]; userType?: string;
+  }): Promise<Record<string, unknown>[]> {
+    return this.collectPages((limit, offset) => this.userSearch(tenantId, { ...options, limit, offset }));
   }
 
   async userCreate(user: Record<string, unknown>, tenantId: string): Promise<Record<string, unknown>> {
