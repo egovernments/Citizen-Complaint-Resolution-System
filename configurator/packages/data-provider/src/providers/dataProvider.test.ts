@@ -1,7 +1,7 @@
 import { describe, it, beforeEach, afterEach, mock } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { DigitApiClient } from '../client/DigitApiClient.js';
-import { createDigitDataProvider, __setMdmsSearchAllLimitsForTesting } from './dataProvider.js';
+import { createDigitDataProvider, jurisdictionsForUpdate, __setMdmsSearchAllLimitsForTesting } from './dataProvider.js';
 
 describe('createDigitDataProvider', () => {
   let client: DigitApiClient;
@@ -722,6 +722,48 @@ describe('createDigitDataProvider', () => {
 
     assert.ok(captured, 'employeeUpdate should have been called');
     assert.equal((captured as { reActivateEmployee: unknown }).reActivateEmployee, false);
+  });
+
+  it('never resends a jurisdiction HRMS has already revoked, and regrants a restored one as new (#2898)', async () => {
+    // egov-hrms drops inactive jurisdictions from _search, then NPEs on any
+    // submitted id it cannot find there. The stored employee lists only J1.
+    mock.method(client, 'employeeSearch', async () => [
+      { id: 42, uuid: 'emp-1', code: 'E1', tenantId: 'ke', reActivateEmployee: false,
+        jurisdictions: [{ id: 'J1', boundary: 'A', isActive: true }] },
+    ]);
+    let captured: Record<string, unknown> | null = null;
+    mock.method(client, 'employeeUpdate', async (_t: string, employees: Record<string, unknown>[]) => {
+      captured = employees[0];
+      return employees;
+    });
+    const dp = createDigitDataProvider(client, 'ke');
+    const { data } = await dp.update('employees', {
+      id: 'emp-1',
+      data: {
+        id: 'emp-1', uuid: 'emp-1', code: 'E1', tenantId: 'ke',
+        jurisdictions: [
+          { id: 'J1', boundary: 'A', isActive: false },                       // revoked now: must be sent
+          { id: 'GONE', boundary: 'B', isActive: false },                     // revoked earlier: dropped
+          { id: 'BACK', boundary: 'C', isActive: true, auditDetails: {} },    // restored: sent as new
+          { boundary: 'D', isActive: true },                                  // new
+        ],
+      },
+      previousData: {} as never,
+    });
+    assert.deepEqual((captured as unknown as { jurisdictions: unknown[] }).jurisdictions, [
+      { id: 'J1', boundary: 'A', isActive: false },
+      { boundary: 'C', isActive: true },
+      { boundary: 'D', isActive: true },
+    ]);
+    // What the next edit opens with matches what _search will return.
+    assert.deepEqual(
+      (data as unknown as { jurisdictions: { boundary: string }[] }).jurisdictions.map((j) => j.boundary),
+      ['C', 'D'],
+    );
+  });
+
+  it('leaves an update that carries no jurisdictions alone (#2898)', () => {
+    assert.equal(jurisdictionsForUpdate(undefined, [{ id: 'J1' }]), undefined);
   });
 
   it('opens and deletes the workspace\'s own employee by code, never a city\'s with the same code (#2456)', async () => {
