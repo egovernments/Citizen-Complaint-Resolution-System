@@ -26,6 +26,19 @@ it('routes edit-form deactivation through both HRMS and BFF removal', async () =
   expect(base.update.mock.calls[0][1].data.isActive).toBe(false);
   expect(removeMember).toHaveBeenCalledWith('acme', 'u');
 });
+it('sends the status and reason picked on the edit form when deactivating (#2897)', async () => {
+  base.getOne.mockResolvedValue({ data: { ...row, employeeStatus: 'EMPLOYED', deactivationDetails: [] } });
+  const picked = [{ reasonForDeactivation: 'ORDERBYCOMMISSIONER', effectiveFrom: 1 }];
+  await provider().update('employees', {
+    id: 'u', data: { ...row, employeeStatus: 'INACTIVE', isActive: false, deactivationDetails: picked }, previousData: row,
+  });
+  const sent = base.update.mock.calls[0][1].data;
+  expect(sent.employeeStatus).toBe('INACTIVE');
+  expect(sent.deactivationDetails).toEqual(picked);
+  expect(sent.isActive).toBe(false);
+  // Identity-owned fields still come from the fresh read.
+  expect(sent.user).toEqual(row.user);
+});
 it('refuses cross-workspace removal before HRMS mutation', async () => {
   base.getOne.mockResolvedValue({ data: { ...row, tenantId: 'other' } });
   await expect(provider().delete('employees', { id: 'u' })).rejects.toThrow('this workspace');

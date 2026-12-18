@@ -35,7 +35,12 @@ export function withIdentityMembers(base: DataProvider, tenantId: string): DataP
       if (params.data.isActive === false) {
         await deactivateAndRemove(
           async () => ({ ...current, tenantId }) as unknown as MemberEmployee,
-          employee => base.update(resource, { ...params, data: { ...params.data, ...employee, user } }),
+          // The form's edits go over the fresh read, not under it: the status and the reason the admin
+          // picked were being replaced by the stored EMPLOYED and a default OTHERS (#2897).
+          employee => base.update(resource, {
+            ...params,
+            data: { ...employee, ...params.data, tenantId, user, isActive: false, reActivateEmployee: false },
+          }),
           apiClient.getAuth().user?.uuid,
         );
         return { data: { ...current, ...params.data, user } };
