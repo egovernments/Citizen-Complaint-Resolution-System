@@ -755,11 +755,48 @@ describe('createDigitDataProvider', () => {
       { boundary: 'C', isActive: true },
       { boundary: 'D', isActive: true },
     ]);
-    // What the next edit opens with matches what _search will return.
+    // The response keeps the row just revoked: the next save may still need its id.
     assert.deepEqual(
       (data as unknown as { jurisdictions: { boundary: string }[] }).jurisdictions.map((j) => j.boundary),
-      ['C', 'D'],
+      ['A', 'C', 'D'],
     );
+  });
+
+  it('keeps sending a just-revoked jurisdiction until HRMS stops listing it (#2898)', async () => {
+    // egov-persister applies an update asynchronously. Until it has, _search
+    // still lists the revoked J1 as active, and HRMS rejects a payload without it.
+    let stored: Record<string, unknown>[] = [
+      { id: 'J1', boundary: 'A', isActive: true },
+      { id: 'J2', boundary: 'B', isActive: true },
+    ];
+    mock.method(client, 'employeeSearch', async () => [
+      { id: 42, uuid: 'emp-1', code: 'E1', tenantId: 'ke', reActivateEmployee: false, jurisdictions: stored },
+    ]);
+    const sent: unknown[] = [];
+    mock.method(client, 'employeeUpdate', async (_t: string, employees: Record<string, unknown>[]) => {
+      sent.push(employees[0].jurisdictions);
+      return employees;
+    });
+    const dp = createDigitDataProvider(client, 'ke');
+    const revoked = [
+      { id: 'J1', boundary: 'A', isActive: false },
+      { id: 'J2', boundary: 'B', isActive: true },
+    ];
+    const save = (jurisdictions: unknown) => dp.update('employees', {
+      id: 'emp-1',
+      data: { id: 'emp-1', uuid: 'emp-1', code: 'E1', tenantId: 'ke', jurisdictions },
+      previousData: {} as never,
+    });
+
+    const first = await save(revoked);
+    // Second save from the form the first response filled, before the persister ran.
+    const second = await save((first.data as unknown as { jurisdictions: unknown }).jurisdictions);
+    assert.deepEqual(sent, [revoked, revoked]);
+
+    // The persister has caught up: J1 is gone from _search, so it is dropped.
+    stored = [{ id: 'J2', boundary: 'B', isActive: true }];
+    await save((second.data as unknown as { jurisdictions: unknown }).jurisdictions);
+    assert.deepEqual(sent[2], [{ id: 'J2', boundary: 'B', isActive: true }]);
   });
 
   it('leaves an update that carries no jurisdictions alone (#2898)', () => {

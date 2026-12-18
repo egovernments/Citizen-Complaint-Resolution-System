@@ -115,7 +115,9 @@ function normalizeRecord(raw: Record<string, unknown>, config: ResourceConfig): 
  * result and dereferences the match without a null check, so resending an
  * already-revoked row fails the whole request with a NullPointerException. The
  * form can still hold such a row: the update response echoes it, and that
- * response is what the next edit opens with.
+ * response is what the next edit opens with. It has to stay there: until
+ * egov-persister has applied the revoke, `_search` still lists the row, and HRMS
+ * rejects an update that leaves its id out.
  *
  * So a row whose id the server no longer lists is not sent as-is: if it is still
  * switched off it is dropped (nothing left to revoke), and if the admin restored
@@ -138,15 +140,6 @@ export function jurisdictionsForUpdate(submitted: unknown, stored: unknown): unk
     void _staleId; void _staleAudit;
     return [fresh];
   });
-}
-
-/** An employee as `_search` would return it: without the jurisdictions an update just revoked. */
-function withoutRevokedJurisdictions(employee: Record<string, unknown>): Record<string, unknown> {
-  if (!Array.isArray(employee.jurisdictions)) return employee;
-  return {
-    ...employee,
-    jurisdictions: employee.jurisdictions.filter((j) => (j as Record<string, unknown> | null)?.isActive !== false),
-  };
 }
 
 /**
@@ -1864,9 +1857,13 @@ export function createDigitDataProvider(client: DigitApiClient, tenantId: string
         merged.reActivateEmployee = base.reActivateEmployee ?? false;
         merged.jurisdictions = jurisdictionsForUpdate(merged.jurisdictions, base.jurisdictions);
         const [employee] = await client.employeeUpdate(targetTenantId, [merged]);
-        // The response echoes the rows just revoked; `_search` will not, and a form
-        // opened from this response would send them back (#2898).
-        return { data: normalizeRecord(withoutRevokedJurisdictions(employee), config) };
+        // The response echoes the rows just revoked, and they are left in on
+        // purpose. egov-persister applies the update asynchronously, so until it
+        // has, `_search` still lists such a row as active and HRMS rejects a save
+        // that omits its id (ERR_HRMS_UPDATE_JURISDICTION_INCOSISTENT). A form
+        // opened from this response has to send it back, still switched off;
+        // once `_search` stops listing it, jurisdictionsForUpdate drops it (#2898).
+        return { data: normalizeRecord(employee, config) };
       }
       if (config.type === 'pgr') {
         const data = params.data as Record<string, unknown>;
