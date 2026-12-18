@@ -7,7 +7,7 @@ vi.mock('@/api/client', () => ({ apiClient: { getAuth: () => ({ user: { uuid: 'a
 vi.mock('@/api/services/hrms', () => ({ hrmsService: { searchEmployees: vi.fn(async () => []) } }));
 vi.mock('@/api/onboarding', () => ({ session: vi.fn(async () => ({ authenticated: true })) }));
 const row = { id: 'u', uuid: 'u', code: 'E1', tenantId: 'acme', isActive: true, user: { id: 1, uuid: 'u', tenantId: 'acme', userName: 'immutable', emailId: 'fresh@example.org' } };
-const base = { getOne: vi.fn(async () => ({ data: row })), update: vi.fn(async (_r, p) => ({ data: p.data })), create: vi.fn(async (_r, p) => ({ data: { ...p.data, uuid: 'u', id: 'u' } })) };
+const base = { getOne: vi.fn(async (): Promise<{ data: Record<string, unknown> }> => ({ data: row })), update: vi.fn(async (_r, p) => ({ data: p.data })), create: vi.fn(async (_r, p) => ({ data: { ...p.data, uuid: 'u', id: 'u' } })) };
 beforeEach(() => { vi.clearAllMocks(); base.getOne.mockResolvedValue({ data: row }); });
 const provider = () => withIdentityMembers(base as unknown as DataProvider, 'acme');
 it('preserves fresh identity identifiers and discards submitted password on edit', async () => {
