@@ -9,9 +9,10 @@ import org.egov.config.utils.CustomException;
 import org.egov.config.web.model.ConfigData;
 import org.egov.config.web.model.ConfigDataCriteria;
 import org.egov.config.web.model.ConfigDataRequest;
-import org.everit.json.schema.Schema;
-import org.everit.json.schema.ValidationException;
-import org.everit.json.schema.loader.SchemaLoader;
+import com.networknt.schema.Error;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,15 @@ public class ConfigDataValidator {
 
     @Value("${mdms.v2.validation.enabled:true}")
     private boolean schemaValidationEnabled;
+
+    /**
+     * The dialect comes from the schema's own {@code $schema}; draft-07 when it has none.
+     * Remote fetching is off: a {@code $ref} or {@code $schema} may only resolve to the bundled
+     * meta-schemas or to the document itself, never to a URL taken from an MDMS record.
+     */
+    private static final SchemaRegistry SCHEMA_REGISTRY = SchemaRegistry.withDefaultDialect(
+            SpecificationVersion.DRAFT_7,
+            builder -> builder.schemaLoader(loader -> loader.fetchRemoteResources(false)));
 
     public JSONObject validateCreate(ConfigDataRequest request) {
         ConfigData entry = request.getConfigData();
@@ -106,20 +116,28 @@ public class ConfigDataValidator {
         }
     }
 
-    private void validateDataAgainstSchema(JsonNode data, JSONObject schemaObject) {
-        try {
-            JSONObject dataObject = new JSONObject(data.toString());
-            Schema schema = SchemaLoader.load(schemaObject);
-            schema.validate(dataObject);
-        } catch (ValidationException e) {
-            Map<String, String> errors = new LinkedHashMap<>();
-            for (ValidationException cause : e.getCausingExceptions()) {
-                errors.put("INVALID_DATA_" + cause.getKeyword().toUpperCase(), cause.getErrorMessage());
-            }
-            if (errors.isEmpty()) {
-                errors.put("INVALID_DATA", e.getErrorMessage());
-            }
-            throw new CustomException(errors);
+    /**
+     * Error codes keep the shape clients already get: a single violation is reported as
+     * {@code INVALID_DATA}, several as one {@code INVALID_DATA_<KEYWORD>} each (a repeated
+     * keyword keeps its last message).
+     */
+    void validateDataAgainstSchema(JsonNode data, JSONObject schemaObject) {
+        Schema schema = SCHEMA_REGISTRY.getSchema(schemaObject.toString());
+        List<Error> violations = schema.validate(data);
+        if (violations.isEmpty()) {
+            return;
         }
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (violations.size() == 1) {
+            errors.put("INVALID_DATA", violations.get(0).getMessage());
+        } else {
+            for (Error violation : violations) {
+                String keyword = violation.getKeyword();
+                String code = keyword == null || keyword.isBlank()
+                        ? "INVALID_DATA" : "INVALID_DATA_" + keyword.toUpperCase(Locale.ROOT);
+                errors.put(code, violation.getMessage());
+            }
+        }
+        throw new CustomException(errors);
     }
 }
