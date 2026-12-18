@@ -39,6 +39,36 @@ it('sends the status and reason picked on the edit form when deactivating (#2897
   // Identity-owned fields still come from the fresh read.
   expect(sent.user).toEqual(row.user);
 });
+it('still saves an edit to an already-inactive employee, without a second deactivation entry (#2897)', async () => {
+  const stored = [{ id: 'd1', reasonForDeactivation: 'OTHERS', effectiveFrom: 1 }];
+  base.getOne.mockResolvedValue({ data: { ...row, isActive: false, employeeStatus: 'EMPLOYED', deactivationDetails: stored } });
+  vi.mocked(removeMember).mockRejectedValueOnce(new Error('SESSION_REQUIRED'));
+  // The form's transform appends a new entry on every save while the status is INACTIVE or RETIRED.
+  const submitted = [...stored, { reasonForDeactivation: 'ORDERBYCOMMISSIONER', effectiveFrom: 2 }];
+  await expect(provider().update('employees', {
+    id: 'u', data: { ...row, employeeStatus: 'RETIRED', isActive: false, deactivationDetails: submitted }, previousData: row,
+  })).rejects.toThrow('membership removal is unfinished');
+  // The failed removal is reported, but the edit was written first.
+  expect(base.update).toHaveBeenCalledTimes(1);
+  const sent = base.update.mock.calls[0][1].data;
+  expect(sent.employeeStatus).toBe('RETIRED');
+  expect(sent.deactivationDetails).toEqual(stored);
+  expect(sent.isActive).toBe(false);
+  expect(sent.user).toEqual(row.user);
+  expect(removeMember).toHaveBeenCalledWith('acme', 'u');
+});
+it('does not let an admin edit their own inactive record into a self-removal', async () => {
+  const self = { ...row, isActive: false, user: { ...row.user, uuid: 'admin' } };
+  base.getOne.mockResolvedValue({ data: self });
+  await expect(provider().update('employees', { id: 'u', data: { ...self, employeeStatus: 'RETIRED' }, previousData: self })).rejects.toThrow('own membership');
+  expect(base.update).not.toHaveBeenCalled(); expect(removeMember).not.toHaveBeenCalled();
+});
+it('delete still skips the HRMS write for an already-inactive employee and only retries removal', async () => {
+  base.getOne.mockResolvedValue({ data: { ...row, isActive: false } });
+  await provider().delete('employees', { id: 'u' });
+  expect(base.update).not.toHaveBeenCalled();
+  expect(removeMember).toHaveBeenCalledWith('acme', 'u');
+});
 it('refuses cross-workspace removal before HRMS mutation', async () => {
   base.getOne.mockResolvedValue({ data: { ...row, tenantId: 'other' } });
   await expect(provider().delete('employees', { id: 'u' })).rejects.toThrow('this workspace');

@@ -82,8 +82,12 @@ export async function createAndLink<T extends MemberEmployee>(input: T, search: 
   return employee;
 }
 
-/** Always re-read before deactivation; retrying a failed removal skips the completed HRMS write. */
-export async function deactivateAndRemove<T extends MemberEmployee>(read: () => Promise<T>, update: (employee: T) => Promise<unknown>, actorUuid?: string): Promise<T> {
+/**
+ * Always re-read before deactivation; retrying a failed removal skips the completed HRMS write.
+ * `saveInactive` is for the edit form, which still has values to save for an employee who is already
+ * inactive: they are written as read, with no new deactivation entry (#2897).
+ */
+export async function deactivateAndRemove<T extends MemberEmployee>(read: () => Promise<T>, update: (employee: T) => Promise<unknown>, actorUuid?: string, saveInactive = false): Promise<T> {
   const employee = await read();
   const uuid = employeeUuid(employee);
   if (actorUuid === uuid) throw new MessageError('members.self_removal', 'You cannot remove your own membership.');
@@ -97,6 +101,8 @@ export async function deactivateAndRemove<T extends MemberEmployee>(read: () => 
         { reasonForDeactivation: 'OTHERS', effectiveFrom: Date.now() },
       ],
     });
+  } else if (saveInactive) {
+    await update(employee);
   }
   try {
     await removeMember(employee.tenantId, uuid);

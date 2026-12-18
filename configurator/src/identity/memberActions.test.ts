@@ -74,6 +74,13 @@ describe('member actions', () => {
     await deactivateAndRemove(async () => row, update);
     expect(update).toHaveBeenCalledTimes(1); expect(removeMember).toHaveBeenCalledTimes(2);
   });
+  it('writes an already-inactive employee as read when the edit form asks, adding no deactivation entry (#2897)', async () => {
+    const row = { ...input, uuid: 'u1', isActive: false, deactivationDetails: [{ id: 'd1' }] };
+    const update = vi.fn();
+    await deactivateAndRemove(async () => row, update, undefined, true);
+    expect(update).toHaveBeenCalledWith(row);
+    expect(removeMember).toHaveBeenCalledWith('acme', 'u1');
+  });
   it('refuses self removal before deactivating HRMS', async () => {
     const update = vi.fn();
     await expect(deactivateAndRemove(async () => ({ ...input, uuid: 'self' }), update, 'self')).rejects.toThrow('own membership');
