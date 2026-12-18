@@ -30,30 +30,6 @@
         <jackson-bom.version>2.21.10</jackson-bom.version>
     </properties>
 
-    <!-- org.everit.json.schema 1.5.1 brings 2016-era transitive libraries with HIGH CVEs.
-         guava and commons-beanutils are pinned here: validating the same schemas and
-         records under everit 1.5.1 gives identical verdicts and messages with these
-         versions as with guava 19 / beanutils 1.9.2.
-         org.json is deliberately NOT pinned: every org.json release after 20160810
-         removed JSONWriter(java.io.Writer), which everit 1.5.1 calls while formatting
-         some validation errors (e.g. a failing "not"), so a newer org.json turns those
-         400s into a NoSuchMethodError (500). Clearing org.json's CVEs needs everit
-         replaced - tracked separately. -->
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>com.google.guava</groupId>
-                <artifactId>guava</artifactId>
-                <version>33.8.0-jre</version>
-            </dependency>
-            <dependency>
-                <groupId>commons-beanutils</groupId>
-                <artifactId>commons-beanutils</artifactId>
-                <version>1.11.0</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-
     <dependencies>
         <!-- Spring Boot Starters -->
         <dependency>
@@ -106,11 +82,21 @@
             <artifactId>jackson-databind</artifactId>
         </dependency>
 
-        <!-- JSON Schema Validation (same as MDMS v2) -->
+        <!-- JSON Schema validation. Replaces org.everit.json.schema 1.5.1, which is in
+             maintenance mode and only works with org.json 20160810 (every later org.json removed
+             JSONWriter(java.io.Writer), which it calls while formatting some errors). networknt
+             validates the Jackson JsonNode directly; 2.x is the Jackson 2 line. -->
         <dependency>
-            <groupId>org.everit.json</groupId>
-            <artifactId>org.everit.json.schema</artifactId>
-            <version>1.5.1</version>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>2.0.8</version>
+        </dependency>
+        <!-- Used directly (schema handling in MdmsV2Client, UniqueIdentifierUtil, ...);
+             previously only on the classpath through everit. -->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20261213</version>
         </dependency>
 
         <!-- eGov Tracer - REMOVED: Not needed without enc-client -->
