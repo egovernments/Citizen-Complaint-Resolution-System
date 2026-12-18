@@ -85,12 +85,14 @@ export async function createAndLink<T extends MemberEmployee>(input: T, search: 
 /**
  * Always re-read before deactivation; retrying a failed removal skips the completed HRMS write.
  * `saveInactive` is for the edit form, which still has values to save for an employee who is already
- * inactive: they are written as read, with no new deactivation entry (#2897).
+ * inactive: they are written as read, with no new deactivation entry (#2897). If HRMS refuses that
+ * write, removal is still retried and the refusal is thrown afterwards.
  */
 export async function deactivateAndRemove<T extends MemberEmployee>(read: () => Promise<T>, update: (employee: T) => Promise<unknown>, actorUuid?: string, saveInactive = false): Promise<T> {
   const employee = await read();
   const uuid = employeeUuid(employee);
   if (actorUuid === uuid) throw new MessageError('members.self_removal', 'You cannot remove your own membership.');
+  let saveError: { error: unknown } | undefined;
   if (employee.isActive !== false) {
     const user = { ...employee.user };
     delete user.password;
@@ -102,16 +104,24 @@ export async function deactivateAndRemove<T extends MemberEmployee>(read: () => 
       ],
     });
   } else if (saveInactive) {
-    await update(employee);
+    // egov-hrms refuses any write to an employee deactivated on an earlier day. The removal below must
+    // still be retried, as it was before the edit form's values were sent here; the refusal is reported after.
+    try {
+      await update(employee);
+    } catch (error) {
+      saveError = { error };
+    }
   }
   try {
     await removeMember(employee.tenantId, uuid);
   } catch (error) {
+    if (saveError) throw saveError.error;
     throw new MessageError(
       'members.removal_unfinished',
       'Employee is inactive in HRMS; membership removal is unfinished. Retry removal. %{reason}',
       { reason: error instanceof Error ? error.message : '' },
     );
   }
+  if (saveError) throw saveError.error;
   return employee;
 }
