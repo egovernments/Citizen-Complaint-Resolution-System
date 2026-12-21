@@ -57,6 +57,21 @@ it('still saves an edit to an already-inactive employee, without a second deacti
   expect(sent.user).toEqual(row.user);
   expect(removeMember).toHaveBeenCalledWith('acme', 'u');
 });
+it('keeps a legacy inactive employee without deactivation history inactive on rename (#2897)', async () => {
+  const inactive = { ...row, isActive: false, employeeStatus: 'INACTIVE', deactivationDetails: null };
+  base.getOne.mockResolvedValue({ data: inactive });
+  await provider().update('employees', {
+    id: 'u', previousData: inactive,
+    data: {
+      ...inactive, user: { ...row.user, name: 'Renamed' },
+      deactivationDetails: [{ reasonForDeactivation: 'OTHERS', effectiveFrom: 2 }],
+    },
+  });
+  expect(base.update.mock.calls[0][1].data).toMatchObject({
+    isActive: false, reActivateEmployee: false, user: { name: 'Renamed' }, deactivationDetails: [],
+  });
+  expect(removeMember).toHaveBeenCalledWith('acme', 'u');
+});
 it('does not let an admin edit their own inactive record into a self-removal', async () => {
   const self = { ...row, isActive: false, user: { ...row.user, uuid: 'admin' } };
   base.getOne.mockResolvedValue({ data: self });

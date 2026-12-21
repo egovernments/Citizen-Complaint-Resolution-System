@@ -1097,6 +1097,7 @@
 {"code": "app.onboarding.members.invite_unfinished", "message": "कर्मचारी %{code} HRMS में मौजूद है; आमंत्रण अधूरा है। उसी कोड और ईमेल के साथ पुनः प्रयास करें। %{reason}", "module": "configurator-ui", "locale": "hi_IN"},
 {"code": "app.onboarding.members.no_account_id", "message": "HRMS ने कर्मचारी खाते का पहचानकर्ता नहीं लौटाया। पृष्ठ फिर से लोड करें और पुनः प्रयास करें।", "module": "configurator-ui", "locale": "hi_IN"},
 {"code": "app.onboarding.members.removal_unfinished", "message": "कर्मचारी HRMS में निष्क्रिय है; सदस्यता हटाना अधूरा है। हटाने का पुनः प्रयास करें। %{reason}", "module": "configurator-ui", "locale": "hi_IN"},
+{"code": "app.onboarding.members.removed_edit_failed", "message": "कार्यक्षेत्र की सदस्यता हटा दी गई है, लेकिन HRMS बदलाव सहेज नहीं सका। %{reason}", "module": "configurator-ui", "locale": "hi_IN"},
 {"code": "app.onboarding.members.self_removal", "message": "आप अपनी स्वयं की सदस्यता नहीं हटा सकते।", "module": "configurator-ui", "locale": "hi_IN"},
 {"code": "app.onboarding.members.signin_ended", "message": "आपका साइन-इन समाप्त हो गया है, इसलिए किसी को नहीं जोड़ा गया। साइन आउट करें, फिर से साइन इन करें और उन्हें फिर से जोड़ें।", "module": "configurator-ui", "locale": "hi_IN"},
 {"code": "app.onboarding.probe.check_again", "message": "फिर से जाँचें", "module": "configurator-ui", "locale": "hi_IN"},

@@ -1097,6 +1097,7 @@
 {"code": "app.onboarding.members.invite_unfinished", "message": "L’employé %{code} existe dans HRMS ; l’invitation n’est pas terminée. Réessayez avec le même code et la même adresse e-mail. %{reason}", "module": "configurator-ui", "locale": "fr_FR"},
 {"code": "app.onboarding.members.no_account_id", "message": "HRMS n’a pas renvoyé l’identifiant du compte de l’employé. Rechargez et réessayez.", "module": "configurator-ui", "locale": "fr_FR"},
 {"code": "app.onboarding.members.removal_unfinished", "message": "L’employé est inactif dans HRMS ; le retrait de son appartenance n’est pas terminé. Relancez le retrait. %{reason}", "module": "configurator-ui", "locale": "fr_FR"},
+{"code": "app.onboarding.members.removed_edit_failed", "message": "L’employé a été retiré de l’espace de travail, mais HRMS n’a pas pu enregistrer la modification. %{reason}", "module": "configurator-ui", "locale": "fr_FR"},
 {"code": "app.onboarding.members.self_removal", "message": "Vous ne pouvez pas retirer votre propre appartenance.", "module": "configurator-ui", "locale": "fr_FR"},
 {"code": "app.onboarding.members.signin_ended", "message": "Votre session a expiré : personne n’a été ajouté. Déconnectez-vous, reconnectez-vous et ajoutez-les à nouveau.", "module": "configurator-ui", "locale": "fr_FR"},
 {"code": "app.onboarding.probe.check_again", "message": "Vérifier à nouveau", "module": "configurator-ui", "locale": "fr_FR"},

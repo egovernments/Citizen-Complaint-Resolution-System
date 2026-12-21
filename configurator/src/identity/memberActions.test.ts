@@ -85,14 +85,17 @@ describe('member actions', () => {
     // egov-hrms refuses any write to an employee whose deactivation entry is dated before today.
     const row = { ...input, uuid: 'u1', isActive: false, deactivationDetails: [{ id: 'd1' }] };
     const update = vi.fn(async () => { throw new Error('effective date should be current date only'); });
-    await expect(deactivateAndRemove(async () => row, update, undefined, true)).rejects.toThrow('current date only');
+    await expect(deactivateAndRemove(async () => row, update, undefined, true)).rejects.toThrow(
+      'Workspace membership was removed, but HRMS could not save the edit. effective date should be current date only',
+    );
     expect(removeMember).toHaveBeenCalledWith('acme', 'u1');
   });
   it('reports the refused edit, not the removal, when both fail for an already-inactive employee (#2897)', async () => {
     const row = { ...input, uuid: 'u1', isActive: false };
     vi.mocked(removeMember).mockRejectedValueOnce(new Error('BFF down'));
-    const update = vi.fn(async () => { throw new Error('current date only'); });
-    await expect(deactivateAndRemove(async () => row, update, undefined, true)).rejects.toThrow('current date only');
+    const refusal = new Error('current date only');
+    const update = vi.fn(async () => { throw refusal; });
+    await expect(deactivateAndRemove(async () => row, update, undefined, true)).rejects.toBe(refusal);
     expect(removeMember).toHaveBeenCalledTimes(1);
   });
   it('refuses self removal before deactivating HRMS', async () => {

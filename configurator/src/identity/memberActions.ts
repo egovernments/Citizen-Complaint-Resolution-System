@@ -86,7 +86,7 @@ export async function createAndLink<T extends MemberEmployee>(input: T, search: 
  * Always re-read before deactivation; retrying a failed removal skips the completed HRMS write.
  * `saveInactive` is for the edit form, which still has values to save for an employee who is already
  * inactive: they are written as read, with no new deactivation entry (#2897). If HRMS refuses that
- * write, removal is still retried and the refusal is thrown afterwards.
+ * write, removal is still retried and the admin is told which part succeeded.
  */
 export async function deactivateAndRemove<T extends MemberEmployee>(read: () => Promise<T>, update: (employee: T) => Promise<unknown>, actorUuid?: string, saveInactive = false): Promise<T> {
   const employee = await read();
@@ -122,6 +122,12 @@ export async function deactivateAndRemove<T extends MemberEmployee>(read: () => 
       { reason: error instanceof Error ? error.message : '' },
     );
   }
-  if (saveError) throw saveError.error;
+  if (saveError) {
+    throw new MessageError(
+      'members.removed_edit_failed',
+      'Workspace membership was removed, but HRMS could not save the edit. %{reason}',
+      { reason: saveError.error instanceof Error ? saveError.error.message : '' },
+    );
+  }
   return employee;
 }

@@ -1097,6 +1097,7 @@
 {"code": "app.onboarding.members.invite_unfinished", "message": "O funcionário %{code} existe no HRMS; o convite não foi concluído. Tente novamente com o mesmo código e e-mail. %{reason}", "module": "configurator-ui", "locale": "pt_BR"},
 {"code": "app.onboarding.members.no_account_id", "message": "O HRMS não retornou o identificador da conta do funcionário. Recarregue e tente novamente.", "module": "configurator-ui", "locale": "pt_BR"},
 {"code": "app.onboarding.members.removal_unfinished", "message": "O funcionário está inativo no HRMS; a remoção da associação não foi concluída. Tente remover novamente. %{reason}", "module": "configurator-ui", "locale": "pt_BR"},
+{"code": "app.onboarding.members.removed_edit_failed", "message": "O funcionário foi removido do espaço de trabalho, mas o HRMS não conseguiu salvar a alteração. %{reason}", "module": "configurator-ui", "locale": "pt_BR"},
 {"code": "app.onboarding.members.self_removal", "message": "Você não pode remover sua própria associação.", "module": "configurator-ui", "locale": "pt_BR"},
 {"code": "app.onboarding.members.signin_ended", "message": "Sua sessão terminou, então ninguém foi adicionado. Saia, faça login novamente e adicione as pessoas outra vez.", "module": "configurator-ui", "locale": "pt_BR"},
 {"code": "app.onboarding.probe.check_again", "message": "Verificar novamente", "module": "configurator-ui", "locale": "pt_BR"},
