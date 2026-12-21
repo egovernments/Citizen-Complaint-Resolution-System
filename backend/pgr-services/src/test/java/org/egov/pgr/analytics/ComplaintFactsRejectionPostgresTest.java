@@ -82,11 +82,14 @@ public class ComplaintFactsRejectionPostgresTest {
                 step("REOPEN", "PENDINGFORASSIGNMENT", 2), step("REJECT", "REJECTED", 7)));
         c.put("resolved-reopened", List.of(APPLY, step("ASSIGN", "PENDINGATLME", 1),
                 step("RESOLVE", "RESOLVED", 2), step("REOPEN", "PENDINGFORASSIGNMENT", 3)));
+        c.put("resolved-reopened-rejected", List.of(APPLY, step("ASSIGN", "PENDINGATLME", 1),
+                step("RESOLVE", "RESOLVED", 2), step("REOPEN", "PENDINGFORASSIGNMENT", 3),
+                step("REJECT", "REJECTED", 7)));
         c.put("cancelled", List.of(APPLY, step("CANCEL", "CANCELLED", 1)));
         return c;
     }
 
-    private static final List<String> STANDING_REJECTIONS =
+    private static final List<String> NEWLY_RESOLVED =
             List.of("rejected-on-time", "rejected-late", "rejected-commented-rated", "rejected-reopened-rejected");
 
     @Test
@@ -117,7 +120,7 @@ public class ComplaintFactsRejectionPostgresTest {
                 assertResolved(after, "rejected-late", 6, true);          // 6h against a 4h SLA
                 assertResolved(after, "rejected-commented-rated", 1, false);   // not the comment (5h) or rating (6h)
                 assertResolved(after, "rejected-reopened-rejected", 7, true);  // the rejection that stands
-                for (String id : STANDING_REJECTIONS) {
+                for (String id : NEWLY_RESOLVED) {
                     assertEquals(false, before.get(id).get("is_resolved"), id + " was not resolved before");
                     assertEquals(false, after.get(id).get("is_open"), id + " is closed");
                 }
@@ -132,18 +135,25 @@ public class ComplaintFactsRejectionPostgresTest {
                 // Resolution keeps its old meaning, including after an overturned rejection.
                 assertResolved(after, "resolved", 2, false);
                 assertResolved(after, "rejected-reopened-resolved", 9, true);
+                // An earlier resolution survives a reopen. A later rejection closes the complaint
+                // but does not replace the 2h resolution with a 7h SLA breach (#2878).
+                assertEquals(true, after.get("resolved-reopened").get("is_open"));
+                assertEquals(true, after.get("resolved-reopened").get("is_resolved"));
+                assertResolved(after, "resolved-reopened-rejected", 2, false);
+                assertEquals(false, after.get("resolved-reopened-rejected").get("is_open"));
+                assertEquals("REJECTED", after.get("resolved-reopened-rejected").get("application_status"));
                 assertEquals(false, after.get("cancelled").get("is_resolved"), "cancelled is still not resolved");
 
-                // Every complaint that is not sitting in a rejected status is exactly as it was.
+                // Only rejections without an earlier resolution change.
                 for (String id : COMPLAINTS.keySet()) {
-                    if (!STANDING_REJECTIONS.contains(id)) {
+                    if (!NEWLY_RESOLVED.contains(id)) {
                         assertEquals(before.get(id), after.get(id), id + " must not change");
                     }
                 }
 
                 // The count the Resolved KPIs filter on: closed and resolved.
-                assertEquals(2L, resolvedCount(before), "resolved + rejected-reopened-resolved");
-                assertEquals(6L, resolvedCount(after), "the same two plus the four standing rejections");
+                assertEquals(3L, resolvedCount(before), "three closed complaints with a resolution");
+                assertEquals(7L, resolvedCount(after), "the same three plus four newly counted rejections");
             } finally {
                 sql.execute("DROP SCHEMA " + schema + " CASCADE");
             }

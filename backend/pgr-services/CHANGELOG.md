@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## Unreleased
+
+### Dashboard analytics (#2878)
+- The employee and public dashboards count rejected complaints as resolved. A reopened rejection stops counting until the complaint is closed again. An earlier resolution still sets the resolution time, even after a reopen and a later rejection.
+- The complaint search response still calculates its resolved count and average resolution time using only `CLOSEDAFTERRESOLUTION`. These figures can differ from the dashboard for the same tenant.
+- Migration `V20261218000000` rebuilds `complaint_facts` while holding an exclusive lock. Dashboard reads can block during the rebuild. Schedule it outside peak hours on larger databases.
+
 ## 3.0.0 - 2026-04-16
 
 ### Features
