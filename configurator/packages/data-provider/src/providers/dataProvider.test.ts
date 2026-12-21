@@ -799,6 +799,17 @@ describe('createDigitDataProvider', () => {
     assert.deepEqual(sent[2], [{ id: 'J2', boundary: 'B', isActive: true }]);
   });
 
+  it('preserves jurisdiction IDs when the fresh search omits the list, unlike an empty list (#2898)', () => {
+    const submitted = [
+      { id: 'J1', boundary: 'A', isActive: true },
+      { id: 'J2', boundary: 'B', isActive: false },
+    ];
+    for (const missing of [undefined, null]) {
+      assert.deepEqual(jurisdictionsForUpdate(submitted, missing), submitted);
+    }
+    assert.deepEqual(jurisdictionsForUpdate(submitted, []), [{ boundary: 'A', isActive: true }]);
+  });
+
   it('leaves an update that carries no jurisdictions alone (#2898)', () => {
     assert.equal(jurisdictionsForUpdate(undefined, [{ id: 'J1' }]), undefined);
   });

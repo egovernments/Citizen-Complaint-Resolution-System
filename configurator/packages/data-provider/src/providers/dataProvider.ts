@@ -125,9 +125,10 @@ function normalizeRecord(raw: Record<string, unknown>, config: ResourceConfig): 
  * Rows with no id (new) and rows the server lists are untouched.
  */
 export function jurisdictionsForUpdate(submitted: unknown, stored: unknown): unknown {
-  if (!Array.isArray(submitted)) return submitted;
+  // A missing list is not evidence of revocation. Only a returned array can tell us which IDs are stale.
+  if (!Array.isArray(submitted) || !Array.isArray(stored)) return submitted;
   const storedIds = new Set(
-    (Array.isArray(stored) ? stored : [])
+    stored
       .map((j) => (j as Record<string, unknown> | null)?.id)
       .filter((id) => id != null),
   );
