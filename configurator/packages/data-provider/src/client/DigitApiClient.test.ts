@@ -32,7 +32,7 @@ describe('DigitApiClient', () => {
     assert.equal(info.authToken, 'test-token');
   });
 
-  // egov-user returns no total and reads pageNumber as a row offset, so the walk asks for rows 0, 100, 200 (#2899).
+  // egov-user returns no total. Only the empty page proves the search is complete (#2899).
   it('reads every page of a user search, advancing by rows', async () => {
     const bodies: { pageSize: number; pageNumber: number; roleCodes?: string[] }[] = [];
     const total = 230;
@@ -46,8 +46,30 @@ describe('DigitApiClient', () => {
     const users = await client.userSearchAll('acme', { roleCodes: ['CITIZEN'] });
     assert.equal(users.length, total);
     assert.equal(new Set(users.map((u) => u.uuid)).size, total);
-    assert.deepEqual(bodies.map((b) => b.pageNumber), [0, 100, 200]);
+    assert.deepEqual(bodies.map((b) => b.pageNumber), [0, 100, 200, 230]);
     assert.ok(bodies.every((b) => b.pageSize === 100 && b.roleCodes?.[0] === 'CITIZEN'));
+  });
+
+  it('follows the actual page length when the gateway caps users below the requested size (#2899)', async () => {
+    const all = Array.from({ length: 230 }, (_, i) => ({ uuid: `u${i}` }));
+    const offsets: number[] = [];
+    client.userSearch = async (tenant, { offset = 0, roleCodes } = {}) => {
+      assert.equal(tenant, 'acme');
+      assert.deepEqual(roleCodes, ['CITIZEN']);
+      offsets.push(offset);
+      return all.slice(offset, offset + 10);
+    };
+    assert.deepEqual(await client.userSearchAll('acme', { roleCodes: ['CITIZEN'] }), all);
+    assert.deepEqual(offsets, Array.from({ length: 24 }, (_, i) => i * 10));
+  });
+
+  it('allows exactly 20,000 users even at ten per page and refuses a partial total above that (#2899)', async () => {
+    let total = 20_000;
+    client.userSearch = async (_tenant, { offset = 0 } = {}) =>
+      Array.from({ length: Math.min(10, total - offset) }, (_, i) => ({ uuid: `u${offset + i}` }));
+    assert.equal((await client.userSearchAll('acme')).length, total);
+    total++;
+    await assert.rejects(client.userSearchAll('acme'), /20000 rows/);
   });
 
   // egov-hrms drops its tenant filter on a code search unless someone in the tenant has the code as username (#2456).

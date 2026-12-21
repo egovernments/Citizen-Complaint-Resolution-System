@@ -269,7 +269,19 @@ export class DigitApiClient {
     userName?: string; mobileNumber?: string; uuid?: string[];
     roleCodes?: string[]; userType?: string;
   }): Promise<Record<string, unknown>[]> {
-    return this.collectPages((limit, offset) => this.userSearch(tenantId, { ...options, limit, offset }));
+    // The DIGIT gateway can cap a page below the requested size. Unlike MDMS,
+    // a short page gives us the next offset, but doesn't tell us we're done.
+    const limit = DigitApiClient.SEARCH_PAGE_SIZE;
+    const maxRows = limit * DigitApiClient.SEARCH_MAX_PAGES;
+    const users: Record<string, unknown>[] = [];
+    for (;;) {
+      const page = await this.userSearch(tenantId, { ...options, limit, offset: users.length });
+      if (page.length === 0) return users;
+      if (users.length + page.length > maxRows) {
+        throw new Error(`User search exceeds ${maxRows} rows; refusing to report a partial total`);
+      }
+      users.push(...page);
+    }
   }
 
   async userCreate(user: Record<string, unknown>, tenantId: string): Promise<Record<string, unknown>> {
