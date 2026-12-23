@@ -359,7 +359,7 @@ services:
     restart: "no"
 
   egov-user:
-    image: egovio/egov-user:maven-jdk21-92a7895
+    image: egovio/egov-user:feature-egov-user-jdk21-nonroot-multitenant-601b325
     container_name: egov-user
     depends_on:
       pgbouncer:
@@ -1117,7 +1117,7 @@ services:
   # PGR Services (Public Grievance Redressal)
   # ===========================================================================
   pgr-services:
-    image: ${PGR_SERVICES_IMAGE:-egovio/pgr-services:v2.20}
+    image: ${PGR_SERVICES_IMAGE:-egovio/pgr-services:master-1f2fb84}
     container_name: pgr-services
     depends_on:
       pgbouncer:

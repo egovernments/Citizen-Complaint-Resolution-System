@@ -17,12 +17,12 @@ initContainers:
     schemaTable: "digit_config_service_schema"
     image:
       repository: "digit-config-service-db"
-      tag: "v2.20"
+      tag: "master-1f2fb84"
 
 # Container Configs
 image:
   repository: "digit-config-service"
-  tag: "v2.20"
+  tag: "master-1f2fb84"
 replicas: "1"
 httpPort: 8080
 appType: "java-spring"

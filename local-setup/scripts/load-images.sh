@@ -24,7 +24,7 @@ IMAGES=(
   "egovio/mdms-v2:v2.9.4-6a8fbc0"
   "egovio/egov-enc-service:maven-jdk21-92a7895"
   "egovio/egov-idgen:v2.9.4-6a8fbc0"
-  "egovio/egov-user:maven-jdk21-92a7895"
+  "egovio/egov-user:feature-egov-user-jdk21-nonroot-multitenant-601b325"
   "egovio/egov-workflow-v2:v2.9.4-6a8fbc0"
   "egovio/egov-localization:v2.9.4-6a8fbc0"
   "egovio/boundary-service:v2.9.4-6a8fbc0"
@@ -36,7 +36,7 @@ IMAGES=(
   "egovio/egov-url-shortening:v2.9.4-6a8fbc0"
 
   # App Services
-  "egovio/pgr-services:2.12.1-7a38661"
+  "egovio/pgr-services:master-1f2fb84"
   "egovio/digit-ui:dev-ff0db90"
 )
 

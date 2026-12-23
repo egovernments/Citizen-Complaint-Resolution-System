@@ -20,12 +20,12 @@ initContainers:
     schemaTable: "xstate_chatbot_schema"
     image:
       repository: "xstate-chatbot-db"
-      tag: "v2.20"
+      tag: "master-1f2fb84"
 
 # Container Configs
 image:
   repository: "xstate-chatbot"
-  tag: "v2.20"
+  tag: "master-1f2fb84"
 # Must stay 1. Conversation state is a read-modify-write on one row per
 # citizen, serialised only within a process (session/persist-queue.js) and
 # written last-writer-wins (session/repo/postgres-repo.js updateState).
