@@ -10,6 +10,7 @@ import { generateColumns, getRefMap, generateFilterElements, applyDescriptorList
 import { useMastersCapability } from '@/hooks/useMastersCapability';
 import { ReadOnlyResourceNotice } from './ReadOnlyResourceNotice';
 import { getDescriptor, type SchemaDescriptor } from './schemaDescriptors';
+import { KEYLESS_CARTO_NOTE, resolveTileUrl } from './themeEditor/mapConfigRules';
 
 export function MdmsResourcePage() {
   const resource = useResourceContext() ?? '';
@@ -44,6 +45,7 @@ export function MdmsResourcePage() {
     <>
       <ReadOnlyResourceNotice resource={resource} />
       <DigitList title={<ResourceLabel resource={resource} />} subtitle={subtitle} filters={filterElements} hasCreate={canEditResource(resource)}>
+        {resource === 'map-config' && <MapThemeWarning />}
         {schemaColumns ? (
           <DigitDatagrid columns={schemaColumns} rowClick="show" />
         ) : (
@@ -51,6 +53,17 @@ export function MdmsResourcePage() {
         )}
       </DigitList>
     </>
+  );
+}
+
+// The list can change the theme inline without opening MapConfigEditor (#2896).
+function MapThemeWarning() {
+  const { data } = useListContext();
+  if (!data?.some(row => resolveTileUrl(row.baseMapTheme, row.tileUrl).keylessCarto)) return null;
+  return (
+    <p role="status" className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      {KEYLESS_CARTO_NOTE}
+    </p>
   );
 }
 
