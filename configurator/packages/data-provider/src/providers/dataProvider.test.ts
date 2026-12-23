@@ -684,6 +684,20 @@ describe('createDigitDataProvider', () => {
     assert.equal(byRole.mock.callCount(), 0);
   });
 
+  it('lists and counts every citizen, not just the first page of 100 (#2899)', async () => {
+    const all = Array.from({ length: 230 }, (_, i) => ({ uuid: `u${String(i).padStart(3, '0')}`, userName: `c${i}` }));
+    mock.method(client, 'userSearch', async (_t: string, o?: { limit?: number; offset?: number; roleCodes?: string[] }) => {
+      assert.deepEqual(o?.roleCodes, ['CITIZEN']);
+      return all.slice(o?.offset ?? 0, (o?.offset ?? 0) + (o?.limit ?? 100));
+    });
+    const dp = createDigitDataProvider(client, 'pg');
+    const { data, total } = await dp.getList('users', {
+      pagination: { page: 3, perPage: 100 }, sort: { field: 'id', order: 'ASC' }, filter: {},
+    });
+    assert.equal(total, 230);
+    assert.equal(data.length, 30);
+  });
+
   it('does not let a stale reActivateEmployee in the form payload override the fresh fetch (closes #813)', async () => {
     // EmployeeEdit.tsx has no input bound to reActivateEmployee, so any value
     // present in the submitted form data is a stale leftover from whatever

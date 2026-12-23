@@ -984,7 +984,7 @@ async function localizationGetList(client: DigitApiClient, config: ResourceConfi
 }
 
 async function userGetList(client: DigitApiClient, config: ResourceConfig, tenantId: string, filter?: Record<string, unknown>): Promise<RaRecord[]> {
-  const opts: { userName?: string; mobileNumber?: string; uuid?: string[]; roleCodes?: string[]; userType?: string; limit: number } = { limit: 100 };
+  const opts: { userName?: string; mobileNumber?: string; uuid?: string[]; roleCodes?: string[]; userType?: string } = {};
   // `q` is a single-input "quick search". Digits (optionally +/0-prefixed, with spaces or
   // dashes) route to mobileNumber; anything else routes to userName. Explicit field
   // filters below can still override if both are present.
@@ -1002,7 +1002,8 @@ async function userGetList(client: DigitApiClient, config: ResourceConfig, tenan
   if (!opts.userName && !opts.mobileNumber && !opts.userType && !opts.roleCodes && !opts.uuid) {
     opts.roleCodes = ['CITIZEN'];
   }
-  const users = await client.userSearch(tenantId, opts);
+  // Every page, not the first 100: the list, its count and its search all work on this set (#2899).
+  const users = await client.userSearchAll(tenantId, opts);
   return users.map((u) => normalizeRecord(u, config));
 }
 
