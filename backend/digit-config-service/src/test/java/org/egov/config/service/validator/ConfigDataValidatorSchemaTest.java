@@ -11,6 +11,9 @@ import java.net.InetSocketAddress;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -44,7 +47,7 @@ class ConfigDataValidatorSchemaTest {
     private final ConfigDataValidator validator = new ConfigDataValidator(null, null);
 
     private void validate(String schema, String data) throws Exception {
-        validator.validateDataAgainstSchema(MAPPER.readTree(data), new JSONObject(schema));
+        validator.validateDataAgainstSchema(MAPPER.readTree(data), new JSONObject(schema), "test.Schema");
     }
 
     private Map<String, String> errors(String schema, String data) {
@@ -109,10 +112,82 @@ class ConfigDataValidatorSchemaTest {
         try {
             String schema = "{\"type\": \"object\", \"properties\": {\"code\": {\"$ref\": \"http://127.0.0.1:"
                     + server.getAddress().getPort() + "/remote.json\"}}}";
-            assertThrows(RuntimeException.class, () -> validate(schema, "{\"code\": 1}"));
+            assertInvalidSchema(schema);
             assertEquals(0, hits.get(), "the validator fetched a remote $ref");
         } finally {
             server.stop(0);
         }
+    }
+
+    /** A schema the validator cannot use is a 400 naming the schemaCode, never the library's message. */
+    private void assertInvalidSchema(String schema) {
+        Map<String, String> errors = errors(schema, "{\"code\": 1}");
+        assertEquals(java.util.Set.of("INVALID_SCHEMA"), errors.keySet());
+        String message = errors.get("INVALID_SCHEMA");
+        assertTrue(message.contains("schemaCode=test.Schema"), message);
+        assertFalse(message.contains("spring") || message.contains("server.") || message.contains("://"), message);
+    }
+
+    /**
+     * The library always consults the class path, so these must be refused by the allow-list:
+     * loaded, classpath-probe.json ({"type": "string"}) would make {"code": 1} an INVALID_DATA.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "classpath:classpath-probe.json",
+            "resource:classpath-probe.json",
+            "classpath://classpath-probe.json",
+            "https://json-schema.org/classpath-probe.json",
+            "http://json-schema.org/classpath-probe.json#",
+            "https://json-schema.org/draft-07/../classpath-probe.json",
+            "file:///etc/hostname"})
+    void localResourcesAreNeverLoaded(String ref) {
+        assertInvalidSchema("{\"type\": \"object\", \"properties\": {\"code\": {\"$ref\": \"" + ref + "\"}}}");
+    }
+
+    @Test
+    void unknownDialectIsAnInvalidSchema() {
+        assertInvalidSchema("{\"$schema\": \"http://example.org/my-dialect#\", \"type\": \"object\"}");
+    }
+
+    @Test
+    void draft4SyntaxReadAsDraft7IsAnInvalidSchema() {
+        assertInvalidSchema("{\"type\": \"object\", \"properties\": {\"code\": "
+                + "{\"type\": \"number\", \"minimum\": 0, \"exclusiveMinimum\": true}}}");
+    }
+
+    /** Explicit meta-schema IRIs, the form every shipped MDMS schema uses, still load. */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "http://json-schema.org/draft-07/schema#",
+            "http://json-schema.org/draft-07/schema",
+            "https://json-schema.org/draft-07/schema",
+            "http://json-schema.org/draft-04/schema#",
+            "https://json-schema.org/draft/2020-12/schema"})
+    void bundledDialectsLoad(String dialect) {
+        assertDoesNotThrow(() -> validate("{\"$schema\": \"" + dialect + "\", \"type\": \"object\"}", "{}"));
+    }
+
+    @Test
+    void localDefinitionsStillResolve() {
+        String schema = """
+                {"$schema": "http://json-schema.org/draft-07/schema#",
+                 "definitions": {"code": {"type": "string"}},
+                 "type": "object", "properties": {"code": {"$ref": "#/definitions/code"}}}""";
+        assertDoesNotThrow(() -> validate(schema, "{\"code\": \"a\"}"));
+        assertEquals(java.util.Set.of("INVALID_DATA"), errors(schema, "{\"code\": 1}").keySet());
+    }
+
+    /**
+     * Draft-07 behaviour clients now get (everit 1.5.1 validated as draft-4): {@code const} is
+     * enforced, as identity.invitationPolicy relies on.
+     */
+    @Test
+    void draft7ConstIsEnforced() {
+        String schema = """
+                {"$schema": "http://json-schema.org/draft-07/schema#", "type": "object",
+                 "properties": {"id": {"type": "string", "const": "default"}}}""";
+        assertDoesNotThrow(() -> validate(schema, "{\"id\": \"default\"}"));
+        assertEquals(java.util.Set.of("INVALID_DATA"), errors(schema, "{\"id\": \"other\"}").keySet());
     }
 }
