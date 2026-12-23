@@ -984,6 +984,12 @@
         "locale": "pt_PT"
     },
     {
+        "code": "CS_COMMON_FILE_A_COMPLAINT",
+        "message": "Apresentar uma reclamação",
+        "module": "rainmaker-common",
+        "locale": "pt_PT"
+    },
+    {
         "code": "CS_COMMON_HELP",
         "message": "Ajuda",
         "module": "rainmaker-common",

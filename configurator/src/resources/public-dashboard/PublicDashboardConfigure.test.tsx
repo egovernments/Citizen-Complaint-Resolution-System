@@ -88,7 +88,7 @@ describe('PublicDashboardConfigure', () => {
     expect(patch.disabledBy).toBe('');
     expect(patch.disabledAt).toBe(0);
 
-    expect(await screen.findByText('Public dashboard enabled and available at the URL above.'))
+    expect(await screen.findByText('Public dashboard enabled and available at the public access URL below.'))
       .toBeInTheDocument();
   });
 
