@@ -33,12 +33,23 @@ export function withIdentityMembers(base: DataProvider, tenantId: string): DataP
       for (const key of ['emailId', 'userName', 'uuid', 'id', 'tenantId']) user[key] = current.user?.[key];
       delete user.password;
       if (params.data.isActive === false) {
+        // Already inactive: the form's edits must still reach HRMS (#2897), but with the stored deactivation
+        // entries only. The form appends a new one on every save, and HRMS rewrites the whole list.
+        const data = current.isActive === false
+          ? { ...params.data, deactivationDetails: current.deactivationDetails ?? [] }
+          : params.data;
         await deactivateAndRemove(
           async () => ({ ...current, tenantId }) as unknown as MemberEmployee,
-          employee => base.update(resource, { ...params, data: { ...params.data, ...employee, user } }),
+          // The form's edits go over the fresh read, not under it: the status and the reason the admin
+          // picked were being replaced by the stored EMPLOYED and a default OTHERS (#2897).
+          employee => base.update(resource, {
+            ...params,
+            data: { ...employee, ...data, tenantId, user, isActive: false, reActivateEmployee: false },
+          }),
           apiClient.getAuth().user?.uuid,
+          true,
         );
-        return { data: { ...current, ...params.data, user } };
+        return { data: { ...current, ...data, user } };
       }
       return base.update(resource, { ...params, data: { ...params.data, tenantId, user } });
     },

@@ -74,6 +74,30 @@ describe('member actions', () => {
     await deactivateAndRemove(async () => row, update);
     expect(update).toHaveBeenCalledTimes(1); expect(removeMember).toHaveBeenCalledTimes(2);
   });
+  it('writes an already-inactive employee as read when the edit form asks, adding no deactivation entry (#2897)', async () => {
+    const row = { ...input, uuid: 'u1', isActive: false, deactivationDetails: [{ id: 'd1' }] };
+    const update = vi.fn();
+    await deactivateAndRemove(async () => row, update, undefined, true);
+    expect(update).toHaveBeenCalledWith(row);
+    expect(removeMember).toHaveBeenCalledWith('acme', 'u1');
+  });
+  it('still retries removal when HRMS refuses the edit of an already-inactive employee (#2897)', async () => {
+    // egov-hrms refuses any write to an employee whose deactivation entry is dated before today.
+    const row = { ...input, uuid: 'u1', isActive: false, deactivationDetails: [{ id: 'd1' }] };
+    const update = vi.fn(async () => { throw new Error('effective date should be current date only'); });
+    await expect(deactivateAndRemove(async () => row, update, undefined, true)).rejects.toThrow(
+      'Workspace membership was removed, but HRMS could not save the edit. effective date should be current date only',
+    );
+    expect(removeMember).toHaveBeenCalledWith('acme', 'u1');
+  });
+  it('reports the refused edit, not the removal, when both fail for an already-inactive employee (#2897)', async () => {
+    const row = { ...input, uuid: 'u1', isActive: false };
+    vi.mocked(removeMember).mockRejectedValueOnce(new Error('BFF down'));
+    const refusal = new Error('current date only');
+    const update = vi.fn(async () => { throw refusal; });
+    await expect(deactivateAndRemove(async () => row, update, undefined, true)).rejects.toBe(refusal);
+    expect(removeMember).toHaveBeenCalledTimes(1);
+  });
   it('refuses self removal before deactivating HRMS', async () => {
     const update = vi.fn();
     await expect(deactivateAndRemove(async () => ({ ...input, uuid: 'self' }), update, 'self')).rejects.toThrow('own membership');
