@@ -99,6 +99,10 @@ export function regexIssue(pattern: string): RegexIssue | null {
   try {
     new RegExp(pattern);
   } catch (e) {
+    // Older engines (Node 20, Chrome before 125) refuse a group name reused in another alternative, which newer
+    // ones accept. Name it the same way on both, so the reason doesn't depend on the browser.
+    const reused = javaProblem(pattern);
+    if (reused?.key === 'group_name_used') return reused;
     const detail = e instanceof Error ? e.message : 'invalid regex';
     return { key: 'browser', args: { detail }, text: detail };
   }

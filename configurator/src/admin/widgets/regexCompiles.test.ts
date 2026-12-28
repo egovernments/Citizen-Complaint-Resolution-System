@@ -86,10 +86,13 @@ describe('regexProblem', () => {
     for (const known of ['\\p{Nd}', '\\p{IsLatin}', '\\p{sc=Latn}', '\\p{InBasic_Latin}', '\\p{block=Basic Latin}', '\\p{Lower}', '\\pL', '\\p{IsWhite_Space}']) {
       expect(regexProblem(known), known).toBeNull();
     }
-    // Browsers now allow a name again in another alternative; Java never does.
-    expect(browserCompiles('(?<a>x)|(?<a>y)')).toBe(true);
+    // Newer engines allow a name again in another alternative and older ones don't; Java never does. The reason
+    // reads the same either way, so it doesn't depend on the Node or browser version.
     expect(regexProblem('(?<a>x)|(?<a>y)')).toBe('the group name a at position 9 is already used; each group needs its own name');
-    expect(regexProblem('(?<a>x)(?<a>y)')).not.toBeNull();
+    expect(regexIssue('(?<a>x)|(?<a>y)')).toMatchObject({ key: 'group_name_used', args: { name: 'a', position: '9' } });
+    expect(regexProblem('(?<a>x)(?<a>y)')).toBe('the group name a at position 8 is already used; each group needs its own name');
+    // Any other pattern the browser refuses still gets the browser's own reason, even when Java has one too.
+    expect(regexIssue('(?<a>x)\\p{Ndd}(')).toMatchObject({ key: 'browser' });
     expect(regexProblem('(?<a>x)(?<ab>y)\\k<ab>')).toBeNull();
   });
 

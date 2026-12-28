@@ -16,14 +16,19 @@ vi.mock('@/config/featureFlags', () => ({
 const app = { state: { tenant: 'ke', targetTenant: 'ke', completedPhases: [] as number[] }, completePhase: vi.fn(async () => true), addUndo: vi.fn() };
 vi.mock('@/App', () => ({ useApp: () => app }));
 
-// What the server holds: hierarchies, and the areas in them.
-const server = vi.hoisted(() => ({ hierarchies: [] as object[], areas: [] as object[], recorded: undefined as string | undefined }));
+// What the server holds: hierarchies, and the areas in them. Once areas have landed, reading them back takes a
+// moment, as on a real server. After a save the step reads its saved boundaries again, and the list comes back
+// only when that read is done, so a test must wait for it rather than read the page while it loads.
+const server = vi.hoisted(() => ({ hierarchies: [] as object[], areas: [] as object[], recorded: undefined as string | undefined, lagging: false }));
 vi.mock('@/api', () => ({
   ApiClientError: class ApiClientError extends Error {},
   apiClient: { getAuth: () => ({ token: null }) },
   boundaryService: {
     getHierarchies: vi.fn(async () => server.hierarchies),
-    searchBoundaries: vi.fn(async () => server.areas),
+    searchBoundaries: vi.fn(async () => {
+      if (server.lagging) await new Promise((resolve) => setTimeout(resolve, 20));
+      return server.areas;
+    }),
     createHierarchyFromLevels: vi.fn(async () => ({})),
     createBoundaries: vi.fn(),
     existingBoundaries: vi.fn(async () => []),
@@ -104,6 +109,7 @@ const renderStep = () =>
 const landed = (saved: Boundary[]) => {
   server.hierarchies = [{ tenantId: 'ke', hierarchyType: 'ADMIN', boundaryHierarchy: [{ boundaryType: 'County' }, { boundaryType: 'Ward' }] }];
   server.areas = saved;
+  server.lagging = true;
 };
 const saveAndConfirm = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
@@ -124,6 +130,7 @@ beforeEach(() => {
   server.hierarchies = [];
   server.areas = [];
   server.recorded = undefined;
+  server.lagging = false;
   vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 204 })));
   createBoundaries.mockImplementation(async (boundaries) => {
     landed(boundaries);
@@ -201,7 +208,8 @@ describe('GeographyStep', () => {
     // The message sits under the list, so it points up to it.
     expect(await screen.findByText('1 area wasn’t saved. It’s in the list above: select Retry to try it again.')).toBeTruthy();
     expect(app.completePhase).not.toHaveBeenCalled();
-    expect(screen.getByTestId('boundary-list-item').textContent).toContain('1 ward');
+    // The list is back once the step has read its saved boundaries again.
+    expect((await screen.findByTestId('boundary-list-item')).textContent).toContain('1 ward');
     expectListLocked('Nairobi — County');
     expect(button('Retry').disabled).toBe(false);
 
@@ -313,8 +321,8 @@ describe('GeographyStep', () => {
       'NBI_W2: The server didn’t confirm it was saved.',
     ]);
     expect(app.completePhase).not.toHaveBeenCalled();
-    // Still in the list for Retry, and the sources stay closed while it is.
-    expect(screen.getByTestId('boundary-list-item').textContent).toContain('2 wards');
+    // Still in the list for Retry, once the step has read its saved boundaries again, and the sources stay closed while it is.
+    expect((await screen.findByTestId('boundary-list-item')).textContent).toContain('2 wards');
     expectListLocked('Nairobi — County');
   });
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { BoundaryHierarchy } from '@/api/types';
+import type { BoundaryExcelRow, BoundaryHierarchy } from '@/api/types';
 import type { TenantHierarchies } from '@/api/services/tenantHierarchy';
 import { boundaryService } from '@/api';
 import type { ImportResume, NewSelection } from './boundaryDraft';
@@ -8,8 +8,13 @@ import type { ImportResume, NewSelection } from './boundaryDraft';
 // "Use an existing hierarchy" (Excel path): a list that failed to load must not
 // read as a tenant with no hierarchies (#1915 review).
 const loadTenantHierarchies = vi.fn<(tenantId: string) => Promise<TenantHierarchies>>();
+// The list takes a moment to arrive, as on a real server, so a test that acts before it has must fail every
+// time rather than only on a slow runner.
 vi.mock('@/api/services/tenantHierarchy', () => ({
-  loadTenantHierarchies: (tenantId: string) => loadTenantHierarchies(tenantId),
+  loadTenantHierarchies: async (tenantId: string) => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return loadTenantHierarchies(tenantId);
+  },
 }));
 vi.mock('../../App', () => ({
   useApp: () => ({ addUndo: vi.fn(), state: { tenant: 'ke', targetTenant: 'ke' } }),
@@ -26,8 +31,6 @@ vi.mock('@/utils/excelParser', () => ({
 }));
 
 import BoundaryImport from './BoundaryImport';
-import { boundaryService } from '@/api';
-import type { BoundaryExcelRow } from '@/api/types';
 
 const hierarchy = (hierarchyType: string): BoundaryHierarchy => ({
   tenantId: 'ke',
@@ -40,6 +43,18 @@ async function openSelectStep() {
   const useExisting = await screen.findByRole('button', { name: /use an existing hierarchy/i });
   await waitFor(() => expect((useExisting as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(useExisting);
+}
+
+/**
+ * Finishing a saved hierarchy opens on the hierarchy choice, with Use Selected Hierarchy off until the list has
+ * loaded and preselected it. A click before then does nothing, and a sheet uploaded after it isn't checked
+ * against the saved areas, so wait for the button to turn on.
+ */
+async function chooseSelectedHierarchy() {
+  const use = await screen.findByRole('button', { name: /use selected hierarchy/i });
+  await waitFor(() => expect((use as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(use);
+  await screen.findByText('Boundary Data Upload');
 }
 
 beforeEach(() => loadTenantHierarchies.mockReset());
@@ -90,7 +105,7 @@ describe('BoundaryImport: the Excel preview checks rows against the chosen hiera
       { code: 'W2', name: 'Ward Two', boundaryType: 'Ward', row: 4 },
     ];
     await openSelectStep();
-    fireEvent.click(screen.getByRole('button', { name: /use selected hierarchy/i }));
+    await chooseSelectedHierarchy();
     const input = document.getElementById('boundary-file-upload') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'sheet.xlsx')] } });
 
@@ -128,7 +143,7 @@ describe('BoundaryImport: finishing a saved hierarchy', () => {
         { code: 'W2', name: 'Ward Two', boundaryType: 'Ward', parentCode: 'CX', row: 3 },
       ];
       render(<BoundaryImport source="excel" hasHierarchies addTo="ADMIN" sourceChoices={[]} onDone={vi.fn()} onCancel={vi.fn()} />);
-      fireEvent.click(await screen.findByRole('button', { name: /use selected hierarchy/i }));
+      await chooseSelectedHierarchy();
       const input = document.getElementById('boundary-file-upload') as HTMLInputElement;
       fireEvent.change(input, { target: { files: [new File(['x'], 'wards.xlsx')] } });
 
@@ -147,7 +162,7 @@ describe('BoundaryImport: finishing a saved hierarchy', () => {
     try {
       sheetRows.rows = [{ code: 'W1', name: 'Ward One', boundaryType: 'Ward', parentCode: 'C1', row: 2 }];
       render(<BoundaryImport source="excel" hasHierarchies addTo="ADMIN" sourceChoices={[]} onDone={vi.fn()} onCancel={vi.fn()} />);
-      fireEvent.click(await screen.findByRole('button', { name: /use selected hierarchy/i }));
+      await chooseSelectedHierarchy();
       const input = document.getElementById('boundary-file-upload') as HTMLInputElement;
       fireEvent.change(input, { target: { files: [new File(['x'], 'wards.xlsx')] } });
 
