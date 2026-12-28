@@ -8068,6 +8068,8 @@ bf1858ca-4a73-572a-bd80-93bc1aedbf09	en_IN	WF_PGR_RESOLVEBYSUPERVISOR	Resolved b
 73ff0ee4-ac61-5c3f-b102-108f0566808d	en_IN	DASHBOARD_CARD_HEADER	Dashboard	pg	rainmaker-common	1	2026-10-23 00:00:00	\N	\N
 af94ad16-70e6-51f0-ba42-064d89f8ef04	fr_FR	DASHBOARD_CARD_HEADER	Tableau de bord	pg	rainmaker-common	1	2026-10-23 00:00:00	\N	\N
 63dfc8b5-a136-554b-9ac2-cdf34c7bd6dd	pt_BR	DASHBOARD_CARD_HEADER	Painel	pg	rainmaker-common	1	2026-10-23 00:00:00	\N	\N
+c2fd2218-de88-4ff8-a4d1-f7e2ec5c9f63	fr_FR	CS_COMMON_FILE_A_COMPLAINT	Déposer une réclamation	pg	rainmaker-common	1	2026-12-10 00:00:00	\N	\N
+db5becb1-3e92-4ef1-98f7-b98cf4c7f51b	pt_BR	CS_COMMON_FILE_A_COMPLAINT	Registrar uma reclamação	pg	rainmaker-common	1	2026-12-10 00:00:00	\N	\N
 \.
 
 
