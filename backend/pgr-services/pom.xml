@@ -6,7 +6,11 @@
     <name>pgr-services</name>
     <version>3.0.0</version>
     <properties>
-        <log4j2.version>2.17.1</log4j2.version>
+        <!-- Log4j API (only log4j-api + log4j-to-slf4j are on the classpath; logging is Logback).
+             2.25.5+ fixes CVE-2026-49844. Was pinned to 2.17.1, below Boot 3.5.16's own 2.24.3. -->
+        <log4j2.version>2.25.6</log4j2.version>
+        <!-- commons-lang3: overrides Boot 3.5.16's managed 3.17.0 (CVE-2025-48924 fixed in 3.18.0). -->
+        <commons-lang3.version>3.18.0</commons-lang3.version>
         <java.version>17</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
@@ -17,10 +21,11 @@
         <!-- Jackson: overrides Boot 3.5.16's managed 2.21.4 with the latest patch on the
              same line (CVE-2026-68497, -89407, -89425, -91776, -91777 fixed in 2.21.7). -->
         <jackson-bom.version>2.21.10</jackson-bom.version>
-        <!-- Keep every OpenTelemetry artifact on the version opentelemetry-api is pinned to
-             below (the SDK bundled by javaagent 2.11.0). Without it Boot 3.5.16 manages
-             opentelemetry-context to 1.49.0 under api 1.45.0 (under Boot 3.2.2 it was 1.31.0). -->
-        <opentelemetry.version>1.45.0</opentelemetry.version>
+        <!-- Keeps every OpenTelemetry artifact (api, context, common, sdk-testing) on one version;
+             without it Boot 3.5.16 manages opentelemetry-context to 1.49.0. 1.67.0 fixes
+             CVE-2026-45292 and CVE-2026-118259. Verified against the deployed javaagent 2.11.0:
+             it still bridges this API (spans, counters, histograms export unchanged). -->
+        <opentelemetry.version>1.67.0</opentelemetry.version>
     </properties>
     <parent>
         <groupId>org.springframework.boot</groupId>
@@ -202,20 +207,20 @@
         </dependency>
         <!-- #1110: analytics query metrics. API-only — the OTEL javaagent (v2.11.0, see
              otel/download-agent.sh) bridges GlobalOpenTelemetry to its SDK at runtime;
-             without the agent every call is a no-op (tests/CI safe). Version pinned to
-             the SDK bundled by javaagent 2.11.0; the opentelemetry.version property keeps
-             Boot's managed OpenTelemetry artifacts (context, sdk) on the same version. -->
+             without the agent every call is a no-op (tests/CI safe). Version comes from the
+             opentelemetry.version property, which also keeps Boot's managed OpenTelemetry
+             artifacts (context, sdk) on the same version. -->
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-api</artifactId>
-            <version>1.45.0</version>
+            <version>${opentelemetry.version}</version>
         </dependency>
         <!-- SDK + in-memory reader, tests only: lets AnalyticsMetricsTest assert the
              exact instrument names/units the collector's prometheus exporter surfaces. -->
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-sdk-testing</artifactId>
-            <version>1.45.0</version>
+            <version>${opentelemetry.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

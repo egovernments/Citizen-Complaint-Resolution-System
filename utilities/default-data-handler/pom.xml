@@ -27,6 +27,10 @@
 		<url/>
 	</scm>
 	<properties>
+		<!-- Log4j API (log4j-to-slf4j bridge only): overrides Boot 3.5.16's managed 2.24.3 (CVE-2026-49844 fixed in 2.25.5). -->
+		<log4j2.version>2.25.6</log4j2.version>
+		<!-- commons-lang3: overrides Boot 3.5.16's managed 3.17.0 (CVE-2025-48924 fixed in 3.18.0). -->
+		<commons-lang3.version>3.18.0</commons-lang3.version>
 		<java.version>17</java.version>
 		<!-- Embedded Tomcat: overrides Boot 3.5.16's managed 10.1.55. 10.1.58+ is needed
 		     for the CRITICAL CVEs (CVE-2025-24813, CVE-2026-41293, ...). -->
