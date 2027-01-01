@@ -161,4 +161,27 @@ public class AnalyticsServicePublicFloorParamsTest {
         verify(jdbc).queryForList(anyString(), binds.capture());
         assertTrue(Arrays.asList(binds.getValue()).contains("ROADS"));
     }
+    @Test
+    public void complaintPathAcceptsUpTo256Characters() {
+        for (int length : new int[]{128, 129, 256}) {
+            String path = "a".repeat(length);
+            JsonNode params = om.createObjectNode()
+                    .put("complaintPath", path);
+            assertEquals(path,
+                    AnalyticsService.sanitizePublicParams(params)
+                            .get("complaintPath").asText());
+        }
+    }
+    @Test
+    public void publicParamLengthLimitsRemainEnforced() {
+        JsonNode longPath = om.createObjectNode()
+                .put("complaintPath", "a".repeat(257));
+        JsonNode longWard = om.createObjectNode()
+                .put("ward", "a".repeat(129));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> AnalyticsService.sanitizePublicParams(longPath));
+        assertThrows(IllegalArgumentException.class,
+                () -> AnalyticsService.sanitizePublicParams(longWard));
+    }
 }

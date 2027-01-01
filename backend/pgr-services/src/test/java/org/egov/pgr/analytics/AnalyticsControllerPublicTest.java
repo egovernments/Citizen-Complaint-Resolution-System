@@ -447,4 +447,32 @@ public class AnalyticsControllerPublicTest {
         assertEquals(500, failure.getStatusCodeValue());
         assertFalse(failure.getBody().toString().contains("private_table"));
     }
+    @Test
+    public void publicQueryAcceptsLongComplaintPathsInBatch() throws Exception {
+        when(kpiCatalogService.getVisibleDefs(eq("ke"), any(AnalyticsCapabilities.class)))
+                .thenReturn(Collections.singletonList(publicDef("cl_public")));
+        when(kpiCatalogService.getBestPack(eq("ke"), any(AnalyticsCapabilities.class), any()))
+                .thenReturn(Optional.of(publicPack("cl_public")));
+        when(service.query(any(JsonNode.class), isNull(), any(AnalyticsCapabilities.class),
+                eq("ke"), eq(1), isNull()))
+                .thenReturn(Map.of("results", Collections.emptyMap()));
+
+        var body = mapper.createObjectNode();
+        body.put("tenantId", "ke");
+        var queries = body.putObject("queries");
+        for (int length : new int[]{128, 129, 256}) {
+            queries.putObject("tile" + length)
+                    .put("kpiId", "cl_public")
+                    .putObject("params")
+                    .put("complaintPath", "a".repeat(length));
+        }
+
+        var response = controller.publicQuery(body, null);
+        assertEquals(200, response.getStatusCodeValue());
+        ArgumentCaptor<JsonNode> captured = ArgumentCaptor.forClass(JsonNode.class);
+        verify(service).query(captured.capture(), isNull(), any(AnalyticsCapabilities.class),
+                eq("ke"), eq(1), isNull());
+        assertEquals(256, captured.getValue()
+                .at("/queries/tile256/params/complaintPath").asText().length());
+    }
 }

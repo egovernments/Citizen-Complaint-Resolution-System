@@ -68,6 +68,7 @@ public class AnalyticsService {
     static final Set<String> PUBLIC_QUERY_PARAMS =
             Set.of("dateFrom", "dateTo", "ward", "serviceCode", "complaintPath");
     static final int PUBLIC_QUERY_PARAM_MAX_LENGTH = 128;
+    static final int PUBLIC_COMPLAINT_PATH_MAX_LENGTH = 256;
     private static final java.util.regex.Pattern ISO_DAY =
             java.util.regex.Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
@@ -104,9 +105,13 @@ public class AnalyticsService {
             if (v == null || !v.isValueNode() || v.isNull() || v.asText().trim().isEmpty())
                 throw new IllegalArgumentException("invalid_param: " + name + " must be a non-empty scalar value");
             String text = v.asText().trim();
-            if (text.length() > PUBLIC_QUERY_PARAM_MAX_LENGTH)
+            int maxLength = "complaintPath".equals(name)
+                    ? PUBLIC_COMPLAINT_PATH_MAX_LENGTH
+                    : PUBLIC_QUERY_PARAM_MAX_LENGTH;
+
+            if (text.length() > maxLength)
                 throw new IllegalArgumentException("invalid_param: " + name + " exceeds "
-                        + PUBLIC_QUERY_PARAM_MAX_LENGTH + " characters");
+                        + maxLength + " characters");
             if ((name.equals("dateFrom") || name.equals("dateTo")) && !ISO_DAY.matcher(text).matches())
                 throw new IllegalArgumentException("invalid_param: " + name + " must be yyyy-MM-dd");
             clean.put(name, text);
